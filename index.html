@@ -54,6 +54,30 @@
     margin-bottom: 12px;
     min-height: 1.2em;
   }
+  details.group { border-bottom: 1px solid var(--border); }
+  details.group summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 56px;
+    cursor: pointer;
+    font-size: 1.1rem;
+    font-weight: 600;
+    list-style: none;
+  }
+  details.group summary::-webkit-details-marker { display: none; }
+  details.group summary .count { color: var(--muted); font-size: 0.85rem; font-weight: 400; }
+  details.group summary::after {
+    content: "";
+    width: 9px; height: 9px;
+    margin: 0 6px 4px auto;
+    border-right: 2px solid var(--muted);
+    border-bottom: 2px solid var(--muted);
+    transform: rotate(45deg);
+  }
+  details.group[open] summary::after { transform: rotate(-135deg); margin-bottom: -4px; }
+  details.group summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  details.group ul.list { padding-bottom: 16px; }
   ul.list {
     list-style: none;
     margin: 0;
@@ -73,6 +97,7 @@
     font-size: 1rem;
     transition: border-color 0.15s ease, background 0.15s ease;
   }
+  li.item .about { display: block; margin-top: 3px; color: var(--muted); font-size: 0.875rem; }
   li.item a:hover {
     border-color: var(--accent);
     background: #21252b;
@@ -102,7 +127,7 @@
     </div>
 
     <div class="status" id="status"></div>
-    <ul class="list" id="list"></ul>
+    <div id="list"></div>
     <div class="empty" id="emptyMsg" style="display:none;">No matching pages found.</div>
   </div>
 
@@ -118,6 +143,44 @@
 
   let allPages = [];
 
+  // Sections, in the order they show on the page.
+  const GROUPS = ["Every Call", "RTU & Condenser", "Electrical", "Refrigerant", "Ice Machines", "Other"];
+
+  // "file name": ["section", "name shown on the page", "what it's for"]
+  // To move or rename a page, change its line here.
+  const PAGES = {
+    "call-log.html": ["Every Call", "Service Call Log", "Save and look up calls, units and readings"],
+    "before-you-leave.html": ["Every Call", "Before You Leave Checklist", "Final checks: caps, disconnect, wiring, set point"],
+    "hvac-no-cooling-checklist.html": ["Every Call", "No Cooling Diagnostic (Residential)", "Find the cause and make a report"],
+    "rtu-startup-checklist.html": ["RTU & Condenser", "RTU Startup: Cooling", "What should happen, in order, on a cooling call"],
+    "rtu-heat-startup.html": ["RTU & Condenser", "RTU Startup: Heating", "Pre-checks, heat sequence and common faults"],
+    "condenser-fan-motor-checklist.html": ["RTU & Condenser", "RTU Condenser Fan Motor Replacement", "Remove the old motor, install and test the new one"],
+    "cu-removal-checklist.html": ["RTU & Condenser", "Condenser Removal For Pad Work", "Recover, disconnect and move a split system condenser"],
+    "ahu map.html": ["RTU & Condenser", "Air Handler Location Map", "Draw a building and mark each AHU"],
+    "low-voltage-troubleshooting.html": ["Electrical", "24V Troubleshooting: Step By Step", "Where to put the meter and what each reading means"],
+    "low-voltage.html": ["Electrical", "24V Quick Checklist", "Tap-to-check list: fuse, wiring, safeties, contactor"],
+    "thermostat-24v.html": ["Electrical", "Thermostat Wiring And 24V Signals", "Which terminals get 24V on each call"],
+    "ss-calc.html": ["Refrigerant", "Superheat And Subcooling Calculator", "Enter your readings, get the numbers and a diagnosis"],
+    "sub-diagnostic.html": ["Refrigerant", "High Or Low Superheat And Subcooling", "Likely causes and fixes. No math."],
+    "gauge-check-calculator.html": ["Refrigerant", "Target Gauge Temps (Fixed Orifice)", "What your gauges should read for the air temps"],
+    "superheat-subcooling-form.html": ["Refrigerant", "Superheat And Subcooling Form (Old)", "Older version of the calculator, no diagnosis"],
+    "manitowoc-cnf0201a-cleaning.html": ["Ice Machines", "Manitowoc CNF0201A: 6-Month Cleaning", "Nugget machine: descale and sanitize, with timers"],
+    "manitowoc-checklist.html": ["Ice Machines", "Manitowoc QY0455W: Not Making Ice", "What to check, in order"],
+    "manio-ice-machine-101.html": ["Ice Machines", "Manitowoc QY0455W: How It Works", "Freeze, harvest and water fill cycles"]
+  };
+
+  // New pages that aren't listed above are sorted by words in the file name.
+  const GUESS = [
+    ["Ice Machines", /ice|manitowoc|hoshizaki|scotsman/],
+    ["Electrical", /volt|24v|thermostat|electric|wiring|contactor|capacitor/],
+    ["Refrigerant", /superheat|subcool|refrigerant|gauge|charge|leak/],
+    ["RTU & Condenser", /rtu|rooftop|condenser|ahu|vav|furnace|heat|motor|belt/]
+  ];
+
+  const OPEN_KEY = "hvac-tools-open-sections";
+  let openGroups = [];
+  try { openGroups = JSON.parse(localStorage.getItem(OPEN_KEY)) || []; } catch (e) {}
+
   function titleize(filename) {
     return filename
       .replace(/\.html$/i, "")
@@ -125,21 +188,54 @@
       .replace(/\b\w/g, c => c.toUpperCase());
   }
 
-  function render(pages) {
+  function describe(name) {
+    const key = name.toLowerCase();
+    if (PAGES[key]) return { name, group: PAGES[key][0], title: PAGES[key][1], about: PAGES[key][2] };
+    const words = key.replace(/service|device|notice|price/g, "");
+    const hit = GUESS.find(g => g[1].test(words));
+    return { name, group: hit ? hit[0] : "Other", title: titleize(name) };
+  }
+
+  function render(pages, searching) {
     listEl.innerHTML = "";
-    if (pages.length === 0) {
-      emptyMsg.style.display = "block";
-      return;
-    }
-    emptyMsg.style.display = "none";
-    pages.forEach(page => {
-      const li = document.createElement("li");
-      li.className = "item";
-      const a = document.createElement("a");
-      a.href = page.name;
-      a.textContent = page.title;
-      li.appendChild(a);
-      listEl.appendChild(li);
+    emptyMsg.style.display = pages.length ? "none" : "block";
+    GROUPS.forEach(group => {
+      const items = pages.filter(p => p.group === group);
+      if (!items.length) return;
+      const box = document.createElement("details");
+      box.className = "group";
+      box.open = searching || openGroups.includes(group);
+      const head = document.createElement("summary");
+      const label = document.createElement("span");
+      label.textContent = group;
+      const count = document.createElement("span");
+      count.className = "count";
+      count.textContent = items.length;
+      head.append(label, count);
+      if (!searching) head.addEventListener("click", () => {
+        openGroups = openGroups.filter(g => g !== group);
+        if (!box.open) openGroups.push(group);
+        try { localStorage.setItem(OPEN_KEY, JSON.stringify(openGroups)); } catch (e) {}
+      });
+      const ul = document.createElement("ul");
+      ul.className = "list";
+      items.forEach(page => {
+        const li = document.createElement("li");
+        li.className = "item";
+        const a = document.createElement("a");
+        a.href = encodeURIComponent(page.name);
+        a.textContent = page.title;
+        if (page.about) {
+          const about = document.createElement("span");
+          about.className = "about";
+          about.textContent = page.about;
+          a.appendChild(about);
+        }
+        li.appendChild(a);
+        ul.appendChild(li);
+      });
+      box.append(head, ul);
+      listEl.appendChild(box);
     });
   }
 
@@ -148,9 +244,9 @@
     const filtered = !q
       ? allPages
       : allPages.filter(p =>
-          p.title.toLowerCase().includes(q) || p.name.toLowerCase().includes(q)
+          `${p.title} ${p.name} ${p.group} ${p.about || ""}`.toLowerCase().includes(q)
         );
-    render(filtered);
+    render(filtered, !!q);
   }
 
   async function loadPages() {
@@ -163,11 +259,14 @@
       allPages = data
         .filter(f => f.type === "file" && f.name.toLowerCase().endsWith(".html"))
         .filter(f => f.name.toLowerCase() !== "index.html")
-        .map(f => ({ name: f.name, title: titleize(f.name) }))
+        .map(f => describe(f.name))
         .sort((a, b) => a.title.localeCompare(b.title));
+      const order = Object.keys(PAGES);
+      const rank = p => { const i = order.indexOf(p.name.toLowerCase()); return i < 0 ? 999 : i; };
+      allPages.sort((a, b) => rank(a) - rank(b));
 
       statusEl.textContent = `${allPages.length} page${allPages.length === 1 ? "" : "s"}`;
-      render(allPages);
+      filterAndRender();
     } catch (err) {
       statusEl.textContent = "";
       listEl.innerHTML = "";
