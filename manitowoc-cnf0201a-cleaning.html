@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#121417">
+<title>Manitowoc CNF0201A 6-Month Cleaning</title>
+<style>
+:root{color-scheme:dark;--bg:#121417;--card:#1c1f24;--line:#2b2f36;--text:#e7e9ec;--muted:#9aa1ab;--accent:#3ea6ff;--done:#4cc38a;--warn:#ffb454;--bad:#ff6b6b}
+*{box-sizing:border-box}
+body{margin:0;padding:24px 16px 60px;background:var(--bg);color:var(--text);font:1rem/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:640px;margin:0 auto}
+a{color:var(--accent)}
+h1{font-size:1.5rem;line-height:1.2;margin:12px 0 4px}
+h2{font-size:1.1rem;margin:0}
+.sub{color:var(--muted);font-size:.9rem;margin:0 0 16px}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0;border-bottom:1px solid var(--line);margin-bottom:16px}
+.prog{display:flex;justify-content:space-between;font-size:.9rem;color:var(--muted)}
+.bar{height:6px;border-radius:3px;background:var(--line);margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--done)}
+.live a{display:flex;justify-content:space-between;gap:12px;margin-top:8px;padding:10px 12px;border:1px solid var(--accent);border-radius:8px;color:var(--text);text-decoration:none}
+.live a.up{border-color:var(--warn);color:var(--warn)}
+.live b,.clock{font-variant-numeric:tabular-nums}
+.safe{border:1px solid #4a2323;border-radius:10px;padding:12px 14px;margin-bottom:16px}
+.safe h2{color:var(--bad)}
+.safe ul{margin:8px 0 0;padding-left:20px}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:14px;padding:14px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:4px}
+.head span{color:var(--muted);font-size:.85rem}
+.note{color:var(--muted);font-size:.9rem;margin:4px 0}
+label{display:flex;gap:12px;align-items:flex-start;min-height:44px;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+input[type=checkbox]{flex:none;width:24px;height:24px;margin:0;accent-color:var(--done)}
+input:checked+span{color:var(--muted);text-decoration:line-through}
+.timer{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:12px;margin:0 0 12px;scroll-margin-top:190px}
+.timer.run{border-color:var(--accent)}
+.timer.up{border-color:var(--warn)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.clock{font-size:1.9rem;font-weight:700;line-height:1.1}
+.up .clock,.up .msg{color:var(--warn)}
+.msg{font-size:.88rem;color:var(--muted);margin-top:2px}
+.btns{display:flex;gap:8px}
+button{font:inherit;min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--text);cursor:pointer}
+button.go{background:var(--accent);border-color:var(--accent);color:#08131d;font-weight:700}
+button.danger{border-color:var(--bad);color:var(--bad)}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#reset{width:100%}
+#warn{color:var(--bad)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a href="index.html">&larr; HVAC Tools</a>
+<h1>Manitowoc CNF0201A Cleaning</h1>
+<p class="sub">Countertop nugget ice machine. Every 6 months. Allow 3 to 4 hours.</p>
+<p id="warn" hidden>This browser isn't saving. Keep the page open or your checks and timers will be lost.</p>
+<div class="top">
+<div class="prog"><span id="count"></span><span id="pct"></span></div>
+<div class="bar"><i id="fill"></i></div>
+<div class="live" id="live"></div>
+</div>
+<div class="safe"><h2>Safety</h2><ul>
+<li>Wear gloves and goggles.</li>
+<li><b>Never mix descaler and sanitizer.</b></li>
+<li>Never pour solution into the bin. It leaks into the compressor area.</li>
+<li>Clear descaler only, part 000000084. Green cleaner damages the evaporator.</li>
+<li>Sanitizer is part 9405653.</li></ul></div>
+<p class="note">Timers keep counting if you close the page. The alarm only sounds while the page is open, so set a phone timer too if you're walking away.</p>
+<p class="note"><a href="https://www.webstaurantstore.com/documents/pdf/cnf_manual.pdf" target="_blank" rel="noopener">Manitowoc manual</a>: part drawings are on pages 39 to 50.</p>
+<div id="list"></div>
+<button id="reset" type="button">Start a new job</button>
+</div>
+<script>
+// {t:id, n:name, s:seconds} is a timer; [id, text] is a checkbox.
+var DATA=[
+["1. Set up","",[
+["a1","Tell the customer it's out of service"],
+["a2","Record model, serial and condition. Take photos."],
+["a3t","Remove top cover: 2 screws, then lift"],
+["a3f","Remove front cover: lift up, then pull toward you"],
+["a3s","Remove side panels"],
+["a3","Switch to OFF"],
+["a4","Water supply OFF"],
+["a5","Remove all ice"]]],
+["2. Descale","",[
+["b1","Switch to CLEAN to drain"],
+{t:"drain1",n:"Drain",s:30},
+["b2","Drained. Switch to OFF"],
+["b3","Mix 2 oz descaler with 32 oz cool water"],
+["b4","Take off the ice chute cover and pour in all of it"],
+["b5","Replace the chute cover"],
+{t:"soak1",n:"Descaler soak",s:1800},
+["b6","Soak done. Water ON, switch to ICE"],
+{t:"ice1",n:"Make ice with descaler",s:900},
+["b7","Switch to OFF and throw out all ice"]]],
+["3. Condenser","Can be done during the 30-minute descaler soak.",[
+["c1","Disconnect power"],
+["c2","Wash foam filter in mild soapy water"],
+["c3","Brush or vacuum fins top to bottom. Fins are sharp."],
+["c4","Check between fins with a flashlight"],
+["c5","Wipe the fan blades"],
+["c6","Restore power"]]],
+["4. Clean the parts","Take photos as you go.",[
+["d1","Water OFF, then switch to CLEAN to drain"],
+{t:"drain2",n:"Drain",s:30},
+["d2","Drained. Switch to OFF"],
+["d3","Dispense any ice left in the bin"],
+["d4","Disconnect power"],
+["d5","Remove ice chute cover: 2 thumbscrews, 1/4 turn each"],
+["d5b","Lift out ice damper"],
+["d5c","Lift out strainer ramp"],
+["d6","Remove ice wiper: turn counterclockwise"],
+["d7","Loosen the chute hose clamp and disconnect the chute drain. Both are under the round end."],
+["d7b","Lift out ice chute. It has to come off before the bin cover. For full removal, take the switch assembly off its side (1 Phillips screw)."],
+["d8","Remove bin cover: 3 thumbscrews"],
+["d9","Remove agitator bar: 1 thumbscrew, then lift"],
+["d10","Remove ice deflector: 2 thumbscrews on the front of the bin, then lift"],
+["d11","Lift dispensing wheel straight out"],
+["d11b","Snap off reservoir cover: push up at both ends. The float switch is attached, so don't pull the wires."],
+["d12","Scrub parts and bin with 16 oz descaler per gallon of water. Soft brush only."],
+["d13","Rinse everything with clean water"],
+["d14","Sanitize parts and bin with 4 oz sanitizer per 6 gallons of water"],
+["d15","Reassemble. Agitator bar: front edge into the paddle wheel first, then lower the back edge. Done wrong, water can leak into the compressor area."],
+["d16","Restore power"]]],
+["5. Sanitize","",[
+["e1","Water OFF, then switch to CLEAN to drain"],
+{t:"drain3",n:"Drain",s:30},
+["e2","Drained. Switch to OFF"],
+["e3","Mix 2 oz sanitizer with 3 gallons cool water"],
+["e4","Pour all of it into the ice chute. Extra drains out the overflow."],
+["e5","Replace the chute cover"],
+{t:"soak2",n:"Sanitizer soak",s:1800},
+["e6","Soak done. Water ON, switch to ICE"],
+{t:"delay",n:"Compressor start delay",s:900},
+["e7","Compressor is running"],
+{t:"ice2",n:"Make ice with sanitizer",s:900},
+["e8","Throw out all ice"],
+["e9","Switch to CLEAN for the rinse"],
+{t:"rinse",n:"Rinse cycle (about)",s:1800},
+["e10","Rinse has stopped on its own"]]],
+["6. Finish","",[
+["f1","Replace water filter if due"],
+["f2","Clear the drain and clean the drip tray"],
+["f3","Panels on, switch to ICE"],
+["f4","No leaks, good ice"],
+["f5","Ice and water both dispense correctly"],
+["f6","Wipe down and take after photos"],
+["f7","Record the date and next due date (6 months)"]]]
+];
+var KEY="cnf0201a-cleaning-v1",S={c:{},t:{}},T={},total=0,audio=null;
+function load(){try{var v=JSON.parse(localStorage.getItem(KEY));if(v&&v.c&&v.t)S=v;}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){document.getElementById("warn").hidden=false;}}
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function fmt(ms){var s=Math.max(0,Math.ceil(ms/1000)),m=Math.floor(s/60);return m+":"+String(s%60).padStart(2,"0");}
+function clockTime(ms){return new Date(ms).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});}
+function wakeAudio(){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();}catch(e){}}
+function beep(){
+  try{if(navigator.vibrate)navigator.vibrate([400,200,400]);}catch(e){}
+  if(!audio)return;
+  try{for(var i=0;i<6;i++){var o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.5;o.frequency.value=880;g.gain.value=.3;o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.25);}}catch(e){}
+}
+load();
+try{localStorage.setItem(KEY+"-test","1");}catch(e){document.getElementById("warn").hidden=false;}
+var list=document.getElementById("list");
+DATA.forEach(function(sec){
+  var box=el("section"),head=el("div","head"),cnt=el("span");
+  head.append(el("h2","",sec[0]),cnt);box.append(head);
+  if(sec[1])box.append(el("p","note",sec[1]));
+  var ids=[];
+  sec[2].forEach(function(it){
+    if(Array.isArray(it)){
+      total++;ids.push(it[0]);
+      var l=el("label"),i=el("input");i.type="checkbox";i.dataset.id=it[0];i.checked=!!S.c[it[0]];
+      i.onchange=function(){if(i.checked)S.c[it[0]]=1;else delete S.c[it[0]];save();progress();};
+      l.append(i,el("span","",it[1]));box.append(l);
+    }else{
+      var d=el("div","timer"),r=el("div","row"),L=el("div"),b=el("div","btns");
+      d.id="t-"+it.t;
+      var o={d:d,def:it,clock:el("div","clock"),msg:el("div","msg"),go:el("button","go"),rs:el("button","","Reset"),was:null};
+      o.go.type=o.rs.type="button";
+      o.go.onclick=function(){
+        wakeAudio();var x=S.t[it.t],n=Date.now();
+        if(x&&x.end){if(x.end>n)S.t[it.t]={left:x.end-n};}
+        else S.t[it.t]={end:n+(x&&x.left||it.s*1000)};
+        save();tick();
+      };
+      o.rs.onclick=function(){delete S.t[it.t];save();tick();};
+      L.append(el("div","",it.n),o.clock,o.msg);b.append(o.go,o.rs);r.append(L,b);d.append(r);box.append(d);
+      T[it.t]=o;
+    }
+  });
+  box._upd=function(){cnt.textContent=ids.filter(function(k){return S.c[k];}).length+" / "+ids.length;};
+  list.append(box);
+});
+function progress(){
+  var n=document.querySelectorAll("input:checked").length,p=Math.round(n/total*100);
+  document.getElementById("count").textContent=n+" of "+total+" steps done";
+  document.getElementById("pct").textContent=p+"%";
+  document.getElementById("fill").style.width=p+"%";
+  [].forEach.call(list.children,function(b){b._upd();});
+}
+var liveSig="";
+function tick(){
+  var now=Date.now(),live=document.getElementById("live"),items=[];
+  Object.keys(T).forEach(function(k){
+    var o=T[k],x=S.t[k],full=o.def.s*1000,st="idle";
+    if(x&&x.end)st=x.end>now?"run":"up";else if(x&&x.left)st="pause";
+    o.d.className="timer"+(st=="run"?" run":st=="up"?" up":"");
+    o.go.hidden=st=="up";o.rs.hidden=st=="idle";
+    if(st=="run"){o.clock.textContent=fmt(x.end-now);o.msg.textContent="Done at "+clockTime(x.end);o.go.textContent="Pause";}
+    else if(st=="up"){var ago=Math.floor((now-x.end)/60000);o.clock.textContent="Time's up";o.msg.textContent="Finished at "+clockTime(x.end)+(ago?" ("+ago+" min ago)":"");}
+    else if(st=="pause"){o.clock.textContent=fmt(x.left);o.msg.textContent="Paused";o.go.textContent="Resume";}
+    else{o.clock.textContent=fmt(full);o.msg.textContent="Not started";o.go.textContent="Start";}
+    if(st=="up"&&o.was=="run")beep();
+    o.was=st;
+    if(st=="run"||st=="up")items.push([k,o.def.n,st=="up"?"Time's up":fmt(x.end-now),st]);
+  });
+  var sig=items.map(function(i){return i[0]+i[3];}).join();
+  if(sig!=liveSig){liveSig=sig;live.textContent="";items.forEach(function(i){var a=el("a",i[3]=="up"?"up":"");a.href="#t-"+i[0];a.append(el("span","",i[1]),el("b"));live.append(a);});}
+  items.forEach(function(i,n){live.children[n].lastChild.textContent=i[2];});
+}
+var rb=document.getElementById("reset"),armed=0;
+rb.onclick=function(){
+  if(!armed){rb.textContent="Tap again to clear all checks and timers";rb.className="danger";armed=setTimeout(function(){armed=0;rb.textContent="Start a new job";rb.className="";},4000);return;}
+  clearTimeout(armed);armed=0;S={c:{},t:{}};save();
+  [].forEach.call(document.querySelectorAll("input"),function(i){i.checked=false;});
+  rb.textContent="Start a new job";rb.className="";progress();tick();scrollTo(0,0);
+};
+function sync(){load();[].forEach.call(document.querySelectorAll("input"),function(i){i.checked=!!S.c[i.dataset.id];});progress();tick();}
+document.addEventListener("visibilitychange",function(){if(!document.hidden)sync();});
+window.addEventListener("pageshow",sync);
+window.addEventListener("storage",function(e){if(e.key==KEY)sync();});
+progress();tick();setInterval(tick,500);
+</script>
+</body>
+</html>
