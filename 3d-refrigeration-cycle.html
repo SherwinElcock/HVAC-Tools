@@ -11,7 +11,7 @@ body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:16px/
 h1,h2,p,dl,dd,ol{margin:0;padding:0}h1{font-size:34px;line-height:1.05}h2{font-size:23px;line-height:1.2}
 button{font:inherit;font-weight:600;color:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:0 14px;cursor:pointer}
 :focus-visible{outline:3px solid var(--y);outline-offset:2px}.w{max-width:1160px;margin:auto;padding:0 16px}[hidden]{display:none!important}
-header{padding:22px 16px 14px!important}header p{color:var(--dim);margin-top:8px;max-width:64ch}header b{color:var(--ink)}
+header{padding:8px 16px 14px!important}.home{display:inline-flex;align-items:center;min-height:44px;margin-bottom:4px;color:var(--cold);text-decoration:none}.home:hover{text-decoration:underline}header p{color:var(--dim);margin-top:8px;max-width:64ch}header b{color:var(--ink)}
 #main{display:grid}#steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}#steps button{padding:2px;font-size:14px;line-height:1.15}#steps [aria-pressed=true]{background:var(--ink);color:#11171b;border-color:var(--ink)}#steps button:first-child{grid-column:span 2}
 #box{position:relative;height:clamp(390px,112vw,580px);margin:8px -16px 0;overflow:hidden}#c{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
 #tags span{position:absolute;left:0;top:0;font-size:14px;font-weight:600;line-height:1.2;padding:3px 8px;border-radius:7px;background:#0b1013d9;white-space:nowrap;pointer-events:none}#tags .h{color:var(--hot)}#tags .l{color:var(--cold)}#tags .y{background:var(--y);color:#1c1900}
@@ -23,7 +23,7 @@ header{padding:22px 16px 14px!important}header p{color:var(--dim);margin-top:8px
 @media(min-width:820px){#main{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0 32px;align-items:start}#box{margin:8px 0 0}#panel{margin:0;border-radius:12px;padding:22px}}
 #trip{padding-top:28px;padding-bottom:48px}#trip ol{list-style:none;margin-top:12px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:0 32px}#trip li{border-top:1px solid var(--line);padding:12px 0}#trip li b{display:block}#trip .h{color:var(--hot)}#trip .l{color:var(--cold)}#trip small{font-size:15px;color:var(--dim)}#trip>p{color:var(--dim);margin-top:18px;max-width:68ch}
 </style></head><body>
-<header class="w"><h1>3-D Refrigeration Cycle</h1><p>The compressor pulls in <b>vapor, not liquid</b>. All the liquid should boil off in the evaporator first. Liquid doesn't squeeze, so it can break the compressor.</p></header>
+<header class="w"><a class="home" href="index.html">← HVAC Tools</a><h1>3-D Refrigeration Cycle</h1><p>The compressor pulls in <b>vapor, not liquid</b>. All the liquid should boil off in the evaporator first. Liquid doesn't squeeze, so it can break the compressor.</p></header>
 <div class="w" id="main"><div><div id="steps" role="group" aria-label="Choose a part of the trip"></div>
 <div id="box"><canvas id="c" role="img" aria-label="3D refrigeration loop with the compressor cut open"></canvas><div id="tags" aria-hidden="true"></div><div id="z"><button id="zo" aria-label="Zoom out">−</button><button id="zi" aria-label="Zoom in">+</button></div></div>
 <div id="ctl"><button id="play">Pause</button><div><label for="crank">Turn the crank by hand</label><input id="crank" type="range" min="0" max="628" value="0"></div><div id="live"><p id="psi"></p><div id="bar"><i></i></div><p id="valves"></p></div></div></div>

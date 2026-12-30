@@ -11,7 +11,7 @@ body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:16px/
 h1,h2,p,ul,ol{margin:0;padding:0}h1{font-size:34px;line-height:1.05}h2{font-size:23px;line-height:1.2}
 button{font:inherit;font-weight:600;color:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:0 14px;cursor:pointer}button.main,[aria-pressed=true]{background:var(--y);border-color:var(--y);color:#1c1900}button:disabled{opacity:.4;cursor:default}
 :focus-visible{outline:3px solid var(--cold);outline-offset:2px}.w{max-width:1160px;margin:auto;padding:0 16px}[hidden]{display:none!important}
-header{padding:22px 16px 14px!important}header p{color:var(--dim);margin-top:8px;max-width:64ch}
+header{padding:8px 16px 14px!important}.home{display:inline-flex;align-items:center;min-height:44px;margin-bottom:4px;color:var(--cold);text-decoration:none}.home:hover{text-decoration:underline}header p{color:var(--dim);margin-top:8px;max-width:64ch}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.seg button{padding:2px 6px;font-size:15px;line-height:1.15}
 #box{position:relative;height:clamp(440px,128vw,640px);margin:8px -16px 0;overflow:hidden}#c{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
 #ln{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#ln line{stroke:#edf2f3;stroke-opacity:.55;stroke-width:1.2}#ln circle{fill:var(--y)}
@@ -21,7 +21,7 @@ header{padding:22px 16px 14px!important}header p{color:var(--dim);margin-top:8px
 @media(min-width:820px){#main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:0 32px;align-items:start}#box{margin:8px 0 0}#side{margin:0;border-radius:12px;padding:22px}}
 #more{padding-top:28px;padding-bottom:48px}#q{font:inherit;color:inherit;width:100%;max-width:560px;display:block;min-height:46px;margin-top:12px;padding:0 14px;border-radius:8px;border:1px solid #52626b;background:var(--card)}#q::placeholder{color:var(--dim)}#more #none{margin:14px 0 26px}#more ul{list-style:none;margin:12px 0 26px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 32px}#more li button{width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 0;line-height:1.35}#more li span{display:block;font-weight:400;color:var(--dim);font-size:15px}#more>p{color:var(--dim);max-width:68ch;margin-top:10px}
 </style></head><body>
-<header class="w"><h1>3-D Gas Furnace</h1><p>An upflow furnace with the doors off. Tap any label or part to see what it does, or run a heat call to watch the order things start.</p></header>
+<header class="w"><a class="home" href="index.html">← HVAC Tools</a><h1>3-D Gas Furnace</h1><p>An upflow furnace with the doors off. Tap any label or part to see what it does, or run a heat call to watch the order things start.</p></header>
 <div class="w" id="main"><div><div class="seg" id="views" role="group" aria-label="Section"><button data-v="whole">Whole furnace</button><button data-v="burner">Burner section</button><button data-v="blower">Blower section</button></div>
 <div id="box"><canvas id="c" role="img" aria-label="3D gas furnace with the doors off"></canvas><svg id="ln" aria-hidden="true"></svg><div id="tags"></div></div>
 <div id="ctl"><button id="door" aria-pressed="false">Put doors on</button><button id="play">Pause</button><button class="z" id="zo" aria-label="Zoom out">−</button><button class="z" id="zi" aria-label="Zoom in">+</button></div></div>
