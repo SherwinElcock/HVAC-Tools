@@ -144,7 +144,7 @@
   let allPages = [];
 
   // Sections, in the order they show on the page.
-  const GROUPS = ["Every Call", "RTU & Condenser", "Electrical", "Refrigerant", "Ice Machines", "Other"];
+  const GROUPS = ["Every Call", "RTU & Condenser", "Electrical", "Refrigerant", "Ice Machines", "3-D Models", "Other"];
 
   // "file name": ["section", "name shown on the page", "what it's for"]
   // To move or rename a page, change its line here.
@@ -155,28 +155,30 @@
     "rtu-startup-checklist.html": ["RTU & Condenser", "RTU Startup: Cooling", "What should happen, in order, on a cooling call"],
     "rtu-heating-sequence.html": ["RTU & Condenser", "RTU Heating Sequence Of Operation", "What should happen, in order, on a heat call"],
     "rtu-heat-startup.html": ["RTU & Condenser", "RTU Startup: Heating (Full)", "Power-off inspection first, then the whole heat startup"],
-    "3d-gas-furnace.html": ["RTU & Condenser", "3-D Gas Furnace", "Labeled parts, what to check, and a step-by-step heat call"],
     "condenser-fan-motor-checklist.html": ["RTU & Condenser", "RTU Condenser Fan Motor Replacement", "Remove the old motor, install and test the new one"],
     "cu-removal-checklist.html": ["RTU & Condenser", "Condenser Removal For Pad Work", "Recover, disconnect and move a split system condenser"],
     "ahu map.html": ["RTU & Condenser", "Air Handler Location Map", "Draw a building and mark each AHU"],
     "low-voltage-troubleshooting.html": ["Electrical", "24V Troubleshooting: Step By Step", "Where to put the meter and what each reading means"],
     "low-voltage.html": ["Electrical", "24V Quick Checklist", "Tap-to-check list: fuse, wiring, safeties, contactor"],
     "thermostat-24v.html": ["Electrical", "Thermostat Wiring And 24V Signals", "Which terminals get 24V on each call"],
-    "3d-refrigeration-cycle.html": ["Refrigerant", "3-D Refrigeration Cycle", "See inside the compressor and follow the refrigerant around"],
-    "3d-reversing-valve.html": ["Refrigerant", "3-D Reversing Valve", "Move the slide and watch the refrigerant switch direction"],
     "ss-calc.html": ["Refrigerant", "Superheat And Subcooling Calculator", "Enter your readings, get the numbers and a diagnosis"],
     "sub-diagnostic.html": ["Refrigerant", "High Or Low Superheat And Subcooling", "Likely causes and fixes. No math."],
     "gauge-check-calculator.html": ["Refrigerant", "Target Gauge Temps (Fixed Orifice)", "What your gauges should read for the air temps"],
     "superheat-subcooling-form.html": ["Refrigerant", "Superheat And Subcooling Form (Old)", "Older version of the calculator, no diagnosis"],
-    "3d-nugget-ice-machine.html": ["Ice Machines", "3-D Nugget Ice Machine", "Labeled parts, what to check, and how it makes ice"],
     "manitowoc-cnf0201a-cleaning.html": ["Ice Machines", "Manitowoc CNF0201A: 6-Month Cleaning", "Nugget machine: descale and sanitize, with timers"],
     "manitowoc-checklist.html": ["Ice Machines", "Manitowoc QY0455W: Not Making Ice", "What to check, in order"],
     "manio-ice-machine-101.html": ["Ice Machines", "Manitowoc QY0455W: How It Works", "Freeze, harvest and water fill cycles"],
-    "3d-tool-bag.html": ["Other", "3-D Tool Bag (Demo)", "Open the bag, find a tool, check what's missing"]
+    "3d-gas-furnace.html": ["3-D Models", "3-D Gas Furnace", "Labeled parts, what to check, and a step-by-step heat call"],
+    "3d-refrigeration-cycle.html": ["3-D Models", "3-D Refrigeration Cycle", "See inside the compressor and follow the refrigerant around"],
+    "3d-reversing-valve.html": ["3-D Models", "3-D Reversing Valve", "Move the slide and watch the refrigerant switch direction"],
+    "3d-nugget-ice-machine.html": ["3-D Models", "3-D Nugget Ice Machine", "Labeled parts, what to check, and how it makes ice"],
+    "3d-tool-bag.html": ["3-D Models", "3-D Tool Bag (Demo)", "Open the bag, find a tool, check what's missing"],
+    "3d-van.html": ["3-D Models", "3-D Van (Demo)", "Find what's on each shelf, count stock and see what to order"]
   };
 
   // New pages that aren't listed above are sorted by words in the file name.
   const GUESS = [
+    ["3-D Models", /^3-?d\b/],
     ["Ice Machines", /ice|manitowoc|hoshizaki|scotsman/],
     ["Electrical", /volt|24v|thermostat|electric|wiring|contactor|capacitor/],
     ["Refrigerant", /superheat|subcool|refrigerant|gauge|charge|leak/],

@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>3-D Van</title>
+<meta name="claude:search" content="A 3D model of a white work van's cargo area with shelves, cylinder rack, ladder and bins, plus a stick sheet for stock. Tap an item to see where it is, tap minus when you use one and watch it empty, and get an order list of what is low. Also called a van organizer, truck stock tracker or parts inventory. Dark page with the van on a deep blue band.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--bg:#111415;--card:#1c2123;--line:#3a4245;--ink:#f3f6f6;--dim:#b3bdc0;--stage:#0f4663;--sel:#ff7a3d;--low:#ffd34d;--out:#ff8176;--ok:#7fc4e8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:34px;line-height:1.05;font-weight:800}h2{font-size:23px;line-height:1.2}h3{font-size:15px;color:var(--dim);font-weight:600}
+button,input,select{font:inherit;color:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:0 14px}
+input,select{width:100%;font-size:16px}button{cursor:pointer;font-weight:600}button.main{background:var(--sel);border-color:var(--sel);color:#241005}
+a{color:var(--ok)}:focus-visible{outline:3px solid var(--sel);outline-offset:2px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.w{max-width:1160px;margin:auto;padding:0 16px}.low{color:var(--low)}.out{color:var(--out)}
+</style></head><body>
+<style>
+header{padding-top:8px;padding-bottom:16px}.home{display:inline-flex;align-items:center;min-height:44px;margin-bottom:4px;color:var(--sel);text-decoration:none}.home:hover{text-decoration:underline}header p{color:var(--dim);margin:6px 0 14px}#hits{display:grid;gap:6px;margin-top:8px}#hits button{text-align:left;padding:8px 14px}#hits small{display:block;color:var(--dim);font-weight:400;font-size:14px}
+</style>
+<header class="w"><a class="home" href="index.html">← HVAC Tools</a><h1>3-D Van</h1><p id="sum">Loading your van…</p>
+<input id="q" type="search" placeholder="Find something, like shoe covers" aria-label="Find something in the van" autocomplete="off"><div id="hits" aria-live="polite"></div></header>
+<style>
+#stage{background:var(--stage)}#stage>.w{display:grid;gap:0 32px}
+#tabs{display:flex;gap:6px;padding:12px 16px 0;margin:0 -16px;overflow-x:auto;scrollbar-width:none}#tabs button{flex:none;font-size:15px;background:#0a3247;border-color:#0a3247}#tabs button[aria-pressed=true]{background:var(--ink);color:#0a2432}
+#box{position:relative;height:clamp(400px,116vw,560px);margin:8px -16px 0;overflow:hidden}#map{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+#tags button{position:absolute;left:0;top:0;min-height:30px;padding:2px 10px;font-size:13px;line-height:1.2;border-radius:15px;background:#0b1c26e0;border-color:#ffffff38;white-space:nowrap}#tags button[aria-pressed=true]{background:var(--ink);color:#0a2432}#tags [aria-pressed=true] :is(.low,.out){color:#9a1f12}
+#tag{position:absolute;left:0;top:0;pointer-events:none;background:var(--sel);color:#241005;font-weight:700;font-size:15px;line-height:1.25;padding:4px 10px;border-radius:8px;max-width:75%;text-align:center}
+#ctl{position:absolute;right:16px;bottom:12px;display:flex;gap:6px}#ctl button{background:#0b1c26e0;min-width:44px}
+#hint{text-align:center;font-size:14px;padding:8px 0;margin:0 -16px;background:#0a3247;color:#d6e8f1}
+#panel{background:var(--card);margin:0 -16px;padding:18px 16px 22px}#panel>p{color:var(--dim);margin:4px 0 10px}
+@media(min-width:800px){#stage>.w{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}#tabs{margin:0;padding:12px 0 0;flex-wrap:wrap}#box{margin:8px 0 0}#hint{margin:0}#panel{margin:12px 0;border-radius:12px;padding:22px;max-height:640px;overflow:auto}}
+.i{border-top:1px solid var(--line);padding:8px 0}.i>div{display:flex;gap:6px;align-items:center}.i .n{flex:1;text-align:left;border:0;background:none;padding:4px 0;line-height:1.3;overflow-wrap:anywhere}.i small{display:block;font-weight:400;color:var(--dim);font-size:14px}.i.hit{box-shadow:inset 0 0 0 2px var(--sel);border-radius:8px;padding:8px}
+.i .pm{width:46px;padding:0;font-size:24px;line-height:1}.i .c{border:0;background:none;padding:0 2px;width:66px;line-height:1.1;font-size:19px;font-weight:700}.i .c small{font-size:13px}
+.i u{display:block;height:6px;border-radius:3px;background:#0a0c0d;margin-top:6px;overflow:hidden;position:relative}.i u b{display:block;height:100%;background:var(--ok);transition:width .3s}.i.l u b{background:var(--low)}.i.o u b{background:var(--out)}.i .e{border:0;background:none;color:var(--ok);padding:0 8px}
+</style>
+<section id="stage"><div class="w"><div><div id="tabs" aria-label="Part of the van"></div><div id="box"><canvas id="map" aria-hidden="true"></canvas><div id="tags"></div><div id="tag" hidden></div><div id="ctl"><button id="home">Reset</button><button id="zo" aria-label="Zoom out">−</button><button id="zi" aria-label="Zoom in">+</button></div></div><p id="hint">Drag sideways to spin. Tap an item to find it.</p></div>
+<div id="panel" aria-live="polite"></div></div></section>
+<style>
+#lists{padding-top:24px;padding-bottom:110px}#lt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:18px}#lt button{padding:0 4px;font-size:15px}#lt button[aria-pressed=true]{background:var(--ink);color:#111415}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 16px}.sub{color:var(--dim);margin-top:4px}
+.cols{display:grid;gap:0 32px;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr))}.job{max-width:440px;margin:12px 0 16px}.job label{font-weight:600}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:440px;margin:auto;background:var(--ink);color:#111415;padding:8px 8px 8px 14px;min-height:52px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600;z-index:2}#toast button{background:#111415;color:var(--ink)}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:20px}dialog::backdrop{background:#000b}dialog label{display:block;margin-top:12px;font-weight:600}dialog input,dialog select{background:var(--bg);font-weight:400}.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+</style>
+<section id="lists" class="w"><div id="lt" aria-label="Lists"></div>
+<div class="job" id="jobrow"><label for="job">Job (optional)</label><input id="job" maxlength="80" placeholder="Site or ticket, saved with what you use" autocomplete="off"></div>
+<div id="list"></div>
+<p class="sub" style="margin-top:24px;font-size:14px">Test run. The items are only what shows in photos of the van, and the counts are made up. Changes save only on this phone or computer.</p></section>
+<div id="toast" role="status" hidden><span id="tt"></span><button id="undo">Undo</button></div>
+<dialog id="dlg" aria-labelledby="dt"><form id="ed"><h2 id="dt"></h2>
+<label for="fn">Name</label><input id="fn" required maxlength="60">
+<div class="two"><div><label for="fk">Type</label><select id="fk"><option value="stock">Stock that runs out</option><option value="tool">Tool or gear</option></select></div><div><label for="fc">Color in 3D</label><select id="fc"></select></div></div>
+<label for="fs">Where it goes</label><select id="fs"></select>
+<div id="st"><div class="two"><div><label for="fq">In the van now</label><input id="fq" type="number" min="0" step="any" inputmode="decimal"></div><div><label for="ff">When full</label><input id="ff" type="number" min="0" step="any" inputmode="decimal"></div><div><label for="fm">Order at</label><input id="fm" type="number" min="0" step="any" inputmode="decimal"></div><div><label for="fp">Each tap takes</label><input id="fp" type="number" min="0" step="any" inputmode="decimal"></div></div><label for="fu">Counted in</label><input id="fu" maxlength="14" placeholder="each, ft, lb, or % for jars and rolls"></div>
+<label for="fo">Note (optional)</label><input id="fo" maxlength="120">
+<div class="bar" style="margin-bottom:0"><button class="main">Save</button><button type="button" id="no">Cancel</button><button type="button" id="del" class="out" style="margin-left:auto">Delete</button></div></form></dialog>
+<script>
+// 3D van. Units are about one foot. x: driver side is minus, z: back doors are plus, y is up.
+// SPOTS: where things live. GEO: how the items seen in the photos look. Anything else gets a plain box in its spot.
+(()=>{
+const B=(x,y,z,w,h,d,c,r)=>['box',x,y,z,w,h,d,c,r],C=(x,y,z,w,h,d,c,r)=>['cyl',x,y,z,w,h,d,c,r],T=(x,y,z,w,h,d,c,r)=>['tor',x,y,z,w,h,d,c,r],S=(x,y,z,w,h,d,c,r)=>['sph',x,y,z,w,h,d,c,r],O=(x,y,z,w,h,d,c,r)=>['tube',x,y,z,w,h,d,c,r];
+const G='#8d9296',DK='#3b4043',P=Math.PI/2;
+// area: [x0,y0,z0,x1,y1,z1] is the space where new items get placed. tag: where the label sits.
+const shelf=(x0,x1,y,z0,z1,tz)=>({area:[x0,y,z0,x1,y+.85,z1],tag:[x0<0?x1:x0,y-.06,tz??(z0+z1)/2],plank:[x0,y-.16,z0,x1,y,z1]});
+const D=[-2.62,-1.5],R=[1.5,2.62];
+const kase=(x,y,z,w,h,d,body,lid,latch)=>({area:[x-w/2+.06,y+h,z-d/2+.06,x+w/2-.06,y+h+.3,z+d/2-.06],tag:[x+(x<0?w/2:-w/2),y+h/2,z],small:1,parts:[B(x,y,z,w,h*.72,d,body),B(x,y+h*.72,z,w,h*.28,d,lid),B(x+(x<0?w/2:-w/2),y+h*.3,z-d*.3,.06,h*.6,.14,latch),B(x+(x<0?w/2:-w/2),y+h*.3,z+d*.3,.06,h*.6,.14,latch),B(x+(x<0?w/2:-w/2),y+h*.22,z,.08,.1,d*.3,latch)]});
+const SPOTS={
+ a1:shelf(...D,3.1,.72,2.7),a2:shelf(...D,2.1,.72,2.7),a3:shelf(...D,1.1,.72,2.7),a4:{area:[-2.6,0,.75,-1.5,.8,2.65],tag:[-1.5,.4,1.7]},
+ b1:shelf(...D,3.1,-2.6,.68),b2:shelf(...D,2.1,-2.6,.68),b3:shelf(...D,1.1,-2.6,.68),b4:{area:[-2.6,0,-2.55,-1.5,.8,.62],tag:[-1.5,.4,-1]},
+ c1:kase(-2.02,2.1,1.35,.95,.5,1.15,'#c8242c','#b9babd','#17191a'),
+ c2:kase(-2.02,1.1,2.1,.95,.42,1,'#2a2c2e','#b5603c','#ef6c1f'),
+ c6:kase(-2.02,1.1,1.05,.9,.38,.62,'#1f2122','#e7b51c','#f3c321'),
+ c3:kase(-2.02,2.1,-1.55,.95,.45,1.35,'#2a2c2e','#c56a42','#ef6c1f'),
+ c4:kase(-2.0,1.1,-2.2,.95,.36,.66,'#1f2122','#cf9d2c','#f3c321'),
+ p1:shelf(...R,3,.02,3.3),p2:shelf(...R,2,.02,3.3),p3:shelf(...R,1,.02,3.3),p4:{area:[1.5,0,.1,2.6,.7,3.2],tag:[1.5,.35,1.6]},
+ c5:kase(2.02,1,2.65,.95,.45,1.1,'#2a2c2e','#c56a42','#ef6c1f'),
+ hang:{area:[1.3,1.6,-1.1,2.3,2.4,-.15],tag:[1.55,1.65,-.55],small:1},
+ lad:{area:[-1.9,4.0,-2,-.9,4.3,3],tag:[-.85,3.98,.4]},
+ rack:{area:[-2.5,.2,3.1,-1.2,3.4,4.5],tag:[-1.5,3.5,4.6]},belt:{area:[-2.4,.6,4.65,-1.3,2.6,4.9],tag:[-2.0,2.75,4.8]},
+ rear:{area:[-1.1,0,3.8,.6,.9,4.9],tag:[-.3,.1,4.95]},torch:{area:[1.2,0,3.5,2.6,1.9,4.8],tag:[1.8,.35,4.75]},
+ cart:{area:[-1.15,2.02,1.2,.0,2.6,2.9],tag:[-.58,1.98,2.95]},
+ aisle:{area:[-1.2,0,-1.9,1.1,.8,1.0],tag:[.45,.1,.9]},
+ bulk:{area:[-2.4,0,-4.7,1.2,3,-4.3],tag:[-.2,3.1,-4.5]},buck:{area:[.1,0,-4.1,2.4,1.2,-2.4],tag:[1.4,.08,-2.3]}};
+const VIEWS={all:{t:[-.2,1.1,-.4],yaw:.36,pitch:.74,w:8.9,h:11},driver:{t:[-2,2.05,.05],yaw:P-.12,pitch:.16,w:6.1,h:5.2,of:['a1','a2','a3','a4','b1','b2','b3','b4','c1','c2','c3','c4','c6','lad']},passenger:{t:[2,1.85,1.2],yaw:-P+.14,pitch:.18,w:5,h:4.6,of:['p1','p2','p3','p4','c5','hang']},back:{t:[.1,1.6,4],yaw:.06,pitch:.2,w:5.9,h:4.6,of:['rack','belt','rear','torch']},floor:{t:[-.1,1.1,-1.3],yaw:.38,pitch:.55,w:5.6,h:7,of:['cart','aisle','bulk','buck']}};
+const crate=(x,y,z,w,h,d,c)=>[B(x,y,z,w,h,d,c),B(x,y+h,z,w*.12,.012,d,'#cbb083')];
+const tote=(x,y,z,w,h,d,c)=>[B(x,y,z,w*.9,h,d*.9,c),B(x,y+h-.08,z,w,.08,d,c)];
+const bucket=(x,y,z,s,h,c)=>[C(x,y,z,s,h,s,c),T(x,y+h-.07,z,s*1.09,.09,s*1.09,c)];
+const pack=(x,y,z,c,c2,w=.75,h=1.35,d=.8)=>[B(x,y,z,w,h*.72,d,c),['dome',x,y+h*.72,z,w,h*.28,d,c],B(x,y+.08,z+(d/2+.09),w*.8,h*.42,.18,c2),B(x-w*.3,y+h*.5,z+d/2,.07,h*.35,.05,c2)];
+const jar=(x,y,z,c,lab)=>[C(x,y,z,.42,.42,.42,c),C(x,y+.06,z,.43,.22,.43,lab),C(x,y+.42,z,.4,.1,.4,'#17191a')];
+const spray=(x,z)=>[C(x,.75,z,.24,.42,.24,'#e9edf0'),C(x,1.17,z,.1,.12,.1,'#e9edf0'),B(x+.05,1.27,z,.26,.12,.1,'#f2c21a')];
+// by item id: [spot, parts, 'units' when each part is one piece]
+const u=(...a)=>a;
+const GEO={
+ tote1:['a1',tote(-2.1,3.1,2.3,.85,.42,.7,'#232628')],copper:['a1',[T(-1.98,3.1,1.55,.85,.07,.85,'#c8743d'),T(-1.98,3.17,1.55,.85,.07,.85,'#d8854a')]],redcoil:['a1',[T(-1.98,3.1,.98,.5,.12,.5,'#c5272d'),T(-1.98,3.22,.98,.5,.12,.5,'#d6343a')]],
+ cord:['a2',[T(-1.4,2.0,.85,.95,.16,.42,'#1a1c1e',[0,0,P]),T(-1.38,2.88,.85,.3,.08,.3,'#ef6c1f',[0,0,P])]],corr:['a2',[C(-2.3,2.64,1.35,.13,1.2,.13,'#24272a',[P,0,0])]],smbox:['a2',[B(-1.75,2.1,2.5,.3,.2,.28,'#c9d3c4'),B(-1.75,2.1,2.15,.3,.22,.28,'#e8b91d')]],
+ pvc1:['a4',[C(-1.8,.08,1.7,.13,1.7,.13,'#eceff0',[P,0,0]),C(-1.98,.08,1.7,.13,1.7,.13,'#eceff0',[P,0,0])],'units'],
+ yroll:['b1',[B(-1.95,3.1,.3,.75,.12,.6,'#d9cda8'),C(-1.95,3.17,.3,.52,.1,.52,'#e7c02c')]],tote2:['b1',[...tote(-2.02,3.1,-.42,.8,.5,.72,'#1e2022'),B(-2.2,3.55,-.4,.06,.4,.5,'#e78a1c',[0,0,.3]),C(-1.9,3.5,-.45,.4,.14,.4,'#b9b5aa')]],hat:['b1',[C(-1.95,3.1,-1.25,.95,.05,.95,'#f1f3f4'),['dome',-1.95,3.14,-1.25,.72,.46,.76,'#f7f8f9'],B(-1.95,3.5,-1.25,.6,.08,.08,'#e3e6e8')]],insul:['b1',[C(-2.42,3.12,-1.3,.2,2.4,.2,'#26292b',[P,0,0])]],
+ wbox:['b2',crate(-1.98,2.1,.3,.9,.18,.62,'#e6dfd0')],tempo:['b2',[B(-2,2.1,-.35,.8,.36,.42,'#2e3b48')]],gbot:['b2',[C(-1.95,2.1,-2.42,.3,.4,.3,'#a7acae'),C(-2.2,2.1,-2.42,.26,.5,.26,'#2456b8')]],
+ pads:['b3',[B(-1.72,1.18,.35,.4,.08,.26,'#e8dc2c'),B(-1.74,1.26,.33,.4,.08,.26,'#d64f6b'),B(-1.7,1.34,.36,.4,.08,.26,'#e8dc2c'),B(-1.73,1.42,.34,.4,.08,.26,'#e8dc2c')],'units'],blid:['b3',[C(-2.05,1.1,.3,.8,.07,.8,'#f0f1ee')]],lowes1:['b3',bucket(-1.95,1.1,-.42,.6,.7,'#1c3f9c')],covers:['b3',[B(-1.95,1.1,-1.05,.55,.55,.42,'#17191a'),B(-1.67,1.3,-1.05,.02,.14,.3,'#e9c51f')]],light:['b3',[B(-1.85,1.1,-1.55,.3,.62,.22,'#1f2122',[0,0,.15]),B(-1.75,1.35,-1.55,.24,.2,.24,'#f3c321',[0,0,.15])]],rope:['b2',[T(-1.36,2.2,-.75,.72,.2,.55,'#3a63a8',[0,0,P]),T(-1.34,1.45,-.75,.85,.18,.5,'#5a86c4',[0,0,P]),T(-1.34,2.86,-.75,.25,.08,.25,'#ef6c1f',[0,0,P])]],
+ hose:['b4',[T(-1.85,0,-.05,1.15,.16,1.15,'#1d2022'),T(-1.85,.16,-.05,1.15,.16,1.15,'#a56e4c'),T(-1.85,.32,-.05,1.1,.16,1.1,'#b67c58')]],vac:['b4',[C(-1.85,.05,-1.3,.8,.32,.8,'#f0bd18'),['dome',-1.85,.37,-1.3,.72,.42,.72,'#1a1c1d'],B(-1.85,.76,-1.3,.12,.1,.4,'#1a1c1d')]],gtank:['b4',[C(-1.95,0,-2.15,.55,.6,.55,'#8f9598'),['dome',-1.95,.6,-2.15,.55,.14,.55,'#8f9598']]],
+ ladder:['lad',[B(-1.72,3.98,.4,.08,.22,5.9,'#1787bd'),B(-1.0,3.98,.4,.08,.22,5.9,'#1787bd'),...[0,1,2,3,4].map(i=>B(-1.36,4.03,-1.7+i*1.05,.66,.07,.24,'#c4cace')),B(-1.36,3.96,-2.62,.86,.28,.2,'#1d2022'),B(-.93,4.02,1,.03,.12,.9,'#c0b070')]],
+ ycloth:['p1',[S(2.05,3,.45,.9,.4,.7,'#e6d889')]],gloves:['p1',[B(1.98,3,1.05,.6,.14,.34,'#c12a2e',[0,.3,0]),B(2.05,3.12,1.2,.6,.12,.3,'#1b1d1f',[0,-.2,0])]],aero:['p1',[C(1.72,3,1.75,.22,.62,.22,'#8c2f38',[P,0,0]),C(1.72,3.01,2.12,.2,.08,.2,'#d9dddf',[P,0,0])]],bcase:['p1',[B(1.9,3,2.4,.6,.16,.6,'#1f4fd0')]],clearc:['p1',[B(2.15,3,2.95,.75,.2,.55,'#b9c4c8',[0,0,.12])]],
+ screws:['p2',jar(2.2,2,.75,'#9aa3a8','#dfe3e4')],nuts:['p2',jar(2.2,2,1.28,'#dfcfa8','#1c7fb8')],t16e:['p2',[B(1.95,2,.28,.55,.45,.36,'#eef0f1'),B(1.67,2,.28,.012,.1,.36,'#1d4fa0')]],hexk:['p2',[B(1.7,2,.82,.2,.16,.36,'#8f9598'),B(1.72,2.16,.82,.12,.05,.44,'#33383b')]],husky:['p2',[B(1.8,2,1.5,.5,.2,.55,'#2b2e33'),B(1.8,2.2,1.5,.38,.03,.42,'#c0232c')]],clamp:['p2',[B(1.95,2,2.35,.4,.3,.42,'#151718'),B(1.745,2.08,2.35,.012,.12,.32,'#e6a91d')]],pbox:['p2',[B(2.05,2,2.92,.6,.5,.5,'#eceeec',[.25,0,0])]],
+ cbags:['p3',[B(1.98,1,.42,.85,.42,.66,'#d8b52a'),B(1.54,1.06,.42,.012,.2,.6,'#b3202a')]],towels:['p3',[B(1.98,1,1.35,.9,.5,.75,'#c39a66'),S(1.98,1.32,1.35,.75,.45,.62,'#4c7fb8')]],
+ hyper:['p4',[B(1.95,0,1.3,.75,.55,1.05,'#1b1c1e'),T(1.95,.4,1.3,.5,.06,.55,'#c3242e',[0,0,P]),B(1.565,.2,1.3,.012,.14,.4,'#c3242e')]],blkbag:['p4',[S(1.95,0,2.4,.8,.6,.85,'#202224')]],
+ tbag:['hang',pack(1.85,2.1,-.55,'#23272a','#4a5a5f',.8,1.5,.6)],
+ pink:['rack',[C(-1.85,1.2,3.7,.85,1.25,.85,'#df8fa0',[P,0,0]),C(-1.85,1.55,4.38,.14,.14,.14,'#c9b26a',[P,0,0])]],mesh:['rack',[C(-1.85,.25,3.75,.75,1.5,.75,'#8b9296',[P,0,0]),C(-1.85,.24,4.0,.78,.7,.78,'#d9cf3a',[P,0,0])]],
+ belts:['belt',[0,1,2,3,4].map(i=>T(-2.32+i*.2,.75+(i%2)*.12,4.78+(i%2)*.05,.6,.07,1.7,'#1c1e20',[P,0,0])),'units'],
+ rbox:['rear',[...crate(-.55,0,4.3,.75,.62,.75,'#bb8d59')]],pouch:['rear',[S(-.5,.62,4.3,.62,.34,.6,'#1b1d20')]],rag:['rear',[S(-1.35,0,4.75,.4,.16,.75,'#4f83bd')]],pvc2:['rear',[C(-1.05,.03,4.2,.11,1.6,.11,'#eceff0',[P-.3,0,0]),C(-.98,.03,4.35,.11,1.6,.11,'#eceff0',[P-.3,0,0])],'units'],
+ uweld:['torch',[B(1.85,0,4.2,1.15,1.75,.85,'#eceeef'),B(1.85,1.2,4.635,1.15,.55,.02,'#ea5a1c'),B(1.85,.25,4.635,.5,.12,.02,'#1b1d1f'),T(1.85,1.7,4.2,.6,.12,.6,'#2f9a4c'),B(2,1.75,4.2,.5,.1,.1,'#c3242e',[0,.4,.3])]],tube:['torch',[O(2.4,1.2,3.5,.36,1.9,.36,'#e8e9e4')]],
+ ucart:['cart',[B(-.58,1.8,2.0,1.15,.18,1.75,'#2c2f31'),B(-.58,1.985,2.0,1.0,.012,1.6,'#4a4640'),B(-.58,.4,2.0,1.15,.2,1.75,'#2c2f31'),B(-.58,.605,2.0,1.0,.02,1.5,'#4b7fb5'),...[[-1.05,1.22],[-.1,1.22],[-1.05,2.78],[-.1,2.78]].flatMap(([x,z])=>[B(x,.5,z,.16,1.35,.16,'#26292b'),C(x,.05,z,.3,.1,.3,'#5a5f62',[0,0,P])])]],
+ opack:['aisle',pack(.75,0,.1,'#1d1f21','#e8641c',.8,1.4,.65)],bigbox:['aisle',[...crate(-.45,0,-.6,1.15,1.05,1.15,'#b98a57'),S(-.45,.85,-.6,.9,.5,.9,'#cfd6da')]],
+ truck:['bulk',[...[-1.95,-1.05].map(x=>C(x,.35,-4.45,.11,3.1,.11,'#1b1d1f')),...[1,1.9,2.7].map(y=>B(-1.5,y,-4.45,.9,.09,.09,'#1b1d1f')),T(-1.5,2.95,-4.45,1.02,.11,.9,'#1b1d1f',[P,0,0]),B(-1.5,.05,-4.2,.85,.05,.55,'#2c2f31'),...[-2.0,-1.0].flatMap(x=>[C(x,2.3,-4.15,.5,.14,.5,'#4d5254',[0,0,P]),C(x,.15,-4.5,.7,.18,.7,'#b3292d',[0,0,P])])]],
+ gauges:['bulk',[C(-.12,2.55,-4.5,.38,.12,.38,'#2467c4',[P,0,0]),C(.32,2.55,-4.5,.38,.12,.38,'#c9262d',[P,0,0]),C(-.12,2.6,-4.43,.28,.02,.28,'#f4f5f5',[P,0,0]),C(.32,2.6,-4.43,.28,.02,.28,'#f4f5f5',[P,0,0]),B(.1,2.4,-4.5,.7,.14,.14,'#b9a25a'),C(-.1,1.1,-4.5,.05,1.35,.05,'#2467c4'),C(.1,.9,-4.5,.05,1.5,.05,'#e6bd1c'),C(.3,1.1,-4.5,.05,1.35,.05,'#c9262d')]],
+ lowes2:['buck',[...bucket(1.75,0,-3.6,.95,1.05,'#1b3fa6'),C(1.95,.95,-3.5,.13,.7,.13,'#a8683d',[.3,0,.4])]],obuck:['buck',bucket(.7,0,-3.05,.95,.95,'#e8431d')],sprayb:['buck',[...spray(.5,-2.82),...spray(.9,-2.8)]],bkgl:['buck',[B(.75,.72,-3.22,.5,.6,.34,'#17191a',[0,.3,0]),B(.72,.95,-3.04,.36,.16,.02,'#e9c51f',[0,.3,0])]],handc:['buck',[C(.42,.75,-3.15,.28,.38,.28,'#eef0f1')]],cuscrap:['buck',[C(1.2,.1,-3.7,.1,1.5,.1,'#b8693a',[-.2,0,.12]),C(1.32,.1,-3.85,.1,1.8,.1,'#c47644',[-.15,0,-.08])]]};
+// ---- geometry
+function mesh(f){const v=[];f((a,b,c,n)=>{for(const p of[a,b,c])v.push(...p,...(n||p.n))});return new Float32Array(v)}
+const quad=(t,a,b,c,d,n)=>{t(a,b,c,n);t(a,c,d,n)},N=28;
+const MESH={box:mesh(t=>{for(let k=0;k<3;k++)for(const s of[-.5,.5]){const m=(a,b)=>{const p=[0,0,0];p[k]=s;p[(k+1)%3]=a;p[(k+2)%3]=b;return p},n=[0,0,0];n[k]=s*2;const q=[m(-.5,-.5),m(.5,-.5),m(.5,.5),m(-.5,.5)];if(s<0)q.reverse();quad(t,...q,n)}})};
+const lathe=pr=>mesh(t=>{for(let i=0;i<N;i++)for(let j=0;j<pr.length-1;j++){const v=(k,q)=>{const a=k/N*Math.PI*2,p=[q[0]*Math.cos(a),q[1],q[0]*Math.sin(a)];p.n=[q[2]*Math.cos(a),q[3],q[2]*Math.sin(a)];return p},a=pr[j],b=pr[j+1];if(a[4])continue;const p=v(i,a),q=v(i,b),r=v(i+1,b),s=v(i+1,a);t(p,q,r);t(p,r,s)}});
+MESH.cyl=lathe([[0,-.5,0,-1],[.5,-.5,0,-1,1],[.5,-.5,1,0],[.5,.5,1,0,1],[.5,.5,0,1],[0,.5,0,1]]);
+MESH.tube=lathe([[.5,-.5,1,0],[.5,.5,1,0,1]]);
+const arc=(a,b,n,f)=>Array.from({length:n+1},(_,i)=>f(a+(b-a)*i/n));
+MESH.sph=lathe(arc(-P,P,12,a=>[Math.cos(a)/2,Math.sin(a)/2,Math.cos(a),Math.sin(a)]));
+MESH.dome=lathe(arc(0,P,9,a=>[Math.cos(a)/2,Math.sin(a)-.5,Math.cos(a),Math.sin(a)]));
+MESH.tor=lathe(arc(0,2*Math.PI,12,a=>[.42+.08*Math.cos(a),.5*Math.sin(a),Math.cos(a),Math.sin(a)]));
+const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+function prep(p){const [k,x,y,z,w,h,d,c,r=[0,0,0]]=p,[a,b,g]=r,sa=Math.sin(a),ca=Math.cos(a),sb=Math.sin(b),cb=Math.cos(b),sg=Math.sin(g),cg=Math.cos(g);
+ // R = Ry Rx Rz, as columns
+ const X=[cb*cg+sb*sa*sg,ca*sg,-sb*cg+cb*sa*sg],Y=[-cb*sg+sb*sa*cg,ca*cg,sb*sg+cb*sa*cg],Z=[sb*ca,-sa,cb*ca],e=[0,1,2].map(i=>(Math.abs(X[i])*w+Math.abs(Y[i])*h+Math.abs(Z[i])*d)/2),o=[x,y+e[1],z];
+ return{k,m:new Float32Array([...X.map(v=>v*w),0,...Y.map(v=>v*h),0,...Z.map(v=>v*d),0,...o,1]),n:new Float32Array([...X.map(v=>v/w),...Y.map(v=>v/h),...Z.map(v=>v/d)]),c:rgb(c),lo:o.map((v,i)=>v-e[i]),hi:o.map((v,i)=>v+e[i])}}
+const bound=ps=>({lo:[0,1,2].map(i=>Math.min(...ps.map(p=>p.lo[i]))),hi:[0,1,2].map(i=>Math.max(...ps.map(p=>p.hi[i])))});
+// ---- the van itself. on: views that show it, wall: hidden when it would block the camera
+const FR=[],fr=(ps,o={})=>ps.forEach(p=>FR.push({...prep(p),...o}));
+fr([B(0,-.12,0,5.6,.12,10,'#7d6850'),B(0,-.115,4.7,5.6,.125,.7,'#2b2e30')]);
+fr([B(-2.8,-.12,0,.1,.4,10,'#d7dbdd'),B(2.8,-.12,-4.6,.1,.4,.8,'#d7dbdd'),B(2.8,-.12,2.4,.1,.4,5.2,'#d7dbdd'),B(0,-.35,5.1,5.4,.25,.25,'#232628')]);
+fr([B(-2.8,.28,0,.1,4.1,10,'#cfd4d6'),...[-3.4,-.9,1.6,4.2].map(z=>B(-2.72,.28,z,.08,4.1,.25,'#b7bdc0')),B(-2.7,3.75,0,.06,.16,9.8,'#a98355')],{wall:[-1,0,0]});
+fr([B(2.8,.28,2.4,.1,4.1,5.2,'#cfd4d6'),B(2.8,.28,-4.6,.1,4.1,.8,'#cfd4d6'),B(2.8,4.15,-2.2,.1,.23,4,'#cfd4d6'),...[.1,2,4.5].map(z=>B(2.72,.28,z,.08,4.1,.22,'#b7bdc0'))],{wall:[1,0,0]});
+fr([B(0,0,-4.85,5.5,4.3,.08,'#26292b'),...[-.6,.6].flatMap(x=>[0,1,2,3,4].flatMap(i=>[0,1,2,3].map(j=>C(x-.4+i*.2,2.9+j*.2,-4.8,.13,.02,.13,'#8fa6b0',[P,0,0]))))],{wall:[0,0,-1]});
+fr([B(0,.0,-5.9,5.6,2.5,1.9,'#e4e8ea'),B(0,2.5,-5.6,5.3,1.8,1.4,'#33434c'),B(0,4.3,-5.6,5.4,.12,1.5,'#e4e8ea'),B(0,2.35,-6.5,5,.1,1.3,'#e4e8ea',[-.35,0,0]),B(0,0,-7.2,5.4,1.9,1.1,'#dfe3e5'),...[-2.75,2.75].flatMap(x=>[-6.4,3.1].flatMap(z=>[C(x,-.75,z,1.5,.5,1.5,'#17191a',[0,0,P]),C(x*1.02,-.35,z,.7,.52,.7,'#9aa1a5',[0,0,P])]))],{on:['all']});
+const bay=(x,z0,z1,ys,on)=>{const L=z1-z0,m=(z0+z1)/2,s=x<0?1:-1;fr([B(x-s*.58,.95,m,.04,2.9,L,DK)],{on});
+ ys.forEach(([id,y])=>FR.push({...prep(B(x,y-.05,m,1.14,.05,L,G)),on,spot:id},{...prep(B(x+s*.56,y-.16,m,.05,.2,L,'#a5aaad')),on,spot:id,lip:1}));fr([B(x,0,z0,1.16,3.6,.06,'#7b8084'),B(x,0,z1,1.16,3.6,.06,'#7b8084')],{on})};
+bay(-2.06,.7,2.72,[['a1',3.1],['a2',2.1],['a3',1.1]],['all','driver']);bay(-2.06,-2.62,.7,[['b1',3.1],['b2',2.1],['b3',1.1]],['all','driver']);bay(2.06,0,3.32,[['p1',3],['p2',2],['p3',1]],['all','passenger']);
+fr([...[3.15,4.5].flatMap(z=>[B(-2.42,0,z,.09,3.4,.09,G),B(-1.28,0,z,.09,3.4,.09,G),B(-1.85,3.38,z,1.2,.09,.09,G),B(-1.85,0,z,1.2,.09,.09,G)]),...[.2,1.15,2.2].flatMap(y=>[O(-1.85,y,3.3,.98,.4,.98,'#8d9497',[P,0,0]),O(-1.85,y,4.3,.98,.4,.98,'#8d9497',[P,0,0])]),B(-1.98,2.4,4.6,.05,.5,.05,'#d8cf9e')],{on:['all','back'],spot:'rack'});
+for(const[id,s]of Object.entries(SPOTS))s.parts?.forEach(p=>FR.push({...prep(p),spot:id,kase:1}));
+const spotView=id=>Object.keys(VIEWS).find(v=>VIEWS[v].of?.includes(id));
+
+window.Van3D=(cv,{onPick,onFrame})=>{
+ const gl=cv.getContext('webgl',{antialias:true,alpha:true,premultipliedAlpha:false});if(!gl)return null;
+ const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o};
+ const pg=gl.createProgram();gl.attachShader(pg,sh(gl.VERTEX_SHADER,'attribute vec3 p,n;uniform mat4 V,M;uniform mat3 Q;varying vec3 w,m;void main(){vec4 a=M*vec4(p,1.);w=a.xyz;m=Q*n;gl_Position=V*a;}'));
+ gl.attachShader(pg,sh(gl.FRAGMENT_SHADER,'precision mediump float;uniform vec4 c;uniform vec3 e,g;uniform vec2 k;varying vec3 w,m;void main(){if(k.x>0.?w.y>k.y:k.x<0.&&w.y<=k.y)discard;vec3 v=normalize(e-w),n=normalize(m);if(!gl_FrontFacing&&k.x>0.){gl_FragColor=vec4(c.rgb*1.15+g,c.a);return;}if(dot(n,v)<0.)n=-n;float d=max(dot(n,normalize(vec3(.35,.8,.45))),0.),s=pow(max(dot(n,normalize(v+vec3(.35,.8,.45))),0.),40.);float a=.5+.12*n.y+.1*max(dot(n,v),0.);gl_FragColor=vec4(c.rgb*(a+.55*d)+s*.12+g,c.a);}'));
+ gl.linkProgram(pg);gl.useProgram(pg);const U={};for(const u of['V','M','Q','c','e','g','k'])U[u]=gl.getUniformLocation(pg,u);
+ const all=[],at={};let off=0;for(const[k,v]of Object.entries(MESH)){at[k]=[off/6,v.length/6];off+=v.length;all.push(v)}
+ const buf=new Float32Array(off);off=0;for(const v of all){buf.set(v,off);off+=v.length}
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,buf,gl.STATIC_DRAW);['p','n'].forEach((a,i)=>{const l=gl.getAttribLocation(pg,a);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,3,gl.FLOAT,false,24,i*12)});
+ gl.enable(gl.DEPTH_TEST);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+ const cam={t:[...VIEWS.all.t],yaw:VIEWS.all.yaw,pitch:VIEWS.all.pitch,z:1,w:VIEWS.all.w,h:VIEWS.all.h};let goal=null,st={view:'all',items:[]},objs=[],shown={},raf=0,VP=null,eye=null,pend=0;
+ const slow=matchMedia('(prefers-reduced-motion:reduce)').matches,kick=()=>{raf||=requestAnimationFrame(frame)};
+ const hit=(a,b)=>a.lo.every((v,i)=>v<b.hi[i]-.01&&b.lo[i]<a.hi[i]-.01);
+ function place(){// known items keep their drawn spot, others get the first free gap
+  objs=[];const boxes=[],rest=[];for(const it of st.items){const g=GEO[it.id];if(g&&g[0]===it.spot){const ps=(it._p||=0,g.ps||=g[1].map(prep)),b=bound(ps);objs.push({it,ps,b,units:g[2]});boxes.push(b)}else if(SPOTS[it.spot])rest.push(it)}
+  for(const f of FR)if(f.kase)boxes.push(f);
+  for(const it of rest){const s=SPOTS[it.spot],[x0,y0,z0,x1,y1,z1]=s.area,w=s.small?.2:.34,h=s.small?.2:.34;let best=null;
+   for(let y=y0;!best&&y<y0+3;y+=h+.03)for(let i=0;!best;i++){const x=x0<0?x1-w/2-.06-i*(w+.05):x0+w/2+.06+i*(w+.05);if(x0<0?x-w/2<x0:x+w/2>x1)break;for(let z=z1-w/2-.03;z-w/2>=z0;z-=w+.05){const b={lo:[x-w/2,y,z-w/2],hi:[x+w/2,y+h,z+w/2]};if(!boxes.some(o=>hit(o,b))){best=[x,y,z,b];break}}}
+   if(!best){const x=(x0+x1)/2,z=(z0+z1)/2;best=[x,y1,z,{lo:[x-w/2,y1,z-w/2],hi:[x+w/2,y1+h,z+w/2]}]}
+   const[x,y,z,b]=best,ps=[B(x,y,z,w,h,w,it.hex)].map(prep);objs.push({it,ps,b});boxes.push(b)}}
+ const vis=f=>st.view==='all'||(f.on?f.on.includes(st.view):!f.spot||VIEWS[st.view].of.includes(f.spot));
+ function dr(p,c,al,glow,k,dy=0){const m=dy?p.m.slice():p.m;if(dy)m[13]+=dy;gl.uniformMatrix4fv(U.M,false,m);gl.uniformMatrix3fv(U.Q,false,p.n);gl.uniform4f(U.c,...c,al);gl.uniform3f(U.g,...glow);gl.uniform2f(U.k,...k);gl.drawArrays(gl.TRIANGLES,...at[p.k])}
+ function frame(){raf=0;let busy=false;const W=cv.clientWidth,H=cv.clientHeight,r=Math.min(devicePixelRatio||1,2);if(!W)return;if(cv.width!==(W*r|0)||cv.height!==(H*r|0)){cv.width=W*r|0;cv.height=H*r|0}
+  if(goal){const s=slow?1:.18;let d=0;const go=(o,k,v)=>{d+=Math.abs(v-o[k]);o[k]+=(v-o[k])*s};goal.t.forEach((v,i)=>go(cam.t,i,v));for(const k of['yaw','pitch','z','w','h'])go(cam,k,goal[k]);if(d<.004||slow)goal=null;else busy=true}
+  const f=1/Math.tan(.3),as=W/H,ds=Math.max(cam.w/as,cam.h)*.5*f*cam.z+1.2,cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw),cp=Math.cos(cam.pitch),sp=Math.sin(cam.pitch),bk=[sy*cp,sp,cy*cp];eye=cam.t.map((v,i)=>v+bk[i]*ds);
+  const rt=[cy,0,-sy],up=[-sy*sp,cp,-cy*sp],dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],n=.5,fr=80,q=(fr+n)/(n-fr),q2=2*fr*n/(n-fr),e=[-dot(rt,eye),-dot(up,eye),-dot(bk,eye)];
+  VP=[];for(let i=0;i<3;i++)VP.push(rt[i]*f/as,up[i]*f,bk[i]*q,-bk[i]);VP.push(e[0]*f/as,e[1]*f,e[2]*q+q2,-e[2]);cam.rt=rt;cam.up=up;cam.bk=bk;cam.f=f;cam.as=as;
+  gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(U.V,false,new Float32Array(VP));gl.uniform3f(U.e,...eye);gl.disable(gl.BLEND);gl.depthMask(true);
+  for(const p of FR){if(!vis(p)||p.wall&&dot(p.wall,bk)>-.02)continue;const s=p.spot===st.spot&&(p.lip||p.kase);dr(p,p.c,1,s?[.05,.16,.3]:[0,0,0],[0,0])}
+  const gh=[];
+  for(const o of objs){if(st.view!=='all'&&!VIEWS[st.view].of.includes(o.it.spot))continue;const it=o.it,sel=st.item===it.id,gl0=sel?[.12,.2,.3]:[0,0,0],goalF=it.fill,cur=shown[it.id]??goalF;let F=cur+(goalF-cur)*(slow?1:.14);if(Math.abs(F-goalF)<.004)F=goalF;else busy=true;shown[it.id]=F;const dy=sel?.1:0;
+   if(o.units){const k=Math.ceil(F*o.ps.length-.001);o.ps.forEach((p,i)=>i<k?dr(p,p.c,1,gl0,[0,0],dy):gh.push([p,it,[0,0],dy]))}
+   else if(F>=1)o.ps.forEach(p=>dr(p,p.c,1,gl0,[0,0],dy));
+   else{const y=o.b.lo[1]+(o.b.hi[1]-o.b.lo[1])*F+dy;if(F>0)o.ps.forEach(p=>dr(p,p.c,1,gl0,[1,y],dy));o.ps.forEach(p=>gh.push([p,it,F>0?[-1,y]:[0,0],dy]))}}
+  gl.enable(gl.BLEND);gl.depthMask(false);for(const[p,it,k,dy]of gh)dr(p,it.state==='out'?[1,.35,.3]:it.state==='low'?[1,.8,.2]:[.85,.9,.95],it.state==='ok'?.13:.24,[0,0,0],k,dy);gl.depthMask(true);
+  onFrame?.((id,item)=>{let q;if(item){const o=objs.find(o=>o.it.id===id);if(!o||st.view!=='all'&&!VIEWS[st.view].of.includes(o.it.spot))return null;q=[(o.b.lo[0]+o.b.hi[0])/2,o.b.hi[1]+.28,(o.b.lo[2]+o.b.hi[2])/2]}else q=SPOTS[id]?.tag;if(!q)return null;const c=[0,1,3].map(i=>VP[i]*q[0]+VP[4+i]*q[1]+VP[8+i]*q[2]+VP[12+i]);return c[2]<.3?null:[(c[0]/c[2]+1)/2*W,(1-c[1]/c[2])/2*H]});
+  if(busy)kick()}
+ function pick(x,y){if(!VP)return;const W=cv.clientWidth,H=cv.clientHeight,a=(x/W*2-1)*cam.as/cam.f,b=(1-y/H*2)/cam.f,d=[0,1,2].map(i=>cam.rt[i]*a+cam.up[i]*b-cam.bk[i]);
+  const ray=(o,g=0)=>{let t0=0,t1=99;for(let i=0;i<3;i++){let p=(o.lo[i]-g-eye[i])/d[i],q=(o.hi[i]+g-eye[i])/d[i];if(p>q)[p,q]=[q,p];t0=Math.max(t0,p);t1=Math.min(t1,q)}return t0<=t1?t0:99};let best=99,r=null;
+  for(const o of objs)if(st.view==='all'||VIEWS[st.view].of.includes(o.it.spot)){const t=Math.min(...o.ps.map(p=>ray(p,.03)));if(t<best){best=t;r=['item',o.it.id]}}
+  for(const p of FR)if(p.spot&&vis(p)){const t=ray(p);if(t<best){best=t;r=['spot',p.spot]}}
+  if(r)onPick(...r)}
+ let dn=null,pts=new Map(),pd=0;cv.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);dn={x:e.clientX,y:e.clientY,yaw:cam.yaw,p:cam.pitch,mv:false,m:e.pointerType==='mouse'};if(pts.size>1)dn.mv=true;cv.setPointerCapture?.(e.pointerId)});
+ cv.addEventListener('pointermove',e=>{if(!dn||!pts.has(e.pointerId))return;pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size>1)return;const x=e.clientX-dn.x,y=e.clientY-dn.y;if(Math.abs(x)+Math.abs(y)>7)dn.mv=true;if(dn.mv){goal=null;cam.yaw=dn.yaw-x*.007;if(dn.m||Math.abs(x)>24)cam.pitch=Math.max(.02,Math.min(1.35,dn.p+y*.005));kick()}});
+ const upf=e=>{pts.delete(e.pointerId);if(e.type==='pointerup'&&dn&&!dn.mv){const r=cv.getBoundingClientRect();pick(e.clientX-r.left,e.clientY-r.top)}if(!pts.size)dn=null};cv.addEventListener('pointerup',upf);cv.addEventListener('pointercancel',upf);
+ const vro=new ResizeObserver(kick);vro.observe(cv);cv.addEventListener('webglcontextlost',e=>{e.preventDefault();location.reload()});
+ return{set(s){const nv=s.view!==st.view;st=s;place();if(nv){const v=VIEWS[s.view];while(cam.yaw-v.yaw>Math.PI)cam.yaw-=2*Math.PI;while(cam.yaw-v.yaw<-Math.PI)cam.yaw+=2*Math.PI;goal={...v,t:[...v.t],z:1}}kick()},zoom(k){goal=null;cam.z=Math.max(.35,Math.min(1.7,cam.z*k));kick()},home(){const v=VIEWS[st.view];goal={...v,t:[...v.t],z:1};kick()}}};
+window.Van3D.viewOf=spotView;
+})();
+</script>
+<script>
+{// Saves in this browser only. Starts with the demo items below.
+const KEY='hvac-tools-3d-van',SEED={"items/belts":{"name":"V-belts","spot":"belt","kind":"stock","qty":5,"full":5,"min":2,"unit":"belts","step":1,"note":"Add each size as its own item if you want","color":"silver","guess":true,"ordered":false},"items/pink":{"name":"Pink refrigerant cylinder","spot":"rack","kind":"stock","qty":50,"full":100,"min":25,"unit":"%","step":10,"note":"Marked size 09, 2202. Check the label for the type","color":"silver","guess":true,"ordered":false},"items/mesh":{"name":"Cylinder in yellow netting","spot":"rack","kind":"stock","qty":50,"full":100,"min":25,"unit":"%","step":10,"note":"Bottom of the rack. Check what it is","color":"silver","guess":true,"ordered":false},"items/copper":{"name":"Soft copper coil","spot":"a1","kind":"stock","qty":80,"full":100,"min":20,"unit":"%","step":10,"note":"","color":"silver","guess":true,"ordered":false},"items/redcoil":{"name":"Red coil (tubing or wire)","spot":"a1","kind":"stock","qty":80,"full":100,"min":20,"unit":"%","step":10,"note":"","color":"silver","guess":true,"ordered":false},"items/smbox":{"name":"Small parts boxes","spot":"a2","kind":"stock","qty":2,"full":2,"min":0,"unit":"boxes","step":1,"note":"","color":"silver","guess":true,"ordered":false},"items/pvc1":{"name":"White PVC pipe, shelf","spot":"a4","kind":"stock","qty":2,"full":2,"min":0,"unit":"pieces","step":1,"note":"","color":"silver","guess":true,"ordered":false},"items/insul":{"name":"Pipe insulation","spot":"b1","kind":"stock","qty":80,"full":100,"min":20,"unit":"%","step":10,"note":"","color":"silver","guess":true,"ordered":false},"items/yroll":{"name":"Yellow roll in box","spot":"b1","kind":"stock","qty":80,"full":100,"min":20,"unit":"%","step":10,"note":"","color":"silver","guess":true,"ordered":false},"items/pads":{"name":"Scrub pads","spot":"b3","kind":"stock","qty":4,"full":4,"min":1,"unit":"pads","step":1,"note":"","color":"silver","guess":true,"ordered":false},"items/covers":{"name":"Shoe covers","spot":"b3","kind":"stock","qty":20,"full":25,"min":5,"unit":"pairs","step":1,"note":"Mamba Trax, 25 pair box","color":"silver","guess":true,"ordered":false},"items/screws":{"name":"Self-drilling screws, 12 x 1","spot":"p2","kind":"stock","qty":70,"full":100,"min":20,"unit":"%","step":10,"note":"Jar","color":"silver","guess":true,"ordered":false},"items/nuts":{"name":"Wire connectors","spot":"p2","kind":"stock","qty":70,"full":100,"min":20,"unit":"%","step":10,"note":"IDEAL jar","color":"silver","guess":true,"ordered":false},"items/t16e":{"name":"16E09-101 temperature control","spot":"p2","kind":"stock","qty":1,"full":1,"min":0,"unit":"in box","step":1,"note":"","color":"silver","guess":true,"ordered":false},"items/aero":{"name":"Aerosol can","spot":"p1","kind":"stock","qty":1,"full":1,"min":0,"unit":"can","step":1,"note":"","color":"silver","guess":true,"ordered":false},"items/cbags":{"name":"Contractor bags","spot":"p3","kind":"stock","qty":20,"full":32,"min":6,"unit":"bags","step":1,"note":"Husky box","color":"silver","guess":true,"ordered":false},"items/towels":{"name":"Blue shop towels","spot":"p3","kind":"stock","qty":70,"full":100,"min":20,"unit":"%","step":10,"note":"","color":"silver","guess":true,"ordered":false},"items/bkgl":{"name":"Black gloves","spot":"buck","kind":"stock","qty":60,"full":100,"min":20,"unit":"gloves","step":2,"note":"Box in the orange bucket","color":"silver","guess":true,"ordered":false},"items/sprayb":{"name":"Spray bottles","spot":"buck","kind":"stock","qty":2,"full":2,"min":0,"unit":"bottles","step":1,"note":"","color":"silver","guess":true,"ordered":false},"items/pvc2":{"name":"White PVC pipe, back doors","spot":"rear","kind":"stock","qty":2,"full":2,"min":0,"unit":"pieces","step":1,"note":"","color":"silver","guess":true,"ordered":false},"items/cuscrap":{"name":"Copper pipe pieces","spot":"buck","kind":"stock","qty":2,"full":2,"min":0,"unit":"pieces","step":1,"note":"","color":"silver","guess":true,"ordered":false},"items/tote1":{"name":"Black tote, rear","spot":"a1","kind":"tool","out":false,"note":"Add what is inside","color":"black"},"items/cord":{"name":"Black extension cord","spot":"a2","kind":"tool","out":false,"note":"Hanging on the orange clip","color":"black"},"items/corr":{"name":"Corrugated hose","spot":"a2","kind":"tool","out":false,"note":"","color":"black"},"items/tote2":{"name":"Black tote, front","spot":"b1","kind":"tool","out":false,"note":"Project Source","color":"black"},"items/hat":{"name":"Hard hat","spot":"b1","kind":"tool","out":false,"note":"","color":"black"},"items/wbox":{"name":"White cardboard box","spot":"b2","kind":"tool","out":false,"note":"","color":"black"},"items/tempo":{"name":"Tempo case","spot":"b2","kind":"tool","out":false,"note":"","color":"black"},"items/gbot":{"name":"Bottles by the post","spot":"b2","kind":"tool","out":false,"note":"","color":"black"},"items/rope":{"name":"Blue rope","spot":"b2","kind":"tool","out":false,"note":"Hanging on the orange clip","color":"black"},"items/blid":{"name":"Bucket lid","spot":"b3","kind":"tool","out":false,"note":"","color":"black"},"items/lowes1":{"name":"Blue bucket, shelf","spot":"b3","kind":"tool","out":false,"note":"Lowe's","color":"black"},"items/light":{"name":"DeWalt work light","spot":"b3","kind":"tool","out":false,"note":"","color":"black"},"items/hose":{"name":"Water hose","spot":"b4","kind":"tool","out":false,"note":"","color":"black"},"items/vac":{"name":"Wet/dry vac","spot":"b4","kind":"tool","out":false,"note":"","color":"black"},"items/gtank":{"name":"Gray tank","spot":"b4","kind":"tool","out":false,"note":"","color":"black"},"items/ladder":{"name":"6 ft step ladder","spot":"lad","kind":"tool","out":false,"note":"Werner FS106, fiberglass","color":"black"},"items/ycloth":{"name":"Yellow cloth","spot":"p1","kind":"tool","out":false,"note":"","color":"black"},"items/gloves":{"name":"Red and black gloves","spot":"p1","kind":"tool","out":false,"note":"","color":"black"},"items/bcase":{"name":"Blue case","spot":"p1","kind":"tool","out":false,"note":"","color":"black"},"items/clearc":{"name":"Clear case","spot":"p1","kind":"tool","out":false,"note":"","color":"black"},"items/hexk":{"name":"Husky hex key set","spot":"p2","kind":"tool","out":false,"note":"","color":"black"},"items/husky":{"name":"Husky small parts case","spot":"p2","kind":"tool","out":false,"note":"","color":"black"},"items/clamp":{"name":"Compact clamp meter","spot":"p2","kind":"tool","out":false,"note":"In its box","color":"black"},"items/pbox":{"name":"White box","spot":"p2","kind":"tool","out":false,"note":"","color":"black"},"items/hyper":{"name":"Hyper Tough bag","spot":"p4","kind":"tool","out":false,"note":"","color":"black"},"items/blkbag":{"name":"Black bag","spot":"p4","kind":"tool","out":false,"note":"","color":"black"},"items/tbag":{"name":"Black tool bag","spot":"hang","kind":"tool","out":false,"note":"","color":"black"},"items/rbox":{"name":"Cardboard box, back doors","spot":"rear","kind":"tool","out":false,"note":"","color":"black"},"items/pouch":{"name":"Black zip pouch","spot":"rear","kind":"tool","out":false,"note":"","color":"black"},"items/rag":{"name":"Blue rag","spot":"rear","kind":"tool","out":false,"note":"","color":"black"},"items/uweld":{"name":"UWELD torch kit","spot":"torch","kind":"tool","out":false,"note":"Cutting and welding outfit, in the box","color":"black"},"items/tube":{"name":"White tube","spot":"torch","kind":"tool","out":false,"note":"","color":"black"},"items/ucart":{"name":"Utility cart","spot":"cart","kind":"tool","out":false,"note":"Tied off with the rope","color":"black"},"items/opack":{"name":"Orange and black backpack","spot":"aisle","kind":"tool","out":false,"note":"","color":"black"},"items/bigbox":{"name":"Big cardboard box","spot":"aisle","kind":"tool","out":false,"note":"","color":"black"},"items/truck":{"name":"Hand truck","spot":"bulk","kind":"tool","out":false,"note":"","color":"black"},"items/gauges":{"name":"Manifold gauges","spot":"bulk","kind":"tool","out":false,"note":"Hanging on the bulkhead","color":"black"},"items/lowes2":{"name":"Blue bucket, floor","spot":"buck","kind":"tool","out":false,"note":"","color":"black"},"items/obuck":{"name":"Orange bucket","spot":"buck","kind":"tool","out":false,"note":"","color":"black"},"items/handc":{"name":"White tub","spot":"buck","kind":"tool","out":false,"note":"","color":"black"}};
+let D=null;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+D=D||SEED;
+const subs=[],snap=c=>({metadata:{},docs:Object.keys(D).filter(k=>k.startsWith(c+'/')).map(k=>({id:k.slice(c.length+1),data:()=>D[k]})).sort((a,b)=>(b.data().at||0)-(a.data().at||0))});
+const save=async()=>{localStorage.setItem(KEY,JSON.stringify(D));subs.forEach(f=>f())};
+const col=c=>({limit(){return this},orderBy(){return this},onSnapshot(f){subs.push(()=>f(snap(c)));f(snap(c))}});
+const store={collection:col,doc:p=>({set:d=>{D={...D,[p]:d};return save()},delete:()=>{D={...D};delete D[p];return save()}})};
+window.claude={use:async()=>store}}
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),num=(v,d=0)=>Number.isFinite(+v)?Math.max(0,+v):d,rd=v=>Math.round(v*100)/100;
+const VIEWS={all:'Whole van',driver:'Driver side',passenger:'Passenger side',back:'Back doors',floor:'Front and floor'};
+// id: [label in 3D, full name]. Their shapes are SPOTS in van3d.js. Keep the ids so saved items stay in place.
+const SPOTS={a1:['Rear top','Driver side, rear bay, top shelf'],a2:['Rear middle','Driver side, rear bay, middle shelf'],a3:['Rear lower','Driver side, rear bay, lower shelf'],a4:['Rear floor','Driver side, under the rear bay'],
+b1:['Front top','Driver side, front bay, top shelf'],b2:['Front middle','Driver side, front bay, middle shelf'],b3:['Front lower','Driver side, front bay, lower shelf'],b4:['Front floor','Driver side, under the front bay'],
+c1:['Milwaukee case','Milwaukee organizer, driver side rear bay'],c2:['RIDGID case','RIDGID organizer, driver side rear bay'],c6:['DeWalt case','Yellow DeWalt organizer, driver side rear bay'],c3:['RIDGID case','RIDGID organizer, driver side front bay'],c4:['DeWalt case','DeWalt case, driver side front bay'],
+p1:['Top','Passenger side, top shelf'],p2:['Middle','Passenger side, middle shelf'],p3:['Lower','Passenger side, lower shelf'],p4:['Floor','Passenger side, under the shelves'],c5:['RIDGID case','RIDGID organizer, passenger side'],hang:['Hook','Hook by the side door'],
+lad:['Ladder rack','Ladder rack, overhead'],rack:['Cylinder rack','Cylinder rack, back doors'],belt:['Belt hook','Hook on the cylinder rack'],rear:['Left floor','Floor inside the back doors'],torch:['Right corner','Right corner, back doors'],
+cart:['Cart','Utility cart'],aisle:['Aisle','Aisle floor'],bulk:['Bulkhead','Bulkhead behind the seats'],buck:['Buckets','Bucket area by the side door']};
+const CASES=['c1','c2','c3','c4','c5','c6'],COL={silver:'#c3cad0',black:'#2a2e31',red:'#d63a35',orange:'#ef6c1f',yellow:'#eec22c',blue:'#2f6fd0',green:'#3f9a55',brown:'#b98a57',white:'#eef0f1'},viewOf=window.Van3D?.viewOf||(()=>'all');
+let db=null,ready=false,items={},log=[],S={v:'all',spot:null,item:null,tab:'stock'},editId=null,undoFn=null,tm;
+const list=()=>Object.values(items).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})),stock=()=>list().filter(i=>i.kind==='stock'),inS=s=>list().filter(i=>i.spot===s);
+const state=i=>i.kind==='tool'?i.out?'gone':'ok':i.qty<=0?'out':i.qty<=i.min?'low':'ok',need=()=>stock().filter(i=>state(i)!=='ok').sort((a,b)=>a.qty/(a.full||1)-b.qty/(b.full||1)),away=()=>list().filter(i=>i.kind==='tool'&&i.out);
+const one=(q,u)=>rd(q)===1?String(u||'').replace(/(x)es$|([^s])s$/,'$1$2'):u||'',amt=(q,u)=>u==='%'?rd(q)+'%':`${rd(q)} ${one(q,u)}`.trim(),toGet=i=>i.unit==='%'?'1 refill':amt(Math.max(i.step||1,i.full-i.qty),i.unit);
+function toast(m,u){$('tt').textContent=m;undoFn=u||null;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,u?7000:3000)}
+let q=Promise.resolve();
+function save(path,data){if(!db)return toast("Can't save right now");q=q.then(()=>data?db.doc(path).set(data):db.doc(path).delete()).catch(()=>toast("That didn't save. Check your signal and try again."))}
+const put=i=>{items[i.id]=i;const{id,...d}=i;save('items/'+id,d);draw()};
+const putLog=l=>{log=[l,...log.filter(x=>x.id!==l.id)].filter(x=>x.n>0).sort((a,b)=>b.at-a.at);const{id,...d}=l;save('log/'+id,l.n>0?d:null)};
+const jobName=()=>$('job').value.trim();
+function change(id,dir){const i=items[id];if(!i||!ready)return;const was={...i},qty=rd(Math.max(0,i.qty+dir*(i.step||1))),d=rd(i.qty-qty);if(!d)return toast('None left. Set the count if that is wrong.');
+ const job=jobName(),l=log.find(x=>x.item===id&&x.job===job&&Date.now()-x.at<6e5),old=l&&{...l};let nl=null;
+ if(d>0)nl=l?{...l,n:rd(l.n+d)}:{id:'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),item:id,name:i.name,unit:i.unit,n:d,job,at:Date.now()};else if(l)nl={...l,n:rd(Math.max(0,l.n+d))};
+ if(nl)putLog(nl);put({...i,qty});const s=state(items[id]);
+ toast(`${i.name}: ${amt(qty,i.unit)} left${s==='out'?'. Out':s==='low'?'. Time to order':''}`,()=>{if(nl)putLog(old||{...nl,n:0});put(was)})}
+let van=null;
+function paint(where){for(const b of $('tags').children){const p=where(b.dataset.s);b.style.visibility=p?'':'hidden';if(p)b.style.transform=`translate(${p[0]}px,${p[1]}px) translate(-50%,-50%)`}
+ const p=S.item&&where(S.item,true),g=$('tag');g.hidden=!p;if(p){const w=g.offsetWidth/2+4;g.style.transform=`translate(${Math.max(w,Math.min($('box').clientWidth-w,p[0]))}px,${Math.max(20,p[1])}px) translate(-50%,-50%)`}}
+function map(){
+ $('tags').innerHTML=Object.entries(SPOTS).filter(([s])=>S.v==='all'?inS(s).some(i=>['low','out'].includes(state(i))):viewOf(s)===S.v&&(!CASES.includes(s)||S.spot===s||inS(s).some(i=>state(i)!=='ok'))).map(([s,[l,n]])=>{const a=inS(s),o=a.filter(i=>state(i)==='out').length,w=a.filter(i=>state(i)==='low').length;
+  return `<button data-s="${s}" data-k="s${s}" aria-label="${n}, ${a.length} items" aria-pressed="${S.spot===s}">${l} ${o?`<span class="out">${o} out</span>`:w?`<span class="low">${w} low</span>`:a.length||''}</button>`}).join('');
+ const it=items[S.item];$('tag').textContent=it?it.name+(it.kind==='stock'?', '+amt(it.qty,it.unit):it.out?', out of the van':''):'';
+ van?.set({view:S.v,spot:S.spot,item:S.item,items:list().map(i=>({id:i.id,spot:i.spot,hex:COL[i.color]||COL.silver,state:state(i),fill:i.kind==='tool'?i.out?0:1:Math.min(1,i.qty/(i.full||1))}))})}
+const row=(i,pre,sp)=>{const s=state(i),sub=[sp?SPOTS[i.spot]?.[1]:'',i.note].filter(Boolean).map(esc).join('. '),k=pre+esc(i.id);
+ return `<div class="i${s==='low'?' l':s==='out'?' o':''}${S.item===i.id&&pre==='a'?' hit':''}"><div><button class="n" data-go="${esc(i.id)}" data-k="${k}">${esc(i.name)}${s==='out'?' <span class="out">Out</span>':s==='low'?' <span class="low">Low</span>':s==='gone'?' <span class="low">Not in van</span>':''}<small>${sub}${i.guess?`${sub?'. ':''}Count is a guess`:''}</small></button>`
+ +(i.kind==='stock'?`<button class="pm" data-use="${esc(i.id)}" data-k="-${k}" aria-label="Use ${esc(i.name)}">−</button><button class="c" data-e="${esc(i.id)}" data-k="c${k}" aria-label="Set count for ${esc(i.name)}, now ${esc(amt(i.qty,i.unit))}">${rd(i.qty)}${i.unit==='%'?'%':`<small>${esc(one(i.qty,i.unit))}</small>`}</button><button class="pm" data-add="${esc(i.id)}" data-k="+${k}" aria-label="Add ${esc(i.name)}">+</button></div><u><b style="width:${Math.min(100,i.qty/(i.full||1)*100)}%"></b></u>`
+ :`<button data-t="${esc(i.id)}" data-k="t${k}">${i.out?'Put back':'Take out'}</button><button class="e" data-e="${esc(i.id)}" aria-label="Edit ${esc(i.name)}">Edit</button></div>`)+'</div>'};
+function hits(){const s=$('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean),r=s.length?list().filter(i=>s.every(w=>(i.name+' '+(i.note||'')+' '+(SPOTS[i.spot]?.[1]||'')).toLowerCase().includes(w))).slice(0,8):[];
+ $('hits').innerHTML=r.map(i=>`<button data-go="${esc(i.id)}">${esc(i.name)}<small>${esc(SPOTS[i.spot]?.[1])}${i.kind==='stock'?', '+esc(amt(i.qty,i.unit)):i.out?', not in van':''}</small></button>`).join('')||(s.length?'<p>Nothing by that name.</p>':'')}
+const day=t=>new Date(t).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+function lists(){const n=need(),aw=away(),T=S.tab;
+ $('lt').innerHTML=[['stock','Stock'],['order',`Order${n.length?` (${n.length})`:''}`],['used','Used'],['tools','Tools']].map(([t,l])=>`<button data-tab="${t}" data-k="l${t}" aria-pressed="${T===t}">${l}</button>`).join('');
+ $('jobrow').hidden=T!=='stock';let h='';
+ if(T==='stock'){const g=stock().filter(i=>i.guess).length;h=`<h2>Stick sheet</h2><p class="sub">Tap minus when you use something.${g?` ${g} counts are starting guesses. Tap a number to set the real one.`:''}</p><div class="bar"><button data-new="stock">Add stock</button></div><div class="cols">${stock().map(i=>row(i,'b',1)).join('')}</div>`}
+ if(T==='order')h=`<h2>${n.length?'To order':'Nothing to order'}</h2><p class="sub">${n.length?'These are at or below the number you set.':'Items show up here when they get low.'}</p>${n.length?'<div class="bar"><button class="main" data-copy="order">Copy order list</button></div>':''}<div class="cols">${n.map(i=>`<div class="i"><div><button class="n" data-go="${esc(i.id)}">${esc(i.name)} <span class="${state(i)}">${state(i)==='out'?'Out':'Low'}</span><small>${esc(amt(i.qty,i.unit))} left, get ${esc(toGet(i))}${i.ordered?'. Ordered':''}</small></button></div><div class="bar" style="margin:6px 0 2px"><button data-ord="${esc(i.id)}" aria-pressed="${!!i.ordered}">${i.ordered?'Ordered ✓':'Mark ordered'}</button><button data-full="${esc(i.id)}">Restocked</button></div></div>`).join('')}</div>`;
+ if(T==='used'){const d={};log.forEach(l=>(d[day(l.at)]||=[]).push(l));h=`<h2>What you used</h2><p class="sub">${log.length?'Newest first.':'Each time you tap minus on stock, it gets written down here.'}</p>${log.length?'<div class="bar"><button class="main" data-copy="used">Copy today</button></div>':''}`+Object.entries(d).map(([k,a])=>`<h3 style="margin-top:16px">${esc(k)}</h3>${a.map(l=>`<div class="i"><div><span class="n">${esc(l.name)}<small>${esc(l.job||'No job set')}</small></span><b>${esc(amt(l.n,l.unit))}</b></div></div>`).join('')}`).join('')}
+ if(T==='tools')h=`<h2>Tools and gear</h2><p class="sub">${aw.length?`${aw.length} not in the van. Check these before you leave.`:'Tap Take out when something leaves the van, so you know to bring it back.'}</p><div class="bar"><button data-new="tool">Add tool</button></div><div class="cols">${list().filter(i=>i.kind==='tool').sort((a,b)=>(b.out?1:0)-(a.out?1:0)).map(i=>row(i,'b',1)).join('')}</div>`;
+ $('list').innerHTML=ready?h:''}
+function draw(){const k=document.activeElement?.dataset?.k;
+ if(ready){const n=need(),o=n.filter(i=>state(i)==='out').length,a=away().length;$('sum').textContent=list().length?[`${list().length} items`,o?o+' out':'',n.length-o?n.length-o+' low':'',a?a+' not in the van':'',!n.length&&!a?'nothing to order':''].filter(Boolean).join(', '):'Nothing in the van yet. Add stock below.'}
+ $('tabs').innerHTML=Object.entries(VIEWS).map(([v,l])=>`<button data-v="${v}" data-k="v${v}" aria-pressed="${S.v===v}">${l}</button>`).join('');
+ map();
+ if(S.spot){const p=SPOTS[S.spot],a=inS(S.spot);$('panel').innerHTML=`<h2>${p[1]}</h2><p>${a.length?a.length+(a.length===1?' item':' items'):CASES.includes(S.spot)?'Nothing listed yet. Add what is inside.':'Nothing here.'}</p>${a.map(i=>row(i,'a')).join('')}${S.spot==='hang'?'<p style="margin:10px 0">For the pockets, open the <a href="3d-tool-bag.html">3-D Tool Bag</a>.</p>':''}<div class="bar" style="margin-bottom:0"><button class="main" data-new="here">Add item here</button></div>`}
+ else{const n=need();$('panel').innerHTML=ready?`<h2>${n.length?'Running low':'Stock looks good'}</h2><p>${n.length?'Tap one to see where it goes.':'Tap a shelf, case or item to see what is there.'}</p>${n.slice(0,6).map(i=>row(i,'a',1)).join('')}`:''}
+ lists();hits();if(k)document.querySelector(`[data-k="${CSS.escape(k)}"]`)?.focus({preventScroll:true})}
+function go(id,scroll){const i=items[id];if(!i)return;S={...S,v:viewOf(i.spot)||'all',spot:i.spot,item:id};$('q').value='';draw();if(scroll)$('stage').scrollIntoView({block:'start'})}
+const F=['fn','fk','fs','fc','fq','ff','fm','fp','fu','fo'];
+const kindUI=()=>$('st').hidden=$('fk').value!=='stock';
+function edit(id,o={}){editId=id;const i=items[id]||{name:'',kind:'stock',spot:S.spot||'p2',color:'silver',qty:1,full:1,min:0,step:1,unit:'each',note:'',...o};$('dt').textContent=id?'Edit item':'Add item';
+ const v=[i.name,i.kind,i.spot,i.color,i.qty??1,i.full??1,i.min??0,i.step??1,i.unit??'each',i.note||''];F.forEach((f,n)=>$(f).value=v[n]);kindUI();$('del').hidden=!id;$('dlg').showModal()}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copied. Paste it in a text or email.')}catch{toast("Couldn't copy on this phone. Take a screenshot instead.")}}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.v)S={...S,v:d.v,spot:null,item:null},draw();
+ else if(d.s)S={...S,v:viewOf(d.s),spot:d.s,item:null},draw();
+ else if(d.go)go(d.go,!b.closest('#panel'));
+ else if(d.use)change(d.use,-1);else if(d.add)change(d.add,1);
+ else if(d.e)edit(d.e);
+ else if(d.t){const i=items[d.t],was={...i};put({...i,out:!i.out});toast(i.out?`${i.name} is back in the van`:`${i.name} is out of the van`,()=>put(was))}
+ else if(d.tab)S.tab=d.tab,draw();
+ else if(d.new)edit(null,d.new==='tool'?{kind:'tool',color:'black'}:{});
+ else if(d.ord){const i=items[d.ord];put({...i,ordered:!i.ordered})}
+ else if(d.full){const i=items[d.full],was={...i};put({...i,qty:i.full,ordered:false});toast(`${i.name} is full again`,()=>put(was))}
+ else if(d.copy==='order')copy('Van order list, '+day(Date.now())+'\n'+need().map(i=>`- ${i.name}: ${toGet(i)}${i.ordered?' (ordered)':''}`).join('\n'));
+ else if(d.copy==='used'){const t=log.filter(l=>day(l.at)===day(Date.now()));t.length?copy('Used '+day(Date.now())+'\n'+t.map(l=>`- ${l.name}: ${amt(l.n,l.unit)}${l.job?' ('+l.job+')':''}`).join('\n')):toast('Nothing used today')}});
+function pick(kind,id){if(kind==='item')return S.item===id?(S.item=null,draw()):go(id);S={...S,v:viewOf(id)||'all',spot:id,item:null};draw()}
+$('zi').onclick=()=>van?.zoom(.8);$('zo').onclick=()=>van?.zoom(1.25);$('home').onclick=()=>van?.home();$('q').addEventListener('input',hits);$('fk').onchange=kindUI;$('no').onclick=()=>$('dlg').close();
+$('ed').onsubmit=e=>{e.preventDefault();const name=$('fn').value.trim();if(!name)return;const id=editId||'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),old=items[id]||{},c={id,name,kind:$('fk').value,spot:$('fs').value,color:$('fc').value,note:$('fo').value.trim()};
+ if(c.kind==='stock'){const qty=num($('fq').value),full=Math.max(num($('ff').value),qty,.01);Object.assign(c,{qty,full,min:num($('fm').value),step:num($('fp').value)||1,unit:$('fu').value.trim(),guess:false,ordered:!!old.ordered&&qty<=num($('fm').value)})}else c.out=!!old.out;
+ $('dlg').close();put(c);go(id)};
+$('del').onclick=()=>{const i=items[editId];$('dlg').close();if(!i)return;delete items[i.id];save('items/'+i.id,null);S.item=null;draw();toast('Deleted '+i.name,()=>put(i))};
+$('undo').onclick=()=>{$('toast').hidden=true;undoFn?.()};
+$('fs').innerHTML=Object.entries(SPOTS).map(([i,p])=>`<option value="${i}">${p[1]}</option>`).join('');$('fc').innerHTML=Object.keys(COL).map(c=>`<option value="${c}">${c[0].toUpperCase()+c.slice(1)}</option>`).join('');
+try{van=window.Van3D($('map'),{onPick:pick,onFrame:paint})}catch(e){console.error(e)}
+if(!van){$('box').hidden=true;$('hint').textContent="This browser can't show the 3D van. The lists below still work."}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({S,q:$('q').value,job:$('job').value,ed:$('dlg').open?{id:editId,v:F.map(f=>$(f).value)}:null}));
+const boot=d=>{if(d?.S&&VIEWS[d.S.v])S=d.S;if(d?.q)$('q').value=d.q;if(d?.job)$('job').value=d.job;draw();if(d?.ed){edit(d.ed.id);F.forEach((f,n)=>$(f).value=d.ed.v[n]);kindUI()}};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+const fail=()=>{if(!ready)$('sum').textContent="Couldn't load your van. Check your signal, then reopen the page."},timer=setTimeout(fail,10000);
+(async()=>{db=await window.claude?.use?.('db')||null;if(!db)return fail();
+ db.collection('items').limit(1000).onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;clearTimeout(timer);ready=true;items={};s.docs.forEach(d=>{const x=d.data();items[d.id]={...x,id:d.id,name:String(x.name||''),kind:x.kind==='tool'?'tool':'stock',...(x.kind==='tool'?{}:{qty:num(x.qty),full:num(x.full,1),min:num(x.min),step:num(x.step,1)||1})}});draw()},fail);
+ db.collection('log').orderBy('at','desc').limit(200).onSnapshot(s=>{log=s.docs.map(d=>({...d.data(),id:d.id,n:num(d.data().n),at:num(d.data().at)}));draw()},()=>{});
+})().catch(fail);
+}
+</script></body></html>
