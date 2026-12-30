@@ -35,7 +35,7 @@ header{padding:22px 16px 14px!important}header p{color:var(--dim);margin-top:8px
 <li><b class="h">Liquid line</b>Warm, high-pressure liquid <small>about 365 psig, 100°F</small></li>
 <li><b class="l">After the metering device</b>Cold liquid with some flash gas <small>about 118 psig, 40°F</small></li>
 <li><b class="l">Evaporator</b>Liquid boils to vapor <small>about 118 psig, boiling at 40°F</small></li></ol>
-<p>Example numbers for R-410A in cooling. Real readings change with the unit, the load and the weather. The model isn't to scale.</p>
+<p>Example numbers for R-410A in cooling. Real readings change with the unit, the load and the weather. The model isn't to scale. Coils are usually fed this way, but some have several circuits or a different layout.</p>
 <p>This is a piston compressor because it's the easiest to see working. Many units use a scroll compressor instead. It has no piston, but it does the same job: vapor in at low pressure, vapor out at high pressure.</p></section>
 <script>
 // 3D refrigeration loop with a cutaway piston compressor. Plain WebGL2, no library.
@@ -132,9 +132,10 @@ function build3(){const s=new Part,coil=(x,y,w,h)=>{for(let i=0,n=Math.round(w/.
  const rod=new Part;rod.add(prism(rrect(.5,ROD-.3,.1,0,ROD/2),0,.24,.05),'#8c969d',ME).add(prism(circ(.52,24),0,.28,.05,circ(.26,24)),'#8c969d',ME).add(prism(circ(.45,24,0,ROD),0,.28,.05),'#8c969d',ME).add(cyl(.2,.2,.34),DK,PL,M(T(0,ROD,0),face));
  const cr=new Part;cr.add(prism(circ(1.55,36),-.5,-.12,.06),'#6a757d',ME).add(prism(rrect(2.1,.9,.35,0,-.95),-.62,-.05,.06),'#4d575e',ME).add(cyl(.45,-.12,.1),ST,ME,face).add(cyl(.27,-.1,.36),ST,ME,M(T(0,TH,0),face));
  const reed=new Part;reed.add(box(.95,.09,1.25,.03,.02),'#ffd43b',PL,T(.42,0,-.72));
+ const arrow=new Part;arrow.add([...prism([[.05,-.2],[.05,.2],[-1,.2],[-1,-.2]],-.14,.14,.04),...prism([[.85,0],[0,.52],[0,-.52]],-.14,.14,.04)],'#ffd43b',GL);
  const mk=(a,b)=>{const p=new Part;p.v=[];const P=path.slice(a,b+1);const g=tube(P.map(p=>p.slice(0,3)),P.map(p=>p[3]+.07),12);const per=72;g.forEach(([q,n],i)=>{const seg=min(P.length-1,Math.floor(i/per)),c=tone[a+seg];p.v.push(...q,...n,...c.map(v=>v*.75+.03),0)});return p};
  const ball=new Part;ball.add(lathe(Array.from({length:7},(_,i)=>[sin(i/6*PI),-cos(i/6*PI)]),8),'#ffffff');
- return{s,fl,pi,rod,cr,reed,pipe:mk(0,K-1),ball}}
+ return{arrow,s,fl,pi,rod,cr,reed,pipe:mk(0,K-1),ball}}
 /* ---------- drawing ---------- */
 const VB=`#version 300 es
 layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=3)in vec4 i;layout(location=4)in vec3 k;uniform mat4 V;out vec3 N,Q;void main(){N=n;Q=k;gl_Position=V*vec4(p*i.w+i.xyz,1);}`,FB=`#version 300 es
@@ -149,7 +150,7 @@ function init(){pr=prog(VS,FS);pp=prog(VS,FP);pb=prog(VB,FB);U=locs(pr,'VWLEDGKX
  shT=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,shT);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,SH,SH);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
  shF=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,shF);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,shT,0);gl.drawBuffers([gl.NONE]);gl.enable(gl.DEPTH_TEST)}
 // [turn, tilt, distance, look-at x, y]
-const VIEW=[[.16,.1,45,0,10.1],[.2,.12,25,4.5,8],[.2,.12,25,4.5,8],[.2,.12,25,4.9,8.6],[.12,.06,39,0,15.6],[.2,.08,24,-7.2,10.6],[.12,.12,27,-3.6,5]];
+const VIEW=[[.16,.1,46,0,10.3],[.2,.12,25,4.5,8],[.2,.12,25,4.5,8],[.2,.12,25,4.9,8.6],[.08,.05,41,0,17.2],[.2,.08,24,-7.2,10.6],[.1,.08,26,-4.2,3.7]];
 let step=0,cam=[...VIEW[0]],goal=[...cam],zoom=1,zg=1,ang=.9,time=0,play=true,raf=0,last=0,seen=true,vS=0,vD=0,VP=I();
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
 const wake=()=>{if(!raf&&!lost)raf=requestAnimationFrame(frame)};
@@ -166,6 +167,8 @@ function frame(now){raf=0;const dt=min(.05,(now-last)/1000||0);last=now;let mv=0
  gl.disable(gl.BLEND);gl.depthMask(true);gl.bindFramebuffer(gl.FRAMEBUFFER,shF);gl.viewport(0,0,SH,SH);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(pp);gl.uniformMatrix4fv(UP.V,false,LV);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,3);items.forEach(i=>draw(UP,...i));gl.disable(gl.POLYGON_OFFSET_FILL);
  gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(...BG,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(pr);gl.uniformMatrix4fv(U.V,false,VP);gl.uniformMatrix4fv(U.L,false,LV);gl.uniform3fv(U.E,e);gl.uniform3fv(U.D,LD);gl.uniform3fv(U.G,BG);gl.uniform1i(U.Z,0);gl.uniform1f(U.X,0);gl.uniform1f(U.A,1);gl.uniform4f(U.K,0,0,0,0);gl.bindTexture(gl.TEXTURE_2D,shT);
  draw(U,G.fl,I());items.forEach((i,k)=>{gl.uniform4f(U.K,1,.8,.2,k===4?vS*.35:k===5?vD*.35:0);draw(U,...i)});gl.uniform4f(U.K,0,0,0,0);
+ // IN and OUT arrows on the two coils: [x, y, points left?]
+ if(step===0||step===4||step===6){const o=.16*sin(time*4);[[8.2,20.85,1],[-7.9,14.35,1],[-8.2,-.05,0],[-.5,6.55,0]].forEach(([x,y,l],i)=>{if(step===4&&i>1||step===6&&i<2)return;draw(U,G.arrow,M(T(x+(l?-o:o),y,.1),RZ(l?PI:0)))})}
  // refrigerant
  let n=0;const put=(x,y,z,s,c)=>{inst.set([x,y,z,s,c[0],c[1],c[2]],n*7);n++};
  for(const p of flow){const s=atT((p.o+time)%LOOP),i=Math.floor(s),t=s-i,A=path[i],B=path[min(K-1,i+1)],q=qual[i],d=norm([B[0]-A[0],B[1]-A[1],0]),R=(A[3]+(B[3]-A[3])*t),sz=min(R*1.1,.2-.085*q),of=max(0,R-sz)*p.r,a=p.a+time*q*.9;put(A[0]+(B[0]-A[0])*t-d[1]*cos(a)*of,A[1]+(B[1]-A[1])*t+d[0]*cos(a)*of,Z+sin(a)*of,sz,tone[i])}
@@ -189,18 +192,18 @@ return{step(i){step=i;goal=[...VIEW[i]];zg=1;if(!play&&i>=1&&i<=3)ang=[0,PI*.6,P
 {
 const $=i=>document.getElementById(i),X=4.5;
 const S=[
-['Whole loop','The whole loop','Follow the dots. Small, spread-out dots are vapor. Big, packed dots are liquid. Red and orange are the high side, blue is the low side. The compressor is what keeps it all moving.',[['High side','About 365 psig'],['Low side','About 118 psig']]],
+['Whole loop','The whole loop','Follow the dots. Small, spread-out dots are vapor. Big, packed dots are liquid. Red and orange are the high side, blue is the low side. Yellow arrows show where it enters and leaves each coil. The compressor is what keeps it all moving.',[['High side','About 365 psig'],['Low side','About 118 psig']]],
 ['1 Pull in','Pulls vapor in','The motor turns the crank and the piston drops. That makes more room in the cylinder, so its pressure falls. The suction valve opens and cool vapor flows in from the evaporator.',[['Suction valve','Open'],['Discharge valve','Shut'],['Vapor coming in','About 118 psig, 50°F']]],
 ['2 Squeeze','Squeezes it','Both valves are shut, so the vapor is trapped. The piston pushes up and packs it into a smaller space. Its pressure and temperature both climb.',[['Both valves','Shut'],['Pressure','About 118 up to 365 psig']]],
 ['3 Push out','Pushes it out','Once the cylinder pressure is higher than the discharge line, the discharge valve opens. The piston pushes the hot vapor out, down the discharge line to the condenser.',[['Suction valve','Shut'],['Discharge valve','Open'],['Vapor going out','About 365 psig, 160°F']]],
-['4 Condenser','Turns to liquid in the condenser','Outdoor air blows across the coil and carries the heat away. The hot vapor cools, then turns into liquid. By the end of the coil it is all warm liquid.',[['Goes in','Hot vapor, about 160°F'],['Comes out','Warm liquid, about 100°F']]],
+['4 Condenser','Turns to liquid in the condenser','Outdoor air blows across the coil and carries the heat away. The hot vapor cools, then turns into liquid. By the end of the coil it is all warm liquid. It feeds from the top because liquid is heavier and drains down.',[['Comes in at the top','Hot vapor, about 160°F'],['Leaves at the bottom','Warm liquid, about 100°F']]],
 ['5 Metering','Where it goes after the condenser','Warm liquid goes down the liquid line to the metering device. That is a tiny opening. The pressure drops hard on the other side, so the refrigerant turns cold and some of it flashes to vapor.',[['Goes in','Liquid, about 365 psig'],['Comes out','About 75% liquid, 25% vapor, 118 psig, 40°F']]],
-['6 Evaporator','Boils off in the evaporator','Indoor air blows across the cold coil. The refrigerant soaks up that heat and boils. It leaves as all vapor, a little warmer than its boiling point. That extra is superheat. Then it goes back to the compressor.',[['Boiling at','About 40°F'],['Leaves at','About 50°F, so 10°F of superheat']]]];
+['6 Evaporator','Boils off in the evaporator','Indoor air blows across the cold coil. The refrigerant soaks up that heat and boils. It leaves as all vapor, a little warmer than its boiling point. That extra is superheat. Then it goes back to the compressor.',[['Comes in at the bottom','Cold liquid mix, about 40°F'],['Leaves at the top','Cool vapor, about 50°F, so 10°F of superheat']]]];
 // label: [text, x, y, z, style, steps it shows on]
-const L=[['Compressor',X,2.7,1.5,'',[0]],['Condenser',0,21.3,0,'',[0,4]],['Metering device',-5.3,10,0,'',[0,5]],['Evaporator',-4.3,-.3,0,'',[0,6]],
-['Discharge line',7.3,13.2,0,'h',[0,1,2,3]],['Liquid line',-6.6,13,0,'h',[0,5]],['Suction line',-1.6,8.6,0,'l',[0,6]],['Suction line',.7,9.6,0,'l',[1,2,3]],
+const L=[['Compressor',X,2.7,1.5,'',[0]],['Condenser',0,21.3,0,'',[0,4]],['Metering device',-5.3,10,0,'',[0,5]],['Evaporator',-4.3,-.4,0,'',[0,6]],
+['Discharge line',7.3,13.2,0,'h',[0,1,2,3]],['Liquid line',-6.4,12.3,0,'h',[0,5]],['Suction line',-2,8.5,0,'l',[0,6]],['Suction line',.7,9.6,0,'l',[1,2,3]],
 ['Suction valve',X-2.5,13.1,0,'y',[1,2,3],1],['Discharge valve',X+1.5,13.9,0,'y',[1,2,3],2],['Piston',X,0,.4,'',[1,2,3],3],['Crankshaft',X,2.9,.6,'',[1,2,3]],
-['Hot vapor in',6.2,21.4,0,'h',[4]],['Liquid out',-6.4,14.1,0,'h',[4]],['Cold mix out',-6.6,7.6,0,'l',[5]],['Cold mix in',-7,-1,0,'l',[]],['Vapor out',1.2,7,0,'l',[6]]];
+['IN',5.9,21.1,0,'y',[0]],['OUT',-5.8,14.2,0,'y',[0]],['IN',-8.3,-1.3,0,'y',[0]],['OUT',-2.9,6.8,0,'y',[0]],['IN at the top: hot vapor',6,22.6,0,'y',[4]],['OUT at the bottom: warm liquid',-3.6,13.4,0,'y',[4]],['Cold mix out',-6.6,7.6,0,'l',[5]],['IN at the bottom: cold liquid mix',-6.4,-1.6,0,'y',[6]],['OUT at the top: cool vapor',-1.8,7.7,0,'y',[6]]];
 let cur=0,m=null,drag=false;
 $('steps').innerHTML=S.map((s,i)=>`<button data-i="${i}" aria-pressed="false">${s[0]}</button>`).join('');
 $('tags').innerHTML=L.map(l=>`<span class="${l[4]}">${l[0]}</span>`).join('');const tg=[...$('tags').children],bar=$('bar').firstElementChild;
