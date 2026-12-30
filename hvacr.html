@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#11171b">
+<title>HVACR cheat sheet</title>
+<style>
+:root{--bg:#11171b;--card:#192126;--line:#2f3b42;--ink:#edf2f3;--dim:#a5b3b9;--hot:#ff8a70;--cold:#6cc4f5;--note:#ffd43b;--note-bg:#2b2712;--bar:112px}
+*{box-sizing:border-box}
+html{scroll-padding-top:var(--bar);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:940px;margin:0 auto;padding:0 16px}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--cold);outline-offset:2px}
+[hidden]{display:none!important}
+header h1{font-size:28px;line-height:1.15;margin:24px 0 6px;letter-spacing:-.01em}
+header p{margin:0 0 16px;color:var(--dim);max-width:62ch}
+header b{color:var(--note);font-weight:600}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
+.find{display:flex;gap:8px}
+#q{flex:1;min-width:0;height:44px;border:1px solid #52626b;border-radius:8px;background:var(--card);padding:0 12px}
+#q::placeholder{color:var(--dim)}
+.btn{min-height:44px;border:1px solid #52626b;border-radius:8px;background:none;padding:0 14px;white-space:nowrap}
+.btn.on,.btn.main{background:var(--note);border-color:var(--note);color:#1c1900;font-weight:600}
+nav{display:flex;gap:4px 18px;overflow-x:auto;margin-top:6px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a{color:var(--dim);text-decoration:none;white-space:nowrap;padding:6px 0;font-size:15px}
+nav a:hover{color:var(--ink)}
+#count{color:var(--dim);margin:14px 0 0}
+section{padding:28px 0 8px}
+h2{font-size:22px;line-height:1.2;margin:0 0 6px}
+h3.sub{font-size:16px;margin:24px 0 8px;color:var(--dim);font-weight:600}
+.lead{margin:0 0 14px;max-width:66ch;color:#d1dadd}
+.grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));align-items:start}
+.piece{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
+.piece h4{margin:0;font-size:17px;line-height:1.3}
+.top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.add{flex:none;border:0;background:none;color:var(--note);font-size:14px;min-height:44px;padding:0 6px;margin:-10px -6px -8px 0}
+.piece p{margin:6px 0 0}
+dl{margin:6px 0 0;display:grid;gap:6px}
+dt{color:var(--dim);font-size:13px;line-height:1.3}
+dd{margin:0;overflow-wrap:anywhere}
+dl.four{grid-template-columns:1fr 1fr;gap:8px 14px}
+.lo{color:var(--cold);font-weight:600}.hi{color:var(--hot);font-weight:600}
+details{margin-top:6px}summary{cursor:pointer;color:var(--cold);padding:8px 0}
+.note{margin-top:10px;background:var(--note-bg);border:1px solid #6d5d17;border-radius:6px;padding:9px 11px;color:var(--note)}
+.note p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.meta{display:flex;align-items:center;gap:4px;font-size:13px;color:#d9bf56;margin-top:2px;flex-wrap:wrap}
+.meta span{margin-right:auto}
+.meta button{border:0;background:none;color:inherit;text-decoration:underline;min-height:40px;padding:0 8px}
+form.edit{margin-top:10px;display:grid;gap:8px}
+form.edit textarea,form.edit input{width:100%;background:var(--bg);border:1px solid #8b7722;border-radius:6px;padding:9px 11px;color:var(--note)}
+form.edit textarea{min-height:92px;resize:vertical}
+form.edit label{font-size:13px;color:var(--dim);display:grid;gap:3px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+mark{background:#2d6b8d;color:#fff;border-radius:2px}
+svg{display:block;width:100%;max-width:520px;margin:4px auto 16px}
+#app{display:flex;flex-direction:column}
+svg a{cursor:pointer}
+#save{position:sticky;bottom:0;background:#242b20;border-top:1px solid #6d5d17;padding:10px 0;z-index:5}
+#save .wrap{display:flex;align-items:center;gap:12px;justify-content:space-between}
+#save p{margin:0;font-size:14px;line-height:1.35}
+footer{color:var(--dim);font-size:14px;padding:28px 0 40px}
+@media(min-width:700px){header h1{font-size:36px}}
+@media print{.bar,.add,#save,.meta button{display:none!important}}
+</style>
+</head>
+<body>
+<header class="wrap">
+<h1>HVACR cheat sheet</h1>
+<p>Tap <b>+ Note</b> on anything to add what you've learned. <b>Your notes are yellow</b> and stay with the item they're about.</p>
+</header>
+<div class="bar"><div class="wrap">
+<div class="find"><input id="q" type="search" placeholder="Search: subcooling, TXV, R-410A" aria-label="Search the cheat sheet" autocomplete="off"><button class="btn" id="mine" type="button" aria-pressed="false">My notes</button></div>
+<nav id="nav" aria-label="Sections"></nav>
+</div></div>
+<main class="wrap"><p id="count" role="status" hidden></p><div id="app"></div></main>
+<footer class="wrap">General trade knowledge and rules of thumb; pressures are approximate. The nameplate, the charging chart and the manufacturer's instructions win.</footer>
+<div id="save" hidden><div class="wrap"><p id="saveText"></p><button class="btn main" id="dl" type="button">Download page</button></div></div>
+<script type="application/json" id="baked">[]</script>
+<script>
+"use strict";
+// Clean copy of this page, taken before anything is drawn. "Download page" puts the notes into it.
+const SRC = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+/* ---------- CHEAT SHEET CONTENT ----------
+   Each item: [name, [[label, value], ...], extra search words]
+   Renaming an item disconnects its notes, so keep names the same. */
+const S = [
+{id:'cycle', nav:'Cycle', title:'The cycle', lead:"Refrigeration moves heat; it doesn't make cold. The compressor and metering device split the system into a high side and a low side.", svg:true, groups:[
+ {t:'The four lines', items:[
+  ['Discharge line',[['Between','Compressor and condenser'],['Refrigerant','Hot, high-pressure vapor']],'high side hot gas'],
+  ['Liquid line',[['Between','Condenser and metering device'],['Refrigerant','Warm, high-pressure liquid']],'high side'],
+  ['Evaporator inlet',[['Between','Metering device and evaporator'],['Refrigerant','Cold, low-pressure liquid and flash gas']],'low side expansion distributor'],
+  ['Suction line',[['Between','Evaporator and compressor'],['Refrigerant','Cool, low-pressure vapor']],'low side'],
+  ['Why a PT chart works',[['','While refrigerant boils or condenses, its temperature follows its pressure. Know one and the chart gives you the other.']],'pressure temperature saturation']
+ ]}]},
+{id:'components', nav:'Components', title:'Components', lead:'Four parts make the cycle run. The accessories protect them.', groups:[
+ {t:'Main parts', items:[
+  ['Compressor',[['In → out','Cool low-pressure vapor → hot high-pressure vapor'],['Check','Amps against RLA, suction and discharge pressure, discharge line temp']],'pump'],
+  ['Condenser',[['In → out','Hot vapor → subcooled liquid'],['Check','Clean coil, fan running the right way, subcooling']],'outdoor coil'],
+  ['Metering device',[['In → out','High-pressure liquid → cold low-pressure liquid and flash gas'],['Check','Superheat, TXV bulb tight and insulated, frost at the inlet']],'expansion valve'],
+  ['Evaporator',[['In → out','Cold liquid and flash gas → superheated vapor'],['Check','Filter, airflow, clean coil, ice, superheat']],'indoor coil']
+ ]},
+ {t:'Metering device types', items:[
+  ['TXV (thermostatic)',[['What it does','Adjusts flow to hold superheat'],['Charge by','Subcooling']],'TEV expansion valve'],
+  ['EEV (electronic)',[['What it does','Holds superheat using a controller and sensors'],['Charge by',"Manufacturer's method, often subcooling"]],'EXV expansion valve'],
+  ['Piston or cap tube',[['What it does','Fixed opening, so superheat changes with load'],['Charge by','Superheat, or weighed-in charge']],'capillary fixed orifice']
+ ]},
+ {t:'Accessories', items:[
+  ['Filter drier',[['Where','Liquid line'],['Why',"Catches moisture and debris. A temp drop across it means it's restricting."]],'dryer'],
+  ['Sight glass',[['Where','Liquid line'],['Why',"Shows bubbles and moisture. Bubbles alone don't prove low charge."]],''],
+  ['Receiver',[['Where','After the condenser'],['Why','Stores liquid on many TXV refrigeration systems']],''],
+  ['Accumulator',[['Where','Suction line'],['Why','Keeps liquid out of the compressor']],'slugging floodback'],
+  ['Liquid line solenoid',[['Where','Before the metering device'],['Why','Stops liquid flow for pump-down']],'pumpdown'],
+  ['Crankcase heater',[['Where','Compressor'],['Why','Keeps refrigerant from settling in the oil while off']],'migration'],
+  ['Reversing valve',[['Where','Discharge and suction lines'],['Why',"Swaps the coils' jobs on a heat pump"]],'']
+ ]}]},
+{id:'math', nav:'Math', title:'Field math', lead:'Superheat tells you about the evaporator; subcooling tells you about the condenser. Pressure examples are approximate R-410A.', groups:[
+ {t:'Formulas', items:[
+  ['Superheat',[['Formula','Suction line temp − saturation temp from suction pressure'],['Example','118 psig = 40°F. Line is 52°F. Superheat is 12°F.'],['Remember','Above boiling: line minus chart']],'SH'],
+  ['Subcooling',[['Formula','Saturation temp from liquid pressure − liquid line temp'],['Example','365 psig = 110°F. Line is 98°F. Subcooling is 12°F.'],['Remember','Below condensing: chart minus line']],'SC'],
+  ['Blends with glide',[['Superheat','Use the dew column'],['Subcooling','Use the bubble column']],'temperature glide'],
+  ['Air temp split',[['Formula','Return air − supply air'],['Example','75°F − 56°F = 19°F']],'delta T'],
+  ['Compression ratio',[['Formula','(Head psig + 14.7) ÷ (suction psig + 14.7)'],['Example','379.7 ÷ 132.7 = 2.9']],'absolute psia'],
+  ['Sensible heat',[['Formula','1.08 × CFM × temp split'],['Example','1.08 × 2,000 × 19 = 41,040 BTU/h']],'btu airflow']
+ ]},
+ {t:'Numbers worth memorizing', items:[
+  ['1 ton of cooling',[['','12,000 BTU/h']],''],
+  ['Comfort cooling airflow',[['','About 400 CFM per ton']],'AC'],
+  ['Comfort cooling evaporator',[['','About 40°F saturation']],'AC'],
+  ['Walk-in cooler, 35°F box',[['','About 25°F saturation']],'medium temp'],
+  ['Walk-in freezer, −10°F box',[['','About −20°F saturation']],'low temp'],
+  ['Typical TXV superheat',[['','About 8–12°F at the evaporator, comfort cooling']],''],
+  ['Typical subcooling',[['','About 8–12°F on a TXV system']],''],
+  ['Typical air temp split',[['','About 16–22°F, comfort cooling']],'delta T']
+ ]}]},
+{id:'symptoms', nav:'Symptoms', title:'Reading the symptoms', lead:"Read all four numbers together; one pressure alone can't diagnose a system. Check filters, coils, belts and fans before touching the charge.", four:true, groups:[
+ {t:'Typical patterns', items:[
+  ['Low charge',[['Suction','Low'],['Head','Low'],['Superheat','High'],['Subcooling','Low']],'leak undercharge'],
+  ['Overcharge',[['Suction','Normal to high'],['Head','High'],['Superheat','Low; normal with a TXV'],['Subcooling','High']],'too much refrigerant'],
+  ['Liquid line or metering restriction',[['Suction','Low'],['Head','Normal to low'],['Superheat','High'],['Subcooling','Normal to high']],'plugged drier stuck txv'],
+  ['Low evaporator airflow',[['Suction','Low'],['Head','Normal to low'],['Superheat','Low; near normal with a TXV'],['Subcooling','Normal to high']],'dirty filter frozen coil ice belt'],
+  ['Dirty condenser or bad fan',[['Suction','Normal to high'],['Head','High'],['Superheat','Normal to low'],['Subcooling','Normal to low']],'outdoor coil'],
+  ['Overfeeding TXV',[['Suction','High'],['Head','Normal to high'],['Superheat','Low'],['Subcooling','Normal to low']],'floodback bulb'],
+  ['Weak compressor',[['Suction','High'],['Head','Low'],['Superheat','Normal to high'],['Subcooling','Normal to low']],'bad valves'],
+  ['Air in the system',[['Suction','Normal to high'],['Head','High'],['Superheat','Normal to low'],['Subcooling','Reads high']],'non-condensables noncondensables']
+ ]},
+ {t:'Keep in mind', items:[
+  ['Low charge or restriction?',[['','Both show low suction and high superheat. Subcooling is low with low charge and holds up with a restriction.']],''],
+  ['What can shift the pattern',[['','The metering device, a receiver, head pressure controls and outdoor temperature.']],'']
+ ]}]},
+{id:'refrigerants', nav:'Refrigerants', title:'Refrigerants', lead:'Read the nameplate before connecting gauges, and never mix refrigerants.', groups:[
+ {t:'', items:[
+  ['R-22',[['Safety class','A1'],['Common use','Older AC and refrigeration']],'R22'],
+  ['R-410A',[['Safety class','A1'],['Common use','AC and heat pumps, being replaced in new equipment']],'R410A 410'],
+  ['R-454B and R-32',[['Safety class','A2L, mildly flammable'],['Common use','Newer AC and heat pumps']],'R454B R32'],
+  ['R-404A',[['Safety class','A1'],['Common use','Coolers, freezers, ice machines']],'R404A 404'],
+  ['R-448A and R-449A',[['Safety class','A1'],['Common use','R-404A replacements; noticeable glide']],'R448A R449A'],
+  ['R-290 (propane)',[['Safety class','A3, highly flammable'],['Common use','Small self-contained cases and ice machines']],'R290']
+ ]}]},
+{id:'safety', nav:'Safety', title:'Safety and good practice', lead:'', groups:[
+ {t:'', items:[
+  ['Power',[['','Lock out and prove it dead with a meter. Discharge capacitors.']],'electrical loto'],
+  ['Eyes and hands',[['','Wear safety glasses and gloves. Liquid refrigerant causes frostbite.']],'ppe'],
+  ['Pressure testing',[['','Use dry nitrogen through a regulator. Never use oxygen or compressed air; oxygen and oil can explode. Stay at or below the nameplate test pressure.']],'leak check'],
+  ['Recovery and brazing',[['','Recover refrigerant; never vent it. Get it out of the piping before using a torch.']],'epa 608'],
+  ['A2L and A3 refrigerants',[['','Use tools rated for them, ventilate and keep ignition sources away.']],'flammable'],
+  ['Charging blends',[['',"Charge as liquid, throttled into the suction side so liquid doesn't slug the compressor."]],''],
+  ['Evacuation',[['','Pull to 500 microns or lower, isolate the pump and watch that it holds.']],'vacuum decay']
+ ]}]},
+{id:'quiz', nav:'Quiz', title:'Answer these without looking', lead:'', quiz:true, groups:[
+ {t:'', items:[
+  ['What state and pressure is the refrigerant in at each of the four lines?',[['','Discharge: high-pressure vapor. Liquid: high-pressure liquid. Evaporator inlet: low-pressure liquid and flash gas. Suction: low-pressure vapor.']],''],
+  ['Which two components divide the high side from the low side?',[['','The compressor and the metering device.']],''],
+  ['Where does the refrigerant boil, and where does it condense?',[['','It boils in the evaporator and condenses in the condenser.']],''],
+  ['Why must only vapor reach the compressor?',[['',"Liquid doesn't compress. It can break valves and wash oil off the bearings."]],''],
+  ['Why does refrigerant get cold when it passes the metering device?',[['','Its pressure drops, so its boiling point drops. Some of it flashes to vapor and cools the rest.']],''],
+  ['What do superheat and subcooling each prove?',[['','Superheat: the refrigerant is fully vapor there. Subcooling: it is fully liquid there.']],'']
+ ]}]},
+{id:'book', nav:'Book notes', title:'Book notes', lead:'Refrigeration & Air Conditioning Technology, 9th edition. For anything that doesn\'t fit an item above.', groups:[
+ {t:'', items:[
+  ['Basic system components',[['','Starts at page 47']],'chapter'],
+  ['Everything else',[['','New terms, ideas and questions']],'other general']
+ ]}]}
+];
+
+/* ---------- NOTES ---------- */
+const KEY = 'refrigeration-notes-v1', $ = id => document.getElementById(id);
+const baked = JSON.parse($('baked').textContent);
+let local = {}, canStore = true;
+try { local = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { canStore = false; }
+const byId = Object.fromEntries(baked.map(n => [n.id, n]));
+// Drop on-device copies that are already in the page.
+for (const id in local) {
+  const b = byId[id], l = local[id];
+  if (b ? b.t >= l.t : l.gone) delete local[id];
+}
+function store() { try { localStorage.setItem(KEY, JSON.stringify(local)); canStore = true; } catch (e) { canStore = false; } }
+function notes() { return Object.values({...byId, ...local}).filter(n => !n.gone).sort((a, b) => a.made - b.made); }
+function put(n) {
+  n.t = Date.now();
+  if (n.gone && !byId[n.id]) delete local[n.id]; else local[n.id] = n;
+  store(); drawNotes(n.on); saveBar(); search();
+}
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+/* ---------- DRAW ---------- */
+const pieces = {};
+function piece(sec, it) {
+  const [name, rows, extra] = it, id = sec.id + '-' + slug(name);
+  const a = el('article', 'piece'); a.id = id;
+  const top = el('div', 'top'); top.append(el('h4', '', name));
+  const add = el('button', 'add', '+ Note'); add.type = 'button'; add.setAttribute('aria-label', 'Add a note to ' + name);
+  add.onclick = () => form(id); top.append(add); a.append(top);
+  const dl = el(rows[0][0] ? 'dl' : 'div', sec.four && rows.length === 4 ? 'four' : '');
+  for (const [k, v] of rows) {
+    if (!k) { dl.append(el('p', '', v)); continue; }
+    const d = el('div'), c = sec.four ? (/^low/i.test(v) ? 'lo' : /^(reads )?high/i.test(v) ? 'hi' : '') : '';
+    d.append(el('dt', '', k), el('dd', c, v)); dl.append(d);
+  }
+  if (sec.quiz) { const d = el('details'); d.append(el('summary', '', 'Show answer'), dl); a.append(d); } else a.append(dl);
+  const ns = el('div', 'notes'), fs = el('div'); a.append(ns, fs);
+  pieces[id] = {a, ns, fs, base: [sec.title, name, rows.flat().join(' '), extra].join(' ')};
+  return a;
+}
+const cycle = `<svg viewBox="0 0 400 420" role="group" aria-label="Cycle: compressor to condenser to metering device to evaporator and back to the compressor" font-family="system-ui,sans-serif" text-anchor="middle">
+<defs><marker id="mh" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#ff8a70"/></marker><marker id="mc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#6cc4f5"/></marker></defs>
+<g fill="none" stroke-width="2.5"><g stroke="#ff8a70"><path d="M322 176V86H278" marker-end="url(#mh)"/><path d="M122 86H78V174" marker-end="url(#mh)"/></g><g stroke="#6cc4f5"><path d="M78 244V334H120" marker-end="url(#mc)"/><path d="M278 334H322V246" marker-end="url(#mc)"/></g><path d="M156 210H244" stroke="#82939b" stroke-dasharray="4 4" stroke-width="1"/></g>
+<g fill="#192126" stroke-width="1.5"><rect x="122" y="52" width="156" height="68" rx="8" stroke="#ff8a70"/><rect x="122" y="300" width="156" height="68" rx="8" stroke="#6cc4f5"/><rect x="4" y="176" width="150" height="68" rx="8" stroke="#82939b"/><rect x="246" y="176" width="150" height="68" rx="8" stroke="#82939b"/></g>
+<g fill="#edf2f3" font-size="16" font-weight="600"><a href="#components-condenser"><text x="200" y="82">Condenser</text></a><a href="#components-evaporator"><text x="200" y="330">Evaporator</text></a><a href="#components-metering-device"><text x="79" y="206">Metering device</text></a><a href="#components-compressor"><text x="321" y="206">Compressor</text></a></g>
+<g fill="#c5d0d4" font-size="12"><text x="200" y="103">gives up heat</text><text x="200" y="351">absorbs heat</text><text x="79" y="227">drops pressure</text><text x="321" y="227">raises pressure</text></g>
+<g fill="#edf2f3" font-size="13" font-weight="600"><text x="60" y="38">Liquid line</text><text x="340" y="38">Discharge line</text><text x="60" y="392">Evaporator inlet</text><text x="340" y="392">Suction line</text></g>
+<g fill="#a5b3b9" font-size="12"><text x="60" y="55">warm liquid</text><text x="340" y="55">hot vapor</text><text x="60" y="409">liquid + flash gas</text><text x="340" y="409">cool vapor</text><text x="200" y="200" font-weight="600">HIGH SIDE</text><text x="200" y="229" font-weight="600">LOW SIDE</text></g></svg>`;
+for (const sec of S) {
+  const s = el('section'); s.id = sec.id; s.append(el('h2', '', sec.title));
+  if (sec.lead) s.append(el('p', 'lead', sec.lead));
+  if (sec.svg) { const d = el('div', 'pic'); d.innerHTML = cycle; s.append(d); }
+  for (const g of sec.groups) {
+    const w = el('div', 'group'); if (g.t) w.append(el('h3', 'sub', g.t));
+    const grid = el('div', 'grid'); g.items.forEach(it => grid.append(piece(sec, it))); w.append(grid); s.append(w);
+  }
+  $('app').append(s);
+  const l = el('a', '', sec.nav); l.href = '#' + sec.id; $('nav').append(l);
+}
+function drawNotes(on) {
+  const p = pieces[on] || pieces['book-everything-else']; p.ns.replaceChildren();
+  const home = p.a.id;
+  for (const n of notes().filter(n => (pieces[n.on] ? n.on : 'book-everything-else') === home)) {
+    const d = el('div', 'note'); d.append(el('p', '', n.text));
+    const m = el('div', 'meta');
+    m.append(el('span', '', (n.page ? 'Page ' + n.page + ' · ' : '') + new Date(n.made).toLocaleDateString(undefined, {month: 'short', day: 'numeric', year: 'numeric'})));
+    const e = el('button', '', 'Edit'), x = el('button', '', 'Delete'); e.type = x.type = 'button';
+    e.onclick = () => form(home, n);
+    x.onclick = () => { if (confirm('Delete this note?')) put({...n, gone: true}); };
+    m.append(e, x); d.append(m); p.ns.append(d);
+  }
+}
+function form(on, n) {
+  const p = pieces[on], f = el('form', 'edit');
+  const ta = el('textarea'); ta.value = n ? n.text : ''; ta.required = true;
+  const pg = el('input'); pg.value = n && n.page || ''; pg.inputMode = 'numeric';
+  const l1 = el('label', '', 'Your note'), l2 = el('label', '', 'Book page (optional)'); l1.append(ta); l2.append(pg);
+  const row = el('div', 'row'), ok = el('button', 'btn main', 'Save note'), no = el('button', 'btn', 'Cancel'); no.type = 'button';
+  row.append(ok, no); f.append(l1, l2, row); no.onclick = () => f.remove();
+  f.onsubmit = ev => {
+    ev.preventDefault(); const text = ta.value.trim(); if (!text) return;
+    f.remove();
+    put({id: n ? n.id : Date.now().toString(36) + Math.random().toString(36).slice(2, 6), on, text, page: pg.value.trim(), made: n ? n.made : Date.now()});
+  };
+  p.fs.replaceChildren(f); ta.focus();
+}
+
+/* ---------- SEARCH ---------- */
+let mine = false;
+const norm = s => s.toLowerCase().replace(/[−–]/g, '-');
+// A search word must begin a word, so "charge" doesn't match "discharge".
+function starts(text, w) { for (let i = text.indexOf(w); i >= 0; i = text.indexOf(w, i + 1)) if (!i || !/[a-z0-9]/.test(text[i - 1])) return true; return false; }
+function unmark() { document.querySelectorAll('#app mark').forEach(m => { const p = m.parentNode; m.replaceWith(m.textContent); p.normalize(); }); }
+function paint(root, words) {
+  const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode: t => t.parentNode.closest('button,form,summary') ? 2 : 1}), list = [];
+  while (tw.nextNode()) list.push(tw.currentNode);
+  const re = new RegExp('(?<![a-z0-9])(' + words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/-/g, '[-−–]')).join('|') + ')', 'gi');
+  for (const t of list) {
+    const parts = t.nodeValue.split(re); if (parts.length < 2) continue;
+    const f = document.createDocumentFragment(); parts.forEach((s, i) => s && f.append(i % 2 ? el('mark', '', s) : s)); t.replaceWith(f);
+  }
+}
+function search() {
+  unmark();
+  const words = norm($('q').value).split(/\s+/).filter(Boolean), active = words.length || mine;
+  const all = notes(); let hits = 0;
+  for (const id in pieces) {
+    const p = pieces[id], my = all.filter(n => n.on === id || (id === 'book-everything-else' && !pieces[n.on]));
+    const text = norm(p.base + ' ' + my.map(n => n.text + ' page ' + n.page).join(' '));
+    const ok = words.every(w => starts(text, w)) && (!mine || my.length);
+    p.a.hidden = !ok; if (ok) hits++;
+    const d = p.a.querySelector('details'); if (d && words.length) d.open = ok; else if (d && d.dataset.s) d.open = false;
+    if (d) d.dataset.s = words.length ? '1' : '';
+    if (ok && words.length) paint(p.a, words);
+  }
+  document.querySelectorAll('.group').forEach(g => g.hidden = !g.querySelector('.piece:not([hidden])'));
+  document.querySelectorAll('section').forEach(s => s.hidden = !s.querySelector('.piece:not([hidden])'));
+  // Sections holding an item named like the search come first.
+  const phrase = words.join(' ');
+  S.forEach(sec => $(sec.id).style.order = phrase && sec.groups.some(g => g.items.some(it => starts(norm(it[0]), phrase))) ? -1 : 0);
+  document.querySelectorAll('.pic,.lead').forEach(e => e.hidden = !!active);
+  $('nav').hidden = !!active;
+  $('count').hidden = !active;
+  $('count').textContent = hits ? hits + (hits === 1 ? ' match' : ' matches') : mine && !all.length ? 'No notes yet. Turn off My notes, then tap + Note on any item.' : 'No matches. Try fewer or shorter words.';
+}
+$('q').oninput = () => { search(); const y = $('app').getBoundingClientRect().top + scrollY - 160; if (scrollY > y) scrollTo(0, y); };
+$('mine').onclick = () => { mine = !mine; $('mine').classList.toggle('on', mine); $('mine').setAttribute('aria-pressed', mine); search(); };
+
+/* ---------- SAVE INTO THE PAGE ---------- */
+function saveBar() {
+  const n = Object.keys(local).length; $('save').hidden = !n;
+  $('saveText').textContent = (n === 1 ? '1 note change is' : n + ' note changes are') + (canStore ? ' only in this browser.' : " not saved. This browser won't store notes.") + ' Download the page and upload it to GitHub to keep them.';
+}
+$('dl').onclick = () => {
+  const json = JSON.stringify(notes()).replace(/</g, '\\u003c');
+  const html = SRC.replace(/(<script type="application\/json" id="baked">)[\s\S]*?(<\/script>)/, (m, a, b) => a + json + b);
+  const a = el('a'); a.href = URL.createObjectURL(new Blob([html], {type: 'text/html'})); a.download = 'hvacr.html';
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+};
+new Set([...notes().map(n => n.on)]).forEach(drawNotes); store(); saveBar();
+if (location.hash) { const t = document.getElementById(location.hash.slice(1)); if (t) t.scrollIntoView(); }
+</script>
+</body>
+</html>
