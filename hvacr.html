@@ -16,8 +16,10 @@ button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:2px solid var(--cold);outline-offset:2px}
 [hidden]{display:none!important}
-header h1{font-size:28px;line-height:1.15;margin:24px 0 6px;letter-spacing:-.01em}
+header h1{font-size:28px;line-height:1.15;margin:0 0 6px;letter-spacing:-.01em}
 header p{margin:0 0 16px;color:var(--dim);max-width:62ch}
+.home{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;color:var(--cold);text-decoration:none}.home:hover{text-decoration:underline}
+.home+h1{margin-top:4px}
 header b{color:var(--note);font-weight:600}
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
 .find{display:flex;gap:8px}
@@ -69,6 +71,7 @@ footer{color:var(--dim);font-size:14px;padding:28px 0 40px}
 </head>
 <body>
 <header class="wrap">
+<a class="home" href="index.html">← HVAC Tools</a>
 <h1>HVACR cheat sheet</h1>
 <p>Tap <b>+ Note</b> on anything to add what you've learned. <b>Your notes are yellow</b> and stay with the item they're about.</p>
 </header>
