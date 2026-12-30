@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>3-D Gas Furnace</title>
+<meta name="claude:search" content="A 3D model of an indoor gas furnace with the doors off and every part labeled. Tap a part or search the alphabetical list to read what it does and what to check, zoom to the burner or blower section, and step through a heat call to see the inducer, igniter, burners and blower start in order. Also called a furnace cutaway, parts diagram or sequence of operation. Dark page.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#11171b;--card:#1b242a;--line:#34424a;--ink:#edf2f3;--dim:#a9b7bd;--y:#ffd43b;--hot:#ff8a70;--cold:#6cc4f5}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p,ul,ol{margin:0;padding:0}h1{font-size:34px;line-height:1.05}h2{font-size:23px;line-height:1.2}
+button{font:inherit;font-weight:600;color:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:0 14px;cursor:pointer}button.main,[aria-pressed=true]{background:var(--y);border-color:var(--y);color:#1c1900}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--cold);outline-offset:2px}.w{max-width:1160px;margin:auto;padding:0 16px}[hidden]{display:none!important}
+header{padding:22px 16px 14px!important}header p{color:var(--dim);margin-top:8px;max-width:64ch}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.seg button{padding:2px 6px;font-size:15px;line-height:1.15}
+#box{position:relative;height:clamp(440px,128vw,640px);margin:8px -16px 0;overflow:hidden}#c{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+#ln{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#ln line{stroke:#edf2f3;stroke-opacity:.55;stroke-width:1.2}#ln circle{fill:var(--y)}
+#tags button{position:absolute;left:0;top:0;min-height:26px;padding:2px 7px;font-size:13px;line-height:1.2;border-radius:6px;background:#0b1013e6;border-color:#4a5a63;white-space:nowrap}#tags [aria-pressed=true]{background:var(--y);color:#1c1900;border-color:var(--y)}
+#ctl{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0}#ctl .z{min-width:44px}#ctl .z:first-of-type{margin-left:auto}
+#side{background:var(--card);margin:0 -16px;padding:18px 16px 22px}#side p{margin-top:8px;max-width:62ch}#side b{color:var(--y)}.go{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}#side small{color:var(--dim);font-size:15px}
+@media(min-width:820px){#main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:0 32px;align-items:start}#box{margin:8px 0 0}#side{margin:0;border-radius:12px;padding:22px}}
+#more{padding-top:28px;padding-bottom:48px}#q{font:inherit;color:inherit;width:100%;max-width:560px;display:block;min-height:46px;margin-top:12px;padding:0 14px;border-radius:8px;border:1px solid #52626b;background:var(--card)}#q::placeholder{color:var(--dim)}#more #none{margin:14px 0 26px}#more ul{list-style:none;margin:12px 0 26px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 32px}#more li button{width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 0;line-height:1.35}#more li span{display:block;font-weight:400;color:var(--dim);font-size:15px}#more>p{color:var(--dim);max-width:68ch;margin-top:10px}
+</style></head><body>
+<header class="w"><h1>3-D Gas Furnace</h1><p>An upflow furnace with the doors off. Tap any label or part to see what it does, or run a heat call to watch the order things start.</p></header>
+<div class="w" id="main"><div><div class="seg" id="views" role="group" aria-label="Section"><button data-v="whole">Whole furnace</button><button data-v="burner">Burner section</button><button data-v="blower">Blower section</button></div>
+<div id="box"><canvas id="c" role="img" aria-label="3D gas furnace with the doors off"></canvas><svg id="ln" aria-hidden="true"></svg><div id="tags"></div></div>
+<div id="ctl"><button id="door" aria-pressed="false">Put doors on</button><button id="play">Pause</button><button class="z" id="zo" aria-label="Zoom out">−</button><button class="z" id="zi" aria-label="Zoom in">+</button></div></div>
+<section id="side" aria-live="polite"></section></div>
+<section id="more" class="w"><h2>All the parts</h2><input id="q" type="search" placeholder="Search parts, like igniter or airflow" aria-label="Search parts" autocomplete="off"><p id="none" role="status" hidden></p><ul id="list"></ul>
+<p>This is a common 80% furnace with a hot surface igniter. Your unit's layout may differ. High-efficiency (90%+) furnaces add a second heat exchanger, a condensate drain and plastic vent pipe.</p>
+<p>Timings and readings here are typical, not targets. The furnace's nameplate and manual win. Shut off power and gas before you take parts off, and never tape a door switch or jump out a safety to leave a unit running.</p></section>
+<script>
+// 3D gas furnace with labeled parts. Plain WebGL2, no library. Front is +z, viewer's right is +x.
+window.Furnace3D=function(canvas,{onFrame,onPick}){
+const PI=Math.PI,{sin,cos,abs,min,max,hypot}=Math;
+/* ---------- matrices (column-major) ---------- */
+const I=()=>[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+const mul=(a,b)=>{const o=[];for(let c=0;c<4;c++)for(let r=0;r<4;r++)o.push(a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3]);return o};
+const T=(x,y,z)=>[1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1],Sc=(x,y=x,z=x)=>[x,0,0,0,0,y,0,0,0,0,z,0,0,0,0,1];
+const RX=a=>[1,0,0,0,0,cos(a),sin(a),0,0,-sin(a),cos(a),0,0,0,0,1],RY=a=>[cos(a),0,-sin(a),0,0,1,0,0,sin(a),0,cos(a),0,0,0,0,1],RZ=a=>[cos(a),sin(a),0,0,-sin(a),cos(a),0,0,0,0,1,0,0,0,0,1];
+const M=(...m)=>m.reduce(mul),pt=(m,[x,y,z])=>[0,1,2,3].map(r=>m[r]*x+m[4+r]*y+m[8+r]*z+m[12+r]);
+const sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],norm=a=>{const l=hypot(...a)||1;return a.map(v=>v/l)},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const look=(e,c,u=[0,1,0])=>{const z=norm(sub(e,c)),x=norm(cross(u,z)),y=cross(z,x);return[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1]};
+const persp=(f,a,n,r)=>{const t=1/Math.tan(f/2);return[t/a,0,0,0,0,t,0,0,0,0,(r+n)/(n-r),-1,0,0,2*r*n/(n-r),0]},ortho=(s,n,f)=>[1/s,0,0,0,0,1/s,0,0,0,0,2/(n-f),0,0,0,(f+n)/(n-f),1];
+/* ---------- shapes: each returns [[pos,normal],...] triangles ---------- */
+const rrect=(w,h,r,cx=0,cy=0,rb=r,n=7)=>{const o=[];[[1,1,0,r],[-1,1,1,r],[-1,-1,2,rb],[1,-1,3,rb]].forEach(([sx,sy,q,R])=>{for(let i=0;i<=n;i++){const a=(q+i/n)*PI/2;o.push([cx+sx*(w/2-R)+R*cos(a),cy+sy*(h/2-R)+R*sin(a)])}});return o};
+const circ=(r,n=28,cx=0,cy=0)=>Array.from({length:n},(_,i)=>[cx+r*cos(i/n*2*PI),cy+r*sin(i/n*2*PI)]);
+const vn=p=>p.map((c,i)=>{let a=p[(i+p.length-1)%p.length],b=p[(i+1)%p.length];const f=(u,v)=>norm([v[1]-u[1],u[0]-v[0]]),A=f(a,c),B=f(c,b);return norm([A[0]+B[0],A[1]+B[1]])});
+function prism(p,z0,z1,b=.06,hole){const o=[],n=vn(p),N=p.length,q=(a,c,d,e,na,nc,nd,ne)=>o.push([a,na],[c,nc],[d,nd],[a,na],[d,nd],[e,ne]);
+ const wall=(P,Nn,s,b)=>{const R=[[b,z0,-.7],[0,z0+b,0],[0,z1-b,0],[b,z1,.7]];for(let k=0;k<3;k++)for(let i=0;i<N;i++){const j=(i+1)%N,g=(i,r)=>[P[i][0]-Nn[i][0]*s*r[0],P[i][1]-Nn[i][1]*s*r[0],r[1]],m=(i,r)=>norm([Nn[i][0]*s,Nn[i][1]*s,k===1?0:k?.8:-.8]),A=R[k],B=R[k+1];s>0?q(g(i,A),g(j,A),g(j,B),g(i,B),m(i),m(j),m(j),m(i)):q(g(j,A),g(i,A),g(i,B),g(j,B),m(j),m(i),m(i),m(j))}};
+ wall(p,n,1,b);const ins=(P,Nn,s)=>P.map((c,i)=>[c[0]-Nn[i][0]*b*s,c[1]-Nn[i][1]*b*s]),O=ins(p,n,1),U=[0,0,1],D=[0,0,-1];
+ if(hole){const hn=vn(hole);wall(hole,hn,-1,b);const H=ins(hole,hn,-1);for(let i=0;i<N;i++){const j=(i+1)%N;q([...O[i],z1],[...O[j],z1],[...H[j],z1],[...H[i],z1],U,U,U,U);q([...O[j],z0],[...O[i],z0],[...H[i],z0],[...H[j],z0],D,D,D,D)}}
+ else{const c=O.reduce((s,v)=>[s[0]+v[0]/N,s[1]+v[1]/N],[0,0]);for(let i=0;i<N;i++){const j=(i+1)%N;o.push([[...c,z1],U],[[...O[i],z1],U],[[...O[j],z1],U],[[...c,z0],D],[[...O[j],z0],D],[[...O[i],z0],D])}}
+ return o}
+const box=(w,h,d,r=.12,b=.06)=>prism(rrect(w,h,r,0,0,r,3),-d/2,d/2,b);
+function lathe(P,n=20){const o=[];for(let k=0;k<P.length-1;k++){const[r0,y0]=P[k],[r1,y1]=P[k+1],l=hypot(r1-r0,y1-y0)||1,nr=abs(y1-y0)/l,ny=(r0-r1)/l*Math.sign(y1-y0||1);const s=y1>=y0?1:-1,fy=y1===y0?(r0>r1?1:-1):ny*s;for(let i=0;i<n;i++){const a=i/n*2*PI,b=(i+1)/n*2*PI,g=(r,y,t)=>[r*sin(t),y,r*cos(t)],m=t=>norm([nr*sin(t),fy,nr*cos(t)]);const q=[[g(r0,y0,a),m(a)],[g(r0,y0,b),m(b)],[g(r1,y1,b),m(b)],[g(r1,y1,a),m(a)]];o.push(q[0],q[1],q[2],q[0],q[2],q[3])}}return o}
+const cyl=(r,y0,y1,n=16,b=min(.05,r/3))=>lathe([[0,y0],[r-b,y0],[r,y0+b],[r,y1-b],[r-b,y1],[0,y1]],n);
+function tube(p,rad,n=10){const R=i=>Array.isArray(rad)?rad[i]:rad,o=[];let ring=[];p.forEach((c,i)=>{const d=norm(sub(p[min(i+1,p.length-1)],p[max(i-1,0)])),u=norm(cross(abs(d[2])>.9?[0,1,0]:[0,0,1],d)),v=cross(d,u),r=[];for(let k=0;k<n;k++){const a=k/n*2*PI,m=u.map((x,q)=>x*cos(a)+v[q]*sin(a));r.push([c.map((x,q)=>x+m[q]*R(i)),m])}ring.push(r)});
+ for(let i=0;i<p.length-1;i++)for(let k=0;k<n;k++){const j=(k+1)%n,a=ring[i][k],b=ring[i][j],c=ring[i+1][j],d=ring[i+1][k];o.push(a,b,c,a,c,d)}
+ [[0,-1],[p.length-1,1]].forEach(([i,s])=>{const d=norm(sub(p[min(i+1,p.length-1)],p[max(i-1,0)])).map(x=>x*s),t=p[i].map((x,q)=>x+d[q]*R(i)*.5);for(let k=0;k<n;k++){const a=ring[i][k],b=ring[i][(k+1)%n];o.push([t,d],a,b)}});return o}
+const arc=(R,a0,a1,n=20,cx=0,cy=0)=>Array.from({length:n+1},(_,i)=>{const a=a0+(a1-a0)*i/n;return[cx+R*cos(a),cy+R*sin(a),0]});
+const curve=(p,n=5)=>{const o=[];for(let i=0;i<p.length-1;i++)for(let k=0;k<n;k++){const t=k/n,g=j=>p[max(0,min(p.length-1,j))],a=g(i-1),b=g(i),c=g(i+1),d=g(i+2);o.push(b.map((_,q)=>.5*(2*b[q]+(c[q]-a[q])*t+(2*a[q]-5*b[q]+4*c[q]-d[q])*t*t+(3*b[q]-a[q]-3*c[q]+d[q])*t**3)))}o.push(p.at(-1));return o};
+/* ---------- part builder ---------- */
+const hex=h=>[1,3,5].map(i=>(parseInt(h.slice(i,i+2),16)/255)**2.2);
+const PL=0,FA=1,ME=2,WO=3,GL=4; // plastic, fabric, metal, wood floor, glowing
+class Part{constructor(){this.v=[]}add(g,c,k=PL,m=I()){const C=hex(c);for(const[p,n]of g){const P=pt(m,p),N=norm([0,1,2].map(r=>m[r]*n[0]+m[4+r]*n[1]+m[8+r]*n[2]));this.v.push(P[0],P[1],P[2],N[0],N[1],N[2],C[0],C[1],C[2],k)}return this}}
+const VS=`#version 300 es
+layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec4 c;uniform mat4 V,W,L;out vec3 P,N,O;out vec4 C,H;void main(){vec4 w=W*vec4(p,1);P=w.xyz;O=p;N=mat3(W)*n;C=c;H=L*w;gl_Position=V*w;}`;
+const FS=`#version 300 es
+precision highp float;precision highp sampler2DShadow;in vec3 P,N,O;in vec4 C,H;uniform vec3 E,D,G;uniform vec4 K;uniform float X,A;uniform sampler2DShadow Z;out vec4 o;
+float h(vec2 v){return fract(sin(dot(v,vec2(12.98,78.23)))*43758.5);}
+float nz(vec2 v){vec2 i=floor(v),f=fract(v);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+void main(){if(X>.5){vec2 g=floor(gl_FragCoord.xy/3.);if(mod(g.x+g.y,2.)<1.)discard;}
+vec3 n=normalize(N),v=normalize(E-P);if(dot(n,v)<0.)n=-n;vec3 a=C.rgb;float m=C.a,sp=.35,gl=40.;
+if(m>.5&&m<1.5){vec3 q=abs(n);vec2 u=q.z>.6?O.xy:q.x>.6?O.zy:O.xz;u*=9.;float fw=fwidth(u.x)+fwidth(u.y);float w=sin(u.x*6.28)*sin(u.y*6.28);a*=1.+.28*w*clamp(1.-fw*1.2,0.,1.);a*=.9+.2*nz(u*.13);sp=.06;gl=8.;}
+if(m>1.5&&m<2.5){sp=1.1;gl=60.;}
+if(m>2.5&&m<3.5)sp=.03;
+float d=max(dot(n,D),0.),s=0.;vec3 q=H.xyz/H.w*.5+.5;q.z-=.0022;for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)s+=texture(Z,vec3(q.xy+vec2(i,j)*.0011,q.z));s/=9.;if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)s=1.;
+vec3 hl=normalize(D+v);float f=pow(1.-max(dot(n,v),0.),3.);
+vec3 c=a*(vec3(1.,.95,.88)*d*s*2.1+mix(vec3(.38,.27,.2),vec3(.72,.76,.82),n.y*.5+.5)*.8);c+=sp*pow(max(dot(n,hl),0.),gl)*s*vec3(1.,.96,.9);
+if(m>1.5&&m<2.5){vec3 r=reflect(-v,n);c+=a*(.25+.6*smoothstep(-.2,.9,r.y));}else c+=f*.05;
+if(m>3.5)c=a*1.6;
+c=mix(c,K.rgb*(.55+.6*d*s+.3),K.a);
+c=pow(c/(c*.25+.86),vec3(1./2.2));if(m>2.5&&m<3.5)c=mix(c,G,smoothstep(12.,34.,length(P.xz)));o=vec4(c,A>.99?1.:clamp(A+f*.55,0.,.9));}`;
+const FP=`#version 300 es
+precision highp float;uniform vec3 Q;out vec4 o;void main(){o=vec4(Q,1);}`;
+
+const face=RX(PI/2),IR='#59636b',IR2='#79848c',DK='#1b2024',ST='#c9cfd4',BR='#b98a3e',HOT=hex('#ff5236'),WARM=hex('#ff9a4a'),COLD=hex('#2f8dff'),COOL=hex('#7fd0ff');
+
+const GR='#717c84',GD='#5c676f',WH='#e9ecec',CU='#c77f4a',BK='#22272b',YE='#d9b23a';
+const tx=[-2.7,-.9,.9,2.7],bend=(p,r=.68)=>{const o=[];let c=p[0];for(let i=1;i<p.length;i++){const a=p[i],b=p[i+1],n=(u,v)=>{const l=hypot(...sub(v,u)),k=max(1,Math.ceil(l/.3));for(let j=0;j<k;j++)o.push(u.map((x,q)=>x+(v[q]-x)*j/k))};if(!b){n(c,a);o.push(a);break}const lu=hypot(...sub(a,c)),lv=hypot(...sub(b,a)),R=min(r,lu*.5,lv*.5),A=a.map((x,q)=>x+(c[q]-x)/lu*R),B=a.map((x,q)=>x+(b[q]-x)/lv*R);n(c,A);for(let k=0;k<6;k++){const t=k/6,s=1-t;o.push(a.map((x,q)=>s*s*A[q]+2*s*t*x+t*t*B[q]))}c=B}return o};
+const HX=bend([[1.2,8.8,0],[-4.1,8.8,0],[-4.1,10.2,0],[.2,10.2,0],[.2,11.6,0],[-4.1,11.6,0],[-4.1,13,0],[1.3,13,0]]); // drawn flat, then turned so x becomes z
+const turnZ=RY(-PI/2); // x -> z, z -> -x
+const scroll=k=>Array.from({length:56},(_,i)=>{const a=i/56*2*PI,r=(1.95+.95*(i/56))*k;return[r*cos(a-.1),r*sin(a-.1)]});
+/* ---------- parts: name -> [mesh parts], each selectable ---------- */
+function parts(){const P={},G={},p=n=>P[n]??=new Part,g=n=>G[n]??=new Part;
+ // cabinet
+ const c=p('cabinet');c.add(box(.18,16,10,.04,.03),GR,PL,T(-4,8,0));c.add(box(8.2,16,.18,.04,.03),GR,PL,T(0,8,-5));c.add(box(8.2,.25,10,.04,.03),GR,PL,T(0,.1,0));
+ c.add(box(8.2,.2,4,.04,.03),GR,PL,T(0,16,3));[[-3.1,1.7],[3.1,1.7]].forEach(([x,w])=>c.add(box(w,.16,9.9,.04,.03),GD,PL,T(x,7,0)));c.add(box(4.6,.16,5.3,.04,.03),GD,PL,T(0,7,2.3));c.add(box(4.6,.16,1.2,.04,.03),GD,PL,T(0,7,-4.3));
+ [[4,-4.9],[4,4.9],[-4,4.9]].forEach(([x,z])=>c.add(box(.14,16,.14,.03),GD,PL,T(x,8,z)));[0.1,7,16].forEach(y=>c.add(box(.24,.24,9.9,.05),GD,PL,T(4,y,0)));
+ g('glass').add(box(.06,8.8,9.6,.02,.01),'#9fb6c4',PL,T(4,11.5,0)).add(box(7.8,8.8,.06,.02,.01),'#9fb6c4',PL,T(0,11.5,1.05));
+ const su=g('supply');[[0,-5,8,.08],[0,1,8,.08]].forEach(([x,z,w,d])=>su.add(box(w,3.6,d,.02,.01),'#ff9a6a',PL,T(x,17.9,z)));[-4,4].forEach(x=>su.add(box(.08,3.6,6,.02,.01),'#ff9a6a',PL,T(x,17.9,-2)));
+ const re=g('return');[.6,6].forEach(y=>re.add(box(3.4,.08,7,.02,.01),'#6cc4f5',PL,T(-6.2,y,-.6)));[-4.1,2.9].forEach(z=>re.add(box(3.4,5.4,.08,.02,.01),'#6cc4f5',PL,T(-6.2,3.3,z)));
+ const fi=p('filter');fi.add(box(.5,5.3,6.8,.05),'#c9b48a',FA,T(-4.45,3.3,-.6));for(let i=0;i<22;i++)fi.add(box(.14,4.9,.16,.04,.02),'#f3efe4',FA,T(-4.78,3.3,-3.75+i*.3));
+ // heat exchanger
+ const h=g('hx');tx.forEach(x=>h.add(tube(HX,.46,14),'#d4794f',ME,M(T(x,0,0),turnZ)));
+ const hf=p('hxends');tx.forEach(x=>[8.8,13].forEach(y=>hf.add(prism(circ(.62,24),-.08,.08,.03,circ(.46,24)),GD,ME,M(T(x,y,1.1)))));
+ p('hxends').add(box(6.9,1.5,.7,.15),GD,PL,T(0,13,1.55));
+ // burners and gas
+ const b=p('burners');tx.forEach(x=>{b.add(lathe([[.2,0],[.34,.1],[.2,.45],[.24,1],[.42,1.3],[.42,1.5],[.3,1.5]],18),'#78838a',ME,M(T(x,8.8,3.3),RX(-PI/2),Sc(1,.85,1)))});b.add(box(6.6,.16,.5,.03),GD,PL,T(0,8.2,2.2));
+ const m=p('manifold');m.add(tube([[-3.3,8.8,3.55],[3.3,8.8,3.55]],.2,14),'#3d454b',ME);tx.forEach(x=>m.add(cyl(.12,0,.5),'#c9a24a',ME,M(T(x,8.8,3.5),RX(-PI/2))));m.add(tube(bend([[-1.7,8.8,3.55],[-1.7,9.7,3.55]]),.2,14),'#3d454b',ME);
+ const v=p('gasvalve');v.add(box(1.7,1.3,1.2,.12),'#838d94',ME,T(-1.7,10.3,3.6));v.add(cyl(.34,.55,.85),BK,PL,M(T(-1.7,10.45,3.6),face));v.add(box(.5,.12,.16,.03),'#e5483c',PL,T(-1.7,10.45,4.5));v.add(cyl(.3,.6,1),'#c9a24a',ME,T(-1.2,10.2,3.6));v.add(tube(bend([[-2.5,10.3,3.6],[-5.8,10.3,3.6],[-5.8,8.2,3.6]],.4),.24,14),'#3d454b',ME);
+ // igniter and flame sensor
+ p('igniter').add(box(.4,.5,.9,.08),WH,PL,T(3.45,9.35,2)).add(tube([[3.35,9.3,1.6],[2.9,9,1.42]],.06),ST);const gi=p('glowbar');[-.1,.1].forEach(d=>gi.add(tube([[3.05,9.1+d,1.45],[2.45,8.75+d,1.38]],.07),'#5b5f63'));
+ p('sensor').add(box(.35,.4,.7,.06),WH,PL,T(-3.4,9.4,2)).add(tube(bend([[-3.4,9.4,1.7],[-3.2,9.1,1.42],[-2.45,8.8,1.38]],.2),.07),ST,ME).add(tube([[-3.4,9.4,2.3],[-3.4,9.4,2.7]],.06),'#e08a2e');
+ // inducer and flue
+ const i=p('inducer');i.add(cyl(1.45,0,1.05,36,.15),BK,PL,M(T(1.4,13,1.85),face));i.add(box(1.2,1.9,.95,.12),BK,PL,T(1.4,14.4,2.37));i.add(cyl(.82,1,2,26,.1),'#5f6a71',ME,M(T(1.4,13,1.9),face));
+ const fan=p('indfan');[0,1,2,3].forEach(k=>fan.add(box(.24,.95,.06,.05,.02),'#a9b3b9',PL,M(RZ(k*PI/2),T(0,.45,0),RY(.5))));fan.add(cyl(.18,-.06,.1),ST,ME,face);
+ const f=p('flue');f.add(cyl(.72,15.2,20,28),'#838e95',ME,T(1.4,0,2.37));[16.2,18.6].forEach(y=>f.add(cyl(.78,y,y+.16,28),'#8f989e',ME,T(1.4,0,2.37)));
+ // safeties
+ const ps=p('pressure');ps.add(cyl(.72,0,.3,28),'#d7dcdf',ME,M(T(-2.4,14.6,1.4),face));ps.add(cyl(.5,.3,.55,24),BK,PL,M(T(-2.4,14.6,1.4),face));ps.add(tube(curve([[-1.75,14.6,1.7],[-1,15.2,2.2],[-.2,14.3,2.4],[.3,13.6,2.3]]),.1),'#c8553d');
+ p('limit').add(cyl(.36,0,.22,22),ST,ME,M(T(3.1,11.2,1.1),face)).add(box(.5,.35,.3,.05),BK,PL,T(3.1,11.2,1.45));
+ p('rollout').add(cyl(.32,0,.2,20),ST,ME,M(T(.05,9.75,1.9),face)).add(box(.42,.3,.25,.05),'#e5483c',PL,T(.05,9.75,2.2)).add(box(1,.75,.1,.04),GD,PL,T(.05,9.7,1.85));
+ // blower: built facing z, turned so its shaft runs left to right
+ const B=M(T(0,3.55,-1),RY(PI/2)),bh=p('housing');[-2.2,2.2].forEach(z=>bh.add(prism(scroll(1),z-.05,z+.05,.02,Array.from({length:56},(_,i)=>{const a=i/56*2*PI-.1;return[1.72*cos(a),1.72*sin(a)]})),'#76818a',ME,B));bh.add(prism(scroll(1),-2.2,2.2,.02,scroll(.965)),'#76818a',ME,B);[[-1.35],[1.35]].forEach(([z])=>bh.add(box(4.4,1.7,.1,.02,.01),'#76818a',ME,T(0,6.3,-1.2+z)));[-2.2,2.2].forEach(x=>bh.add(box(.1,1.7,2.7,.02,.01),'#76818a',ME,T(x,6.3,-1.2)));
+ const w=p('wheel');for(let k=0;k<34;k++)w.add(box(.3,.05,4,.02,.01),'#cdd4d8',ME,M(RZ(k/34*2*PI),T(1.5,0,0),RZ(.7)));[-2,0,2].forEach(z=>w.add(prism(circ(1.68,40),z-.05,z+.05,.02,circ(1.34,40)),'#cdd4d8',ME));w.add(prism(circ(1.36,30),-.04,.04,.01),'#aab3b9',ME);
+ const bm=p('motor');bm.add(cyl(.78,.5,2.5,28,.1),'#39454d',PL,M(T(0,3.55,-1),RZ(-PI/2)));bm.add(cyl(.2,2.5,2.8),ST,ME,M(T(0,3.55,-1),RZ(-PI/2)));[0,1,2].forEach(k=>bm.add(tube([[2.4,3.55+.7*cos(k*2.1),-1+.7*sin(k*2.1)],[2.3,3.55+1.75*cos(k*2.1),-1+1.75*sin(k*2.1)]],.07),ST,ME));
+ // electrical
+ const e=p('board');e.add(box(3,2.1,.1,.05),GD,PL,T(-2.2,5.6,3.9));e.add(box(2.7,1.8,.08,.04),'#2f7d55',PL,T(-2.2,5.6,4.02));[[-3,6],[-2.4,6],[-1.8,6]].forEach(([x,y])=>e.add(box(.48,.55,.4,.04),BK,PL,T(x,y,4.25)));e.add(box(2.2,.26,.3,.04),'#d8dcde',PL,T(-2.2,4.95,4.2));e.add(cyl(.13,0,.2),'#d6a23a',ME,M(T(-1.2,5.7,4.05),face));e.add(box(.3,.4,.18,.03),YE,PL,T(-1.3,6.15,4.15));
+ p('led').add(cyl(.09,0,.14,12),'#ff4a3a',GL,M(T(-3.2,5.4,4.06),face));
+ const t=p('transformer');t.add(box(1.3,1.1,.8,.06),BK,ME,T(.7,5.7,4.1));t.add(box(.8,.9,1.15,.12),'#c98a3a',PL,T(.7,5.7,4.1));t.add(box(1.7,.15,.9,.03),GD,PL,T(.7,5.08,4.1));
+ p('doorswitch').add(box(.6,.7,.6,.06),BK,PL,T(3,6.4,4.4)).add(box(.24,.24,.35,.04),WH,PL,T(3,6.4,4.8));
+ // doors
+ const d1=p('doors');[[11.6,8.7],[3.6,6.7]].forEach(([y,hh])=>d1.add(box(8,hh,.16,.1),'#7f8b93',PL,T(0,y,5.1)));for(let k=0;k<7;k++)d1.add(box(4.6,.1,.1,.02,.01),BK,PL,T(0,13+k*.36,5.2));d1.add(box(1.4,.25,.12,.06),BK,PL,T(0,8,5.2));d1.add(box(1.4,.25,.12,.06),BK,PL,T(0,6.2,5.2));
+ const fl=g('flame');fl.add(lathe([[.05,0],[.32,.35],[.36,.9],[.27,2],[.12,3],[0,3.5]],14),'#2f9bff',GL);const fi2=g('flamecore');fi2.add(lathe([[.04,0],[.17,.3],[.15,.9],[0,1.6]],12),'#d8f1ff',GL);
+ const flo=new Part;flo.add([[-90,90],[90,90],[90,-90],[-90,90],[90,-90],[-90,-90]].map(([x,z])=>[[x,-.05,z],[0,1,0]]),'#1d272d',WO);
+ const ball=new Part;ball.add(lathe(Array.from({length:7},(_,i)=>[sin(i/6*PI),-cos(i/6*PI)]),8),'#ffffff');return{P,G,flo,ball}}
+// where each label points
+const AT={supply:[2.6,18.6,1],flue:[1.4,17.6,3],hx:[3.2,11.8,-2],inducer:[1.4,13,3.9],pressure:[-2.4,14.6,1.9],limit:[3.1,11.2,1.6],rollout:[.05,9.75,2.3],gasvalve:[-1.7,10.4,4.3],manifold:[1.8,8.8,3.7],burners:[.9,8.8,2.6],igniter:[3.3,9.35,2],sensor:[-3.4,9.4,2.1],board:[-2.2,5.6,4.2],transformer:[.7,5.7,4.6],doorswitch:[3,6.4,4.8],housing:[1,3.2,1.7],wheel:[2.1,2.35,-.2],motor:[2.7,3.55,-1],filter:[-4.6,4.6,2.8],return:[-6.6,5.6,2.9],cabinet:[-4,1.2,4.9]};
+const SAME={hxends:'hx',glowbar:'igniter',indfan:'inducer',led:'board',doors:'cabinet'};
+const VB=`#version 300 es
+layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=3)in vec4 i;layout(location=4)in vec3 k;uniform mat4 V;out vec3 N,Q;void main(){N=n;Q=k;gl_Position=V*vec4(p*i.w+i.xyz,1);}`,FB=`#version 300 es
+precision highp float;in vec3 N,Q;uniform vec3 D;out vec4 o;void main(){vec3 n=normalize(N);float d=.62+.5*max(dot(n,D),0.);vec3 c=Q*d*1.35+pow(max(dot(n,normalize(D+vec3(0,0,.6))),0.),24.)*.35;o=vec4(pow(c/(c*.2+.88),vec3(1./2.2)),1);}`;
+const gl=canvas.getContext('webgl2',{antialias:true});if(!gl)return null;
+function prog(v,f){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.linkProgram(p);return p}
+const locs=(p,n)=>Object.fromEntries([...n].map(k=>[k,gl.getUniformLocation(p,k)]));
+function mesh(part){const a=gl.createVertexArray();gl.bindVertexArray(a);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(part.v),gl.STATIC_DRAW);[[3,0],[3,12],[4,24]].forEach(([n,o],i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,40,o)});return{a,n:part.v.length/10}}
+
+const NA=230,NC=200,SH=2048,BG=[17/255,23/255,27/255],inst=new Float32Array((NA+NC)*7);let pr,pp,pb,U,UP,UB,G,shT,shF,ib,pkF,pkT,pkD,lost=false;
+function init(){pr=prog(VS,FS);pp=prog(VS,FP);pb=prog(VB,FB);U=locs(pr,'VWLEDGKXZA');UP=locs(pp,'VWQ');UB=locs(pb,'VD');const b=parts(),mm=o=>Object.fromEntries(Object.entries(o).map(([k,p])=>[k,mesh(p)]));G={P:mm(b.P),G:mm(b.G),flo:mesh(b.flo),ball:mesh(b.ball)};
+ gl.bindVertexArray(G.ball.a);ib=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,ib);gl.bufferData(gl.ARRAY_BUFFER,inst.byteLength,gl.DYNAMIC_DRAW);[[3,4,0],[4,3,16]].forEach(([l,n,o])=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,28,o);gl.vertexAttribDivisor(l,1)});
+ shT=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,shT);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,SH,SH);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+ shF=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,shF);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,shT,0);gl.drawBuffers([gl.NONE]);pkF=gl.createFramebuffer();pkT=gl.createRenderbuffer();pkD=gl.createRenderbuffer();gl.enable(gl.DEPTH_TEST)}
+/* ---------- moving air and burned gas ---------- */
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),ss=(a,b,x)=>{x=max(0,min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
+const air=Array.from({length:NA},()=>{const a=rnd()-.5,b=rnd()-.5,s=rnd()<.5?1:-1,x=a*7,z=-2+b*5;return{o:rnd(),k:curve([[-8,3.3+a*4.4,-.6+b*6],[-4.6,3.3+a*4.4,-.6+b*6],[-2.9*1,3.5+a*1.6,-1+b*1.6],[s*.9,3.6+a*1.5,-1+b*1.6],[a*3.4,6.9,-1.2+b*2],[x,9,z],[x,12,z],[x,16,z],[x*.95,20,z]],6)}});
+const cg=Array.from({length:NC},(_,i)=>({o:rnd(),t:tx[i%4],a:rnd()*6.28,r:Math.sqrt(rnd())*.26}));const cpath=t=>[...HX.map(p=>[t,p[1],p[0]]),[t*.5+.6,13,1.7],[1.4,13,2.3],[1.4,14.6,2.37],[1.4,17,2.37],[1.4,20.2,2.37]],cp=Object.fromEntries(tx.map(t=>[t,cpath(t)]));
+const along=(p,t)=>{const x=t*(p.length-1),i=min(p.length-2,Math.floor(x));return mix(p[i],p[i+1],x-i)};
+const CO=hex('#58b4ff'),WA=hex('#ff7a45'),FR=hex('#8fa6b3'),FH=hex('#ff5a2e'),FC=hex('#c98f78');
+/* ---------- state ---------- */
+const VIEW={whole:[.55,.13,45,-.5,10,0],burner:[.2,.12,28,0,11.9,1.5],blower:[.5,.2,29,1.3,3.6,0]};
+let view='whole',sel=null,hi=[],doors=false,run={},cam=[...VIEW.whole],goal=[...cam],zoom=1,zg=1,play=true,raf=0,last=0,time=0,seen=true,L={ind:0,ign:0,fl:0,blow:0,door:0,heat:0},aI=0,aB=0,tA=0,tC=0,VP=I(),items=[];
+const calm=matchMedia('(prefers-reduced-motion:reduce)');const wake=()=>{if(!raf&&!lost)raf=requestAnimationFrame(frame)};
+function frame(now){raf=0;const dt=min(.05,(now-last)/1000||0);last=now;let mv=0;const ease=(a,b,r)=>{const d=b-a;if(abs(d)<.002)return b;mv=1;return calm.matches?b:a+d*(1-Math.exp(-max(dt,.004)*r))};
+ for(let i=0;i<6;i++)cam[i]=ease(cam[i],goal[i],5);zoom=ease(zoom,zg,6);L.door=ease(L.door,doors?1:0,4);for(const[k,r]of[['ind',2],['ign',1.6],['fl',4],['blow',1.5]])L[k]=ease(L[k],run[k]?1:0,r);L.heat=ease(L.heat,run.fl?1:0,1.2);
+ if(play){time+=dt;aI+=dt*L.ind*16;aB+=dt*L.blow*9;tA+=dt*L.blow*.2;tC+=dt*L.ind*.22}
+ const w=canvas.clientWidth,h=canvas.clientHeight,r=min(2,devicePixelRatio||1);if(!w||!h)return;if(canvas.width!==Math.round(w*r)||canvas.height!==Math.round(h*r)){canvas.width=Math.round(w*r);canvas.height=Math.round(h*r)}
+ const D=cam[2]*zoom*max(1,.86/(w/h)),tg=cam.slice(3),e=[tg[0]+D*sin(cam[0])*cos(cam[1]),tg[1]+D*sin(cam[1]),tg[2]+D*cos(cam[0])*cos(cam[1])];VP=mul(persp(.52,w/h,3,170),look(e,tg));
+ const ly=cam[0]-.55,LD=norm([sin(ly)*.8,.55,cos(ly)*.8]),c=[-1,10,0],LV=mul(ortho(15,1,90),look(c.map((v,i)=>v+LD[i]*45),c));
+ items=[];for(const k in G.P){let W=I(),id=SAME[k]||k;if(k==='doors'){if(L.door<.01)continue;W=T((1-L.door)*-24,0,(1-L.door)*5)}if(k==='indfan')W=M(T(1.4,13,3.98),RZ(aI));if(k==='wheel')W=M(T(0,3.55,-1),RY(PI/2),RZ(-aB));if(k==='led'&&!(run.power!==0&&(time%1.4<.7||!play)))continue;
+  let K=hi.includes(id)?[.8,.42,.01,.6]:id===sel?[.8,.42,.01,.6]:0;if(k==='glowbar'&&L.ign>.02)K=[1.6,.42,.06,L.ign];items.push({m:G.P[k],w:W,id,K})}
+ const draw=(u,m,W)=>{gl.uniformMatrix4fv(u.W,false,W);gl.bindVertexArray(m.a);gl.drawArrays(gl.TRIANGLES,0,m.n)};
+ gl.disable(gl.BLEND);gl.depthMask(true);gl.bindFramebuffer(gl.FRAMEBUFFER,shF);gl.viewport(0,0,SH,SH);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(pp);gl.uniformMatrix4fv(UP.V,false,LV);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,3);items.forEach(i=>draw(UP,i.m,i.w));gl.disable(gl.POLYGON_OFFSET_FILL);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(...BG,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(pr);gl.uniformMatrix4fv(U.V,false,VP);gl.uniformMatrix4fv(U.L,false,LV);gl.uniform3fv(U.E,e);gl.uniform3fv(U.D,LD);gl.uniform3fv(U.G,BG);gl.uniform1i(U.Z,0);gl.uniform1f(U.X,0);gl.uniform1f(U.A,1);gl.uniform4f(U.K,0,0,0,0);gl.bindTexture(gl.TEXTURE_2D,shT);
+ draw(U,G.flo,I());for(const i of items){gl.uniform4fv(U.K,i.K||[0,0,0,0]);draw(U,i.m,i.w)}gl.uniform4f(U.K,0,0,0,0);
+ let n=0;const put=(p,s,c)=>{inst.set([...p,s,...c],n*7);n++};
+ if(L.blow>.03)for(const a of air){const t=(a.o+tA)%1,p=along(a.k,t);put(p,.12*min(1,L.blow*2)*ss(0,.05,t)*(1-ss(.95,1,t)),mix(CO,WA,ss(.55,.82,t)*L.heat))}
+ if(L.ind>.03)for(const g of cg){const t=(g.o+tC)%1,p=along(cp[g.t],t);put([p[0]+cos(g.a)*g.r,p[1]+sin(g.a)*g.r,p[2]],.11*min(1,L.ind*2)*(1-ss(.96,1,t)),mix(FR,mix(FH,FC,ss(.1,.75,t)),L.heat))}
+ if(n){gl.useProgram(pb);gl.uniformMatrix4fv(UB.V,false,VP);gl.uniform3fv(UB.D,LD);gl.bindVertexArray(G.ball.a);gl.bindBuffer(gl.ARRAY_BUFFER,ib);gl.bufferSubData(gl.ARRAY_BUFFER,0,inst.subarray(0,n*7));gl.drawArraysInstanced(gl.TRIANGLES,0,G.ball.n,n)}
+ gl.useProgram(pr);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);const tint=k=>gl.uniform4fv(U.K,hi.includes(k)||sel===k?[.8,.42,.01,.6]:[0,0,0,0]);
+ tint('hx');gl.uniform1f(U.A,.42);draw(U,G.G.hx,I());
+ if(L.fl>.02)tx.forEach((x,i)=>{const f=1+.09*sin(time*17+i*2)+.05*sin(time*31+i),W=M(T(x,8.8,2),RX(-PI/2),Sc(L.fl*1.15,L.fl*f*1.25,L.fl*1.15));gl.uniform4f(U.K,0,0,0,0);gl.uniform1f(U.A,1);draw(U,G.G.flamecore,W);gl.uniform1f(U.A,.72);draw(U,G.G.flame,W)});
+ gl.uniform1f(U.A,.05);tint('');draw(U,G.G.glass,I());gl.uniform1f(U.A,.13);tint('supply');draw(U,G.G.supply,I());tint('return');draw(U,G.G.return,I());gl.depthMask(true);
+ onFrame?.(k=>{const a=AT[k];if(!a)return null;const q=pt(VP,a);return[(q[0]/q[3]*.5+.5)*w,(.5-q[1]/q[3]*.5)*h]});
+ if((mv||play&&(L.ind>.01||L.blow>.01||L.fl>.01||run.power))&&seen&&!document.hidden)wake()}
+function pickAt(x,y){const w=canvas.width,h=canvas.height,r=w/canvas.clientWidth;gl.disable(gl.BLEND);gl.bindFramebuffer(gl.FRAMEBUFFER,pkF);gl.bindRenderbuffer(gl.RENDERBUFFER,pkT);gl.renderbufferStorage(gl.RENDERBUFFER,gl.RGBA8,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,pkT);gl.bindRenderbuffer(gl.RENDERBUFFER,pkD);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,pkD);
+ gl.viewport(0,0,w,h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(pp);gl.uniformMatrix4fv(UP.V,false,VP);const A=[...items,{m:G.G.hx,w:I(),id:'hx'}];A.forEach((i,n)=>{gl.uniform3f(UP.Q,(n+1)/255,0,0);gl.uniformMatrix4fv(UP.W,false,i.w);gl.bindVertexArray(i.m.a);gl.drawArrays(gl.TRIANGLES,0,i.m.n)});
+ const R=Math.round(8*r),S=2*R+1,b=new Uint8Array(S*S*4);gl.readPixels(max(0,Math.round(x*r)-R),max(0,h-Math.round(y*r)-R),S,S,gl.RGBA,gl.UNSIGNED_BYTE,b);gl.bindFramebuffer(gl.FRAMEBUFFER,null);let best=null,bd=1e9;for(let j=0;j<S;j++)for(let i=0;i<S;i++){const it=A[b[(j*S+i)*4]-1];if(!it)continue;const d=hypot(i-R,j-R)+(it.id==='cabinet'?1e4:it.id==='hx'?1e3:0);if(d<bd){bd=d;best=it.id}}return best}
+/* ---------- touch and mouse ---------- */
+const F=new Map;let pinch=0,moved=0;const zc=z=>max(.35,min(1.4,z));
+canvas.addEventListener('pointerdown',e=>{F.set(e.pointerId,[e.clientX,e.clientY]);pinch=0;moved=F.size>1?99:0;try{canvas.setPointerCapture(e.pointerId)}catch{}});
+canvas.addEventListener('pointermove',e=>{const o=F.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];F.set(e.pointerId,[e.clientX,e.clientY]);if(F.size>1){const[a,b]=[...F.values()],d=hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zg=zoom=zc(zoom*pinch/d);pinch=d}else{moved+=hypot(dx,dy);if(moved<7)return;goal[0]=cam[0]-=dx*.009;goal[1]=cam[1]=max(-.02,min(1.2,cam[1]+dy*.005))}wake()});
+canvas.addEventListener('pointerup',e=>{if(!F.delete(e.pointerId)||moved>=7||lost)return;const r=canvas.getBoundingClientRect();onPick?.(pickAt(e.clientX-r.left,e.clientY-r.top))});canvas.addEventListener('pointercancel',e=>F.delete(e.pointerId));
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;cancelAnimationFrame(raf);raf=0});canvas.addEventListener('webglcontextrestored',()=>{lost=false;init();wake()});
+const ro=new ResizeObserver(wake),io=new IntersectionObserver(e=>{seen=e.at(-1).isIntersecting;if(seen)wake()});init();ro.observe(canvas);io.observe(canvas);document.addEventListener('visibilitychange',wake);
+return{set(s){const nv=s.view!==view;view=s.view;const V=VIEW[view];if(s.sel&&s.sel!==sel||s.focus){const a=AT[s.sel||s.focus],y=s.sel==='filter'||s.sel==='return'?-.75:V[0];goal=[y,V[1],s.big?V[2]:min(V[2],19),a[0]*.75,a[1],a[2]*.5];zg=1}else if(nv||!s.sel&&sel||s.reset){goal=[...V];zg=1}while(cam[0]-goal[0]>PI)cam[0]-=2*PI;while(cam[0]-goal[0]<-PI)cam[0]+=2*PI;sel=s.sel;hi=s.hi||[];doors=s.doors;run=s.run||{};wake()},play(p){play=p;wake()},zoom(k){zg=zc(zg*k);wake()}}};
+</script>
+<script>
+{
+const $=i=>document.getElementById(i);
+// id: [name, what it does, what to check, views its label shows in, label side]
+const P={
+flue:['Flue pipe','Carries the burned gas outside.','Look for rust, gaps, loose joints and a clear path outside. A leaking flue can put carbon monoxide in the building.','whole burner','r'],
+supply:['Supply air','Warm air leaves here and goes out through the ducts.','Measure supply and return temps. The difference is the temperature rise, and it should be inside the range on the nameplate.','whole','r'],
+hx:['Heat exchanger','Hot burned gas runs inside these tubes. House air blows around the outside and picks up the heat. The two should never mix.','Look for cracks, holes, rust and soot. A cracked one is a carbon monoxide danger, so the furnace gets shut down.','whole burner','r'],
+inducer:['Inducer motor','A small fan that starts first. It pulls burned gas through the heat exchanger and pushes it out the flue.','Listen for bad bearings. If it hums but does not spin, check the wheel, the motor and the capacitor if it has one.','whole burner','r'],
+pressure:['Pressure switch','Proves the inducer is really moving air. It has to close before the board allows ignition.','If it will not close, check the hose, the port, the flue and the inducer before you blame the switch.','burner','l'],
+limit:['High limit switch','Opens and shuts off the burners if the heat exchanger area gets too hot.','A limit that keeps tripping usually means low airflow: dirty filter, bad blower or closed vents.','burner','r'],
+rollout:['Rollout switch','Opens if flame rolls out the front of the burners where it should not be. Many have a reset button.','Do not just reset it. Find out why the flame rolled out. A blocked flue or heat exchanger is a common cause.','burner','r'],
+gasvalve:['Gas valve','Opens when the board sends it 24V, and lets gas into the manifold at a set pressure.','Check for 24V at the valve during the call for gas. Then check the gas pressure going in and coming out.','whole burner','l'],
+manifold:['Manifold','The pipe that feeds gas to each burner through a small brass orifice.','Manifold pressure is often about 3.5 in. w.c. on natural gas and 10 to 11 on propane. Go by the nameplate.','burner','l'],
+burners:['Burners','Mix gas with air and shoot a flame into each heat exchanger tube.','Flames should be steady and mostly blue. Yellow, lifting or lazy flames mean something is off with gas or air.','whole burner','l'],
+igniter:['Igniter','Glows orange-hot and lights the gas. This is a hot surface igniter.','Look for a crack and check its ohms against the manual. Do not touch the element. Skin oil can shorten its life.','burner','r'],
+sensor:['Flame sensor','A metal rod that sits in the flame. A tiny current through the flame tells the board it is lit.','If the burners light and then drop out in a few seconds, clean the rod first. Its signal is in DC microamps.','burner','l'],
+board:['Control board','Runs the whole sequence. It checks the safeties, then turns on the inducer, igniter, gas valve and blower.','Read the flashing light and match it to the code chart on the door. Check the low-voltage fuse too.','whole blower','l'],
+transformer:['Transformer','Turns line voltage into 24V for the thermostat, board and gas valve.','Check line voltage going in and about 24V coming out. If it burned up, look for a shorted 24V wire.','blower','r'],
+doorswitch:['Door switch','Cuts the power when the blower door comes off.','If the furnace is dead, make sure the door is on tight and pushing this in.','blower','r'],
+wheel:['Blower wheel','The squirrel cage that moves the air.','Dirt packed in the blades kills airflow. Check that it is tight on the shaft and not rubbing.','blower','r'],
+motor:['Blower motor','Spins the blower wheel.','Check voltage, amps against the nameplate and the capacitor if it has one. ECM motors have their own checks.','blower','r'],
+housing:['Blower','Pulls return air in from the sides and pushes it up across the heat exchanger.','Weak airflow? Check the filter first, then the wheel, then the motor and its speed setting.','whole blower','r'],
+filter:['Filter','Catches dust before it gets to the blower and heat exchanger.','Check it on every call. The arrow points toward the blower.','whole blower','l'],
+return:['Return air','Cool air from the house comes back in here.','Make sure returns are not blocked. Not enough return air makes the furnace run hot.','whole','l'],
+cabinet:['Cabinet and doors','Holds everything and keeps the air going where it should.','Doors need to fit tight. The code chart and wiring diagram are usually on the inside of one.','','l']};
+const O={power:1},H=[
+['Run a heat call','The furnace is sitting idle with power on. Start the call and step through it.',null,[],O],
+['Thermostat calls for heat','The thermostat sends 24V to W on the board. The board makes sure the limits are closed and the pressure switch is open.','board',['board'],O],
+['Inducer starts','The inducer motor comes on and pulls air through the heat exchanger. This clears out any leftover gas.','inducer',['inducer'],{...O,ind:1}],
+['Pressure switch closes','The inducer makes enough suction to close the switch. Now the board knows the flue is moving air.','pressure',['pressure'],{...O,ind:1}],
+['Igniter glows','The board powers the igniter and gives it time to get orange-hot, usually under a minute.','igniter',['igniter'],{...O,ind:1,ign:1}],
+['Gas valve opens and burners light','The board sends 24V to the gas valve. The burner by the igniter lights, and the flame carries across to the rest.','burners',['gasvalve','burners'],{...O,ind:1,ign:1,fl:1}],
+['Flame sensor proves the flame','The sensor has a few seconds to see flame. If it does not, the board shuts the gas off and tries again. The igniter turns off once it is lit.','sensor',['sensor'],{...O,ind:1,fl:1}],
+['Blower starts','After a short delay, often 30 to 60 seconds, the blower comes on. The wait lets the heat exchanger warm up so it does not blow cold air.','hx',['housing'],{...O,ind:1,fl:1,blow:1},1],
+['Call ends','The thermostat is satisfied. The gas valve shuts and the flame goes out. The inducer clears the burned gas, and the blower runs a little longer to use the leftover heat.','hx',['gasvalve'],{...O,ind:1,blow:1},1]];
+let S={v:'whole',sel:null,step:0,doors:false},m=null,playing=true;const ids=Object.keys(P);
+const az=[...ids].sort((a,b)=>P[a][0].localeCompare(P[b][0]));
+function find(){const w=$('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean),name=i=>P[i][0].toLowerCase(),hit=az.filter(i=>w.every(x=>P[i].slice(0,3).join(' ').toLowerCase().includes(x)));
+ if(w.length)hit.sort((a,b)=>w.every(x=>name(b).includes(x))-w.every(x=>name(a).includes(x)));
+ $('list').innerHTML=hit.map(i=>`<li><button data-p="${i}">${P[i][0]}<span>${P[i][1]}</span></button></li>`).join('');$('list').hidden=!hit.length;$('none').hidden=!!hit.length;$('none').textContent='No parts match that. Try a shorter word.'}
+$('q').oninput=find;find();
+$('tags').innerHTML=ids.map(i=>`<button data-p="${i}" data-s="${P[i][4]}">${P[i][0]}</button>`).join('');const tg=[...$('tags').children];$('ln').innerHTML=ids.map(()=>'<g><line/><circle r="3"/></g>').join('');const ln=[...$('ln').children];
+function draw(extra={}){const h=H[S.step],on=S.step?[h[2],...h[3]]:null;
+ for(const b of $('views').children)b.setAttribute('aria-pressed',b.dataset.v===S.v&&!S.step);
+ tg.forEach((t,k)=>{const i=ids[k],v=S.doors?false:S.sel?i===S.sel:S.step?h[3].includes(i):P[i][3].split(' ').includes(S.v);t.hidden=!v;ln[k].style.display=v?'':'none';t.setAttribute('aria-pressed',i===S.sel||!!S.step&&!S.sel)});
+ $('door').setAttribute('aria-pressed',S.doors);$('door').textContent=S.doors?'Take doors off':'Put doors on';
+ $('side').innerHTML=S.sel?`<h2>${P[S.sel][0]}</h2><p>${P[S.sel][1]}</p><p><b>On a call:</b> ${P[S.sel][2]}</p><div class="go"><button data-x="back">${S.step?'Back to the heat call':'Show all labels'}</button></div>`:
+  `${S.step?`<small>Heat call, step ${S.step} of ${H.length-1}</small>`:''}<h2>${h[0]}</h2><p>${h[1]}</p><div class="go">${S.step?`<button data-x="prev">Back</button>${S.step<H.length-1?'<button class="main" data-x="next">Next step</button>':'<button class="main" data-x="again">Start over</button>'}<button data-x="end">End</button>`:'<button class="main" data-x="next">Start heat call</button>'}</div>`;
+ m?.set({view:S.v,sel:S.sel,hi:S.step&&!S.sel?h[3]:[],focus:S.step&&!S.sel&&h[2]&&!h[5]&&extra.move?h[2]:null,reset:extra.move&&!!h[5]||extra.reset,doors:S.doors,run:h[4]})}
+function part(i){if(!P[i])return;S.sel=S.sel===i?null:i;if(S.sel)S.doors=i==='cabinet'&&S.doors;draw()}
+function to(n){S.step=n;S.sel=null;S.doors=false;S.v='whole';draw({move:n>0,reset:!n})}
+function paint(at){const W=$('box').clientWidth,Hh=$('box').clientHeight,col={l:[],r:[]};tg.forEach((t,k)=>{if(t.hidden)return;const p=at(ids[k]);col[t.dataset.s].push({t,k,p,y:p[1]})});
+ for(const s in col){const c=col[s].sort((a,b)=>a.p[1]-b.p[1]);let y=16;for(const o of c){o.y=y=Math.max(y,o.p[1]);y+=30}let e=Hh-16;for(const o of c.slice().reverse()){o.y=Math.min(o.y,e);e=o.y-30}
+  for(const o of c){const w=o.t.offsetWidth,x=s==='l'?6:W-w-6;o.t.style.transform=`translate(${x}px,${o.y-13}px)`;const[l,d]=ln[o.k].children,px=Math.max(4,Math.min(W-4,o.p[0]));l.setAttribute('x1',s==='l'?x+w:x);l.setAttribute('y1',o.y);l.setAttribute('x2',px);l.setAttribute('y2',o.p[1]);d.setAttribute('cx',px);d.setAttribute('cy',o.p[1])}}}
+try{m=window.Furnace3D($('c'),{onFrame:paint,onPick:i=>{if(i)part(i);else if(S.sel){S.sel=null;draw()}}})}catch(e){console.error(e)}
+if(!m)$('box').hidden=$('ctl').hidden=true;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-p],[data-v],[data-x]');if(!b)return;const d=b.dataset;if(d.p){part(d.p);if(b.closest('#list')){S.sel=d.p;draw();$('main').scrollIntoView({block:'start'})}}else if(d.v){S={...S,v:d.v,sel:null,step:0,doors:false};draw({reset:1})}else if(d.x==='back'){S.sel=null;draw({move:S.step>0,reset:!S.step})}else to(d.x==='next'?S.step+1:d.x==='prev'?S.step-1:d.x==='again'?1:0)});
+const setPlay=p=>{playing=p;m?.play(p);$('play').textContent=p?'Pause':'Play'};
+$('door').onclick=()=>{S={v:'whole',sel:null,step:0,doors:!S.doors};draw({reset:1})};$('play').onclick=()=>setPlay(!playing);$('zi').onclick=()=>m?.zoom(.8);$('zo').onclick=()=>m?.zoom(1.25);
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)setPlay(false);
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({...S,q:$('q').value}));const go=d=>{if(d?.q){$('q').value=d.q;find()}if(d&&['whole','burner','blower'].includes(d.v)&&H[d.step]&&(!d.sel||P[d.sel]))S={v:d.v,sel:d.sel,step:d.step,doors:d.doors};draw({reset:1})};hot?.ready?hot.ready(go):go(hot?.data);
+}
+</script></body></html>
