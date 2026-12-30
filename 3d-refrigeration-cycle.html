@@ -185,8 +185,11 @@ canvas.addEventListener('pointerdown',e=>{F.set(e.pointerId,[e.clientX,e.clientY
 canvas.addEventListener('pointermove',e=>{const o=F.get(e.pointerId);if(!o)return;F.set(e.pointerId,[e.clientX,e.clientY]);if(F.size>1){const[a,b]=[...F.values()],d=hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zg=zoom=max(.4,min(1.4,zoom*pinch/d));pinch=d}else{goal[0]=cam[0]=max(-1.2,min(1.2,cam[0]-(e.clientX-o[0])*.008));goal[1]=cam[1]=max(-.02,min(1,cam[1]+(e.clientY-o[1])*.005))}wake()});
 for(const k of['pointerup','pointercancel'])canvas.addEventListener(k,e=>F.delete(e.pointerId));
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;cancelAnimationFrame(raf);raf=0});canvas.addEventListener('webglcontextrestored',()=>{lost=false;init();wake()});
+const kick=()=>{cancelAnimationFrame(raf);raf=0;seen=true;wake()},inView=()=>{const r=canvas.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight};
+// phones can drop a frame request or misreport what is on screen, so restart the motion if it stalls
+setInterval(()=>{if(play&&!lost&&!document.hidden&&inView()&&performance.now()-last>900)kick()},1000);
 const ro=new ResizeObserver(wake),io=new IntersectionObserver(e=>{seen=e.at(-1).isIntersecting;if(seen)wake()});init();ro.observe(canvas);io.observe(canvas);document.addEventListener('visibilitychange',wake);
-return{step(i){step=i;goal=[...VIEW[i]];zg=1;if(!play&&i>=1&&i<=3)ang=[0,PI*.6,PI+(tD-PI)*.7,tD+(2*PI-tD)*.45][i];wake()},play(p){play=p;wake()},turn(a){ang=a%(2*PI);wake()},zoom(k){zg=max(.4,min(1.4,zg*k));wake()},get playing(){return play}}};
+return{step(i){step=i;goal=[...VIEW[i]];zg=1;if(!play&&i>=1&&i<=3)ang=[0,PI*.6,PI+(tD-PI)*.7,tD+(2*PI-tD)*.45][i];wake()},play(p){play=p;kick()},turn(a){ang=a%(2*PI);wake()},zoom(k){zg=max(.4,min(1.4,zg*k));wake()},get playing(){return play}}};
 </script>
 <script>
 {
