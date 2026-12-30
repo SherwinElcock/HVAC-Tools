@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>3-D Nugget Ice Machine</title>
+<meta name="claude:search" content="A 3D cutaway of a nugget ice machine with every part labeled. Tap a part or search the alphabetical list to read what it does and what to check, zoom to the ice-making or refrigeration side, and step through a run to see water fill, the auger turn, ice form, nuggets press out and the bin shut it off. Also called an auger or chewable ice machine diagram. Dark page.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#11171b;--card:#1b242a;--line:#34424a;--ink:#edf2f3;--dim:#a9b7bd;--y:#ffd43b;--hot:#ff8a70;--cold:#6cc4f5}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p,ul,ol{margin:0;padding:0}h1{font-size:34px;line-height:1.05}h2{font-size:23px;line-height:1.2}
+button{font:inherit;font-weight:600;color:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:0 14px;cursor:pointer}button.main,[aria-pressed=true]{background:var(--y);border-color:var(--y);color:#1c1900}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--cold);outline-offset:2px}.w{max-width:1160px;margin:auto;padding:0 16px}[hidden]{display:none!important}
+header{padding:8px 16px 14px!important}.home{display:inline-flex;align-items:center;min-height:44px;margin-bottom:4px;color:var(--cold);text-decoration:none}.home:hover{text-decoration:underline}header p{color:var(--dim);margin-top:8px;max-width:64ch}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.seg button{padding:2px 6px;font-size:15px;line-height:1.15}
+#box{position:relative;height:clamp(440px,128vw,640px);margin:8px -16px 0;overflow:hidden}#c{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+#ln{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#ln line{stroke:#edf2f3;stroke-opacity:.55;stroke-width:1.2}#ln circle{fill:var(--y)}
+#tags button{position:absolute;left:0;top:0;min-height:26px;padding:2px 7px;font-size:13px;line-height:1.2;border-radius:6px;background:#0b1013e6;border-color:#4a5a63;white-space:nowrap}#tags [aria-pressed=true]{background:var(--y);color:#1c1900;border-color:var(--y)}
+#ctl{display:flex;flex-wrap:wrap;gap:8px;padding:12px 0}#ctl .z{min-width:44px}#ctl .z:first-of-type{margin-left:auto}
+#side{background:var(--card);margin:0 -16px;padding:18px 16px 22px}#side p{margin-top:8px;max-width:62ch}#side b{color:var(--y)}.go{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}#side small{color:var(--dim);font-size:15px}
+@media(min-width:820px){#main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:0 32px;align-items:start}#box{margin:8px 0 0}#side{margin:0;border-radius:12px;padding:22px}}
+#more{padding-top:28px;padding-bottom:48px}#q{font:inherit;color:inherit;width:100%;max-width:560px;display:block;min-height:46px;margin-top:12px;padding:0 14px;border-radius:8px;border:1px solid #52626b;background:var(--card)}#q::placeholder{color:var(--dim)}#more #none{margin:14px 0 26px}#more ul{list-style:none;margin:12px 0 26px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 32px}#more li button{width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);border-radius:0;padding:10px 0;line-height:1.35}#more li span{display:block;font-weight:400;color:var(--dim);font-size:15px}#more>p{color:var(--dim);max-width:68ch;margin-top:10px}
+</style></head><body>
+<header class="w"><a class="home" href="index.html">← HVAC Tools</a><h1>3-D Nugget Ice Machine</h1><p>A countertop nugget machine with the panels off and the evaporator cut open. Tap any label or part to see what it does, or start it up and watch it make ice.</p></header>
+<div class="w" id="main"><div><div class="seg" id="views" role="group" aria-label="Section"><button data-v="whole">Whole machine</button><button data-v="ice">Ice making</button><button data-v="cooling">Refrigeration</button></div>
+<div id="box"><canvas id="c" role="img" aria-label="3D nugget ice machine with the panels off"></canvas><svg id="ln" aria-hidden="true"></svg><div id="tags"></div></div>
+<div id="ctl"><button id="door" aria-pressed="false">Put panels on</button><button id="play">Pause</button><button class="z" id="zo" aria-label="Zoom out">−</button><button class="z" id="zi" aria-label="Zoom in">+</button></div></div>
+<section id="side" aria-live="polite"></section></div>
+<section id="more" class="w"><h2>All the parts</h2><input id="q" type="search" placeholder="Search parts, like auger or scale" aria-label="Search parts" autocomplete="off"><p id="none" role="status" hidden></p><ul id="list"></ul>
+<p>This is a simplified layout, not a factory drawing. The timings and limits come from Manitowoc's <a href="https://argo.webstaurantstore.com/documents/pdf/cnf_manual.pdf" style="color:var(--cold)">CNF201 and CNF202 technician's handbook</a> (April 2018). Other brands and later versions differ, so go by the manual for the unit in front of you.</p>
+<p>Turn the power off before you reach near the auger, gear motor or fan. Shut the water off before you open the water side.</p></section>
+<script>
+// 3D nugget ice machine with labeled parts. Plain WebGL2, no library. Front is +z, viewer's right is +x.
+window.Nugget3D=function(canvas,{onFrame,onPick}){
+const PI=Math.PI,{sin,cos,abs,min,max,hypot}=Math;
+/* ---------- matrices (column-major) ---------- */
+const I=()=>[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+const mul=(a,b)=>{const o=[];for(let c=0;c<4;c++)for(let r=0;r<4;r++)o.push(a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3]);return o};
+const T=(x,y,z)=>[1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1],Sc=(x,y=x,z=x)=>[x,0,0,0,0,y,0,0,0,0,z,0,0,0,0,1];
+const RX=a=>[1,0,0,0,0,cos(a),sin(a),0,0,-sin(a),cos(a),0,0,0,0,1],RY=a=>[cos(a),0,-sin(a),0,0,1,0,0,sin(a),0,cos(a),0,0,0,0,1],RZ=a=>[cos(a),sin(a),0,0,-sin(a),cos(a),0,0,0,0,1,0,0,0,0,1];
+const M=(...m)=>m.reduce(mul),pt=(m,[x,y,z])=>[0,1,2,3].map(r=>m[r]*x+m[4+r]*y+m[8+r]*z+m[12+r]);
+const sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],norm=a=>{const l=hypot(...a)||1;return a.map(v=>v/l)},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const look=(e,c,u=[0,1,0])=>{const z=norm(sub(e,c)),x=norm(cross(u,z)),y=cross(z,x);return[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1]};
+const persp=(f,a,n,r)=>{const t=1/Math.tan(f/2);return[t/a,0,0,0,0,t,0,0,0,0,(r+n)/(n-r),-1,0,0,2*r*n/(n-r),0]},ortho=(s,n,f)=>[1/s,0,0,0,0,1/s,0,0,0,0,2/(n-f),0,0,0,(f+n)/(n-f),1];
+/* ---------- shapes: each returns [[pos,normal],...] triangles ---------- */
+const rrect=(w,h,r,cx=0,cy=0,rb=r,n=7)=>{const o=[];[[1,1,0,r],[-1,1,1,r],[-1,-1,2,rb],[1,-1,3,rb]].forEach(([sx,sy,q,R])=>{for(let i=0;i<=n;i++){const a=(q+i/n)*PI/2;o.push([cx+sx*(w/2-R)+R*cos(a),cy+sy*(h/2-R)+R*sin(a)])}});return o};
+const circ=(r,n=28,cx=0,cy=0)=>Array.from({length:n},(_,i)=>[cx+r*cos(i/n*2*PI),cy+r*sin(i/n*2*PI)]);
+const vn=p=>p.map((c,i)=>{let a=p[(i+p.length-1)%p.length],b=p[(i+1)%p.length];const f=(u,v)=>norm([v[1]-u[1],u[0]-v[0]]),A=f(a,c),B=f(c,b);return norm([A[0]+B[0],A[1]+B[1]])});
+function prism(p,z0,z1,b=.06,hole){const o=[],n=vn(p),N=p.length,q=(a,c,d,e,na,nc,nd,ne)=>o.push([a,na],[c,nc],[d,nd],[a,na],[d,nd],[e,ne]);
+ const wall=(P,Nn,s,b)=>{const R=[[b,z0,-.7],[0,z0+b,0],[0,z1-b,0],[b,z1,.7]];for(let k=0;k<3;k++)for(let i=0;i<N;i++){const j=(i+1)%N,g=(i,r)=>[P[i][0]-Nn[i][0]*s*r[0],P[i][1]-Nn[i][1]*s*r[0],r[1]],m=(i,r)=>norm([Nn[i][0]*s,Nn[i][1]*s,k===1?0:k?.8:-.8]),A=R[k],B=R[k+1];s>0?q(g(i,A),g(j,A),g(j,B),g(i,B),m(i),m(j),m(j),m(i)):q(g(j,A),g(i,A),g(i,B),g(j,B),m(j),m(i),m(i),m(j))}};
+ wall(p,n,1,b);const ins=(P,Nn,s)=>P.map((c,i)=>[c[0]-Nn[i][0]*b*s,c[1]-Nn[i][1]*b*s]),O=ins(p,n,1),U=[0,0,1],D=[0,0,-1];
+ if(hole){const hn=vn(hole);wall(hole,hn,-1,b);const H=ins(hole,hn,-1);for(let i=0;i<N;i++){const j=(i+1)%N;q([...O[i],z1],[...O[j],z1],[...H[j],z1],[...H[i],z1],U,U,U,U);q([...O[j],z0],[...O[i],z0],[...H[i],z0],[...H[j],z0],D,D,D,D)}}
+ else{const c=O.reduce((s,v)=>[s[0]+v[0]/N,s[1]+v[1]/N],[0,0]);for(let i=0;i<N;i++){const j=(i+1)%N;o.push([[...c,z1],U],[[...O[i],z1],U],[[...O[j],z1],U],[[...c,z0],D],[[...O[j],z0],D],[[...O[i],z0],D])}}
+ return o}
+const box=(w,h,d,r=.12,b=.06)=>prism(rrect(w,h,r,0,0,r,3),-d/2,d/2,b);
+function lathe(P,n=20){const o=[];for(let k=0;k<P.length-1;k++){const[r0,y0]=P[k],[r1,y1]=P[k+1],l=hypot(r1-r0,y1-y0)||1,nr=abs(y1-y0)/l,ny=(r0-r1)/l*Math.sign(y1-y0||1);const s=y1>=y0?1:-1,fy=y1===y0?(r0>r1?1:-1):ny*s;for(let i=0;i<n;i++){const a=i/n*2*PI,b=(i+1)/n*2*PI,g=(r,y,t)=>[r*sin(t),y,r*cos(t)],m=t=>norm([nr*sin(t),fy,nr*cos(t)]);const q=[[g(r0,y0,a),m(a)],[g(r0,y0,b),m(b)],[g(r1,y1,b),m(b)],[g(r1,y1,a),m(a)]];o.push(q[0],q[1],q[2],q[0],q[2],q[3])}}return o}
+const cyl=(r,y0,y1,n=16,b=min(.05,r/3))=>lathe([[0,y0],[r-b,y0],[r,y0+b],[r,y1-b],[r-b,y1],[0,y1]],n);
+function tube(p,rad,n=10){const R=i=>Array.isArray(rad)?rad[i]:rad,o=[];let ring=[];p.forEach((c,i)=>{const d=norm(sub(p[min(i+1,p.length-1)],p[max(i-1,0)])),u=norm(cross(abs(d[2])>.9?[0,1,0]:[0,0,1],d)),v=cross(d,u),r=[];for(let k=0;k<n;k++){const a=k/n*2*PI,m=u.map((x,q)=>x*cos(a)+v[q]*sin(a));r.push([c.map((x,q)=>x+m[q]*R(i)),m])}ring.push(r)});
+ for(let i=0;i<p.length-1;i++)for(let k=0;k<n;k++){const j=(k+1)%n,a=ring[i][k],b=ring[i][j],c=ring[i+1][j],d=ring[i+1][k];o.push(a,b,c,a,c,d)}
+ [[0,-1],[p.length-1,1]].forEach(([i,s])=>{const d=norm(sub(p[min(i+1,p.length-1)],p[max(i-1,0)])).map(x=>x*s),t=p[i].map((x,q)=>x+d[q]*R(i)*.5);for(let k=0;k<n;k++){const a=ring[i][k],b=ring[i][(k+1)%n];o.push([t,d],a,b)}});return o}
+const arc=(R,a0,a1,n=20,cx=0,cy=0)=>Array.from({length:n+1},(_,i)=>{const a=a0+(a1-a0)*i/n;return[cx+R*cos(a),cy+R*sin(a),0]});
+const curve=(p,n=5)=>{const o=[];for(let i=0;i<p.length-1;i++)for(let k=0;k<n;k++){const t=k/n,g=j=>p[max(0,min(p.length-1,j))],a=g(i-1),b=g(i),c=g(i+1),d=g(i+2);o.push(b.map((_,q)=>.5*(2*b[q]+(c[q]-a[q])*t+(2*a[q]-5*b[q]+4*c[q]-d[q])*t*t+(3*b[q]-a[q]-3*c[q]+d[q])*t**3)))}o.push(p.at(-1));return o};
+/* ---------- part builder ---------- */
+const hex=h=>[1,3,5].map(i=>(parseInt(h.slice(i,i+2),16)/255)**2.2);
+const PL=0,FA=1,ME=2,WO=3,GL=4; // plastic, fabric, metal, wood floor, glowing
+class Part{constructor(){this.v=[]}add(g,c,k=PL,m=I()){const C=hex(c);for(const[p,n]of g){const P=pt(m,p),N=norm([0,1,2].map(r=>m[r]*n[0]+m[4+r]*n[1]+m[8+r]*n[2]));this.v.push(P[0],P[1],P[2],N[0],N[1],N[2],C[0],C[1],C[2],k)}return this}}
+const VS=`#version 300 es
+layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec4 c;uniform mat4 V,W,L;out vec3 P,N,O;out vec4 C,H;void main(){vec4 w=W*vec4(p,1);P=w.xyz;O=p;N=mat3(W)*n;C=c;H=L*w;gl_Position=V*w;}`;
+const FS=`#version 300 es
+precision highp float;precision highp sampler2DShadow;in vec3 P,N,O;in vec4 C,H;uniform vec3 E,D,G;uniform vec4 K;uniform float X,A;uniform sampler2DShadow Z;out vec4 o;
+float h(vec2 v){return fract(sin(dot(v,vec2(12.98,78.23)))*43758.5);}
+float nz(vec2 v){vec2 i=floor(v),f=fract(v);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+void main(){if(X>.5){vec2 g=floor(gl_FragCoord.xy/3.);if(mod(g.x+g.y,2.)<1.)discard;}
+vec3 n=normalize(N),v=normalize(E-P);if(dot(n,v)<0.)n=-n;vec3 a=C.rgb;float m=C.a,sp=.35,gl=40.;
+if(m>.5&&m<1.5){vec3 q=abs(n);vec2 u=q.z>.6?O.xy:q.x>.6?O.zy:O.xz;u*=9.;float fw=fwidth(u.x)+fwidth(u.y);float w=sin(u.x*6.28)*sin(u.y*6.28);a*=1.+.28*w*clamp(1.-fw*1.2,0.,1.);a*=.9+.2*nz(u*.13);sp=.06;gl=8.;}
+if(m>1.5&&m<2.5){sp=1.1;gl=60.;}
+if(m>2.5&&m<3.5)sp=.03;
+float d=max(dot(n,D),0.),s=0.;vec3 q=H.xyz/H.w*.5+.5;q.z-=.0022;for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)s+=texture(Z,vec3(q.xy+vec2(i,j)*.0011,q.z));s/=9.;if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)s=1.;
+vec3 hl=normalize(D+v);float f=pow(1.-max(dot(n,v),0.),3.);
+vec3 c=a*(vec3(1.,.95,.88)*d*s*2.1+mix(vec3(.38,.27,.2),vec3(.72,.76,.82),n.y*.5+.5)*.8);c+=sp*pow(max(dot(n,hl),0.),gl)*s*vec3(1.,.96,.9);
+if(m>1.5&&m<2.5){vec3 r=reflect(-v,n);c+=a*(.25+.6*smoothstep(-.2,.9,r.y));}else c+=f*.05;
+if(m>3.5)c=a*1.6;
+c=mix(c,K.rgb*(.55+.6*d*s+.3),K.a);
+c=pow(c/(c*.25+.86),vec3(1./2.2));if(m>2.5&&m<3.5)c=mix(c,G,smoothstep(12.,34.,length(P.xz)));o=vec4(c,A>.99?1.:clamp(A+f*.55,0.,.9));}`;
+const FP=`#version 300 es
+precision highp float;uniform vec3 Q;out vec4 o;void main(){o=vec4(Q,1);}`;
+
+const face=RX(PI/2),IR='#59636b',IR2='#79848c',DK='#1b2024',ST='#c9cfd4',BR='#b98a3e',HOT=hex('#ff5236'),WARM=hex('#ff9a4a'),COLD=hex('#2f8dff'),COOL=hex('#7fd0ff');
+function sweep(r0,r1,y0,y1,a=PI/2,b=PI*1.5,n=26){const o=[],g=(r,y,t)=>[r*sin(t),y,r*cos(t)],q=(A,B,C,D,na,nb,nc,nd)=>o.push([A,na],[B,nb],[C,nc],[A,na],[C,nc],[D,nd]);
+ for(let i=0;i<n;i++){const s=a+(b-a)*i/n,t=a+(b-a)*(i+1)/n,u=[sin(s),0,cos(s)],v=[sin(t),0,cos(t)],m=x=>x.map(k=>-k),U=[0,1,0],D=[0,-1,0];q(g(r1,y0,s),g(r1,y0,t),g(r1,y1,t),g(r1,y1,s),u,v,v,u);if(r0>0)q(g(r0,y0,t),g(r0,y0,s),g(r0,y1,s),g(r0,y1,t),m(v),m(u),m(u),m(v));q(g(r1,y1,s),g(r1,y1,t),g(r0,y1,t),g(r0,y1,s),U,U,U,U);q(g(r0,y0,s),g(r0,y0,t),g(r1,y0,t),g(r1,y0,s),D,D,D,D)}
+ [[a,-1],[b,1]].forEach(([t,s])=>{const N=[cos(t)*s,0,-sin(t)*s];q(g(r0,y0,t),g(r1,y0,t),g(r1,y1,t),g(r0,y1,t),N,N,N,N)});return o}
+
+
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),ss=(a,b,x)=>{x=max(0,min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
+const bend=(p,r=.6)=>{const o=[];let c=p[0];const n=(u,v)=>{const k=max(1,Math.ceil(hypot(...sub(v,u))/.22));for(let j=0;j<k;j++)o.push(mix(u,v,j/k))};for(let i=1;i<p.length;i++){const a=p[i],b=p[i+1];if(!b){n(c,a);o.push(a);break}const lu=hypot(...sub(a,c)),lv=hypot(...sub(b,a)),R=min(r,lu*.5,lv*.5),A=mix(a,c,R/lu),B=mix(a,b,R/lv);n(c,A);for(let k=0;k<6;k++){const t=k/6,s=1-t;o.push(a.map((x,q)=>s*s*A[q]+2*s*t*x+t*t*B[q]))}c=B}return o};
+// round pipe that does not twist when it turns toward or away from the viewer
+function pipe(p,R,n=12){const o=[],rings=[];let u=null;p.forEach((c,i)=>{const d=norm(sub(p[min(i+1,p.length-1)],p[max(i-1,0)]));if(!u)u=norm(cross(abs(d[2])>.9?[0,1,0]:[0,0,1],d));u=norm(u.map((x,q)=>x-dot(u,d)*d[q]));const v=cross(d,u),r=typeof R==='number'?R:R[i];rings.push(Array.from({length:n},(_,k)=>{const a=k/n*2*PI,m=u.map((x,q)=>x*cos(a)+v[q]*sin(a));return[c.map((x,q)=>x+m[q]*r),m]}))});for(let i=0;i<p.length-1;i++)for(let k=0;k<n;k++){const j=(k+1)%n;o.push([...rings[i][k],i],[...rings[i][j],i],[...rings[i+1][j],i],[...rings[i][k],i],[...rings[i+1][j],i],[...rings[i+1][k],i])}return o}
+
+const GR='#46525a',GD='#3a444b',WH='#dfe5e7',BK='#1c2125',CU='#c77f4a',EX=3.2,Y0=4.9,Y1=10.9,WL=10; // evaporator center, barrel bottom and top, water level
+/* ---------- refrigerant loop ---------- */
+const pts=[],add=(a,r,n)=>{const s=pts.length;a.forEach(p=>pts.push({p,r}));return[s,pts.length]};
+const cond=[];[6.2,5.1,4,2.9,1.8].forEach((y,i)=>{const a=[-6.1,y,-3],b=[-6.1,y,3];cond.push(...(i%2?[b,a]:[a,b]))});
+const zc=[];zc.push(add(bend([[-1.2,3.7,-1.6],[-1.2,7.1,-1.6],[-1.2,7.1,-3],[-6.1,7.1,-3],...cond],.5),.24));
+zc.push(add(bend([[-6.1,1.8,3],[-6.1,.9,3],[-6.1,.9,-3.6],[-3.4,.9,-3.6],[1,.9,-3.6],[1,5.2,-3.6],[1,5.2,-1.9]],.45).slice(1),.19));
+const hx=[];for(let i=0;i<=200;i++){const a=-PI*.65+i/200*2*PI*5.85;hx.push([EX+1.42*sin(a),Y0+.35+i/200*(WL-Y0-.1),1.42*cos(a)])}
+zc.push(add([...bend([[1,5.2,-1.9],[1.6,5.2,-1.9],hx[0]],.3).slice(1,-1),...hx],.21));
+zc.push(add(bend([hx.at(-1),[1.2,10.3,-1.9],[.2,10.3,-3.2],[.2,2.2,-3.2],[-1.2,2.2,-3.2],[-1.2,2.2,-2.6]],.5).slice(1),.3));
+const K=pts.length,[[,cEnd],[,lEnd],[hS,hE]]=zc;
+const qual=pts.map((_,i)=>i<cEnd?1-ss(cEnd*.35,cEnd*.92,i):i<lEnd?0:.25+.75*ss(hS,hE-10,i)),tone=pts.map((_,i)=>i<lEnd?mix(HOT,WARM,ss(cEnd*.3,cEnd,i)):mix(COLD,COOL,ss(hS,hE,i)));
+const tm=[0];for(let i=1;i<K;i++)tm.push(tm[i-1]+hypot(...sub(pts[i].p,pts[i-1].p))/(1.6+4.2*qual[i])+1e-6);const LOOP=tm[K-1],atT=t=>{let a=0,b=K-1;while(b-a>1){const m=a+b>>1;tm[m]>t?b=m:a=m}return a+(t-tm[a])/(tm[b]-tm[a])};
+const inFront=i=>i>=hS+3&&i<hE&&pts[i].p[2]>.1;
+/* ---------- parts ---------- */
+function parts(){const P={},G={},p=n=>P[n]??=new Part,g=n=>G[n]??=new Part;
+ const c=p('cabinet');c.add(box(.16,17.4,9.6,.04,.03),GR,PL,T(-7.4,8.7,0));c.add(box(14.9,17.4,.16,.04,.03),GR,PL,T(0,8.7,-4.8));c.add(box(14.9,.25,9.8,.04,.03),GR,PL,T(0,.02,0));[[7.4,-4.7],[7.4,4.7],[-7.4,4.7]].forEach(([x,z])=>c.add(box(.16,17.4,.16,.03),GD,PL,T(x,8.7,z)));[[0,17.3,4.7,14.9,.16],[0,17.3,-4.7,14.9,.16]].forEach(([x,y,z,w,d])=>c.add(box(w,.16,d,.03),GD,PL,T(x,y,z)));c.add(box(.16,.16,9.5,.03),GD,PL,T(7.4,17.3,0));
+ const d=p('doors');d.add(box(14.7,10.4,.14,.1),'#717c84',PL,T(0,12,4.95));d.add(box(14.7,5.2,.14,.1),'#717c84',PL,T(0,2.8,4.95));d.add(box(.14,17,9.4,.05),'#66717a',PL,T(7.5,8.7,0));d.add(box(3,.7,.2,.1),BK,PL,T(0,15,5.05));for(let k=0;k<6;k++)d.add(box(5,.1,.1,.02,.01),BK,PL,T(-3.6,1.5+k*.5,5.05));
+ // gear motor
+ const m=p('gearmotor');m.add(cyl(1.02,.35,2.3,30,.12),'#3a464e',PL,T(EX,0,0));[.8,1.2,1.6].forEach(y=>m.add(cyl(1.08,y,y+.1,30),BK,PL,T(EX,0,0)));m.add(box(2.9,1.5,2.7,.2,.1),'#69747b',ME,T(EX,3.1,0));m.add(cyl(.75,3.85,4.25,26),'#69747b',ME,T(EX,0,0));m.add(cyl(.3,4.2,4.6,18),'#c9cfd4',ME,T(EX,0,0));
+ const b=p('bearing');b.add(sweep(.4,1.25,4.3,4.62),'#b98a3e',ME,T(EX,0,0));b.add(sweep(.38,.95,4.62,4.88),'#d8453a',PL,T(EX,0,0));
+ // evaporator barrel, cut open, with its foam
+ const e=p('evaporator');e.add(sweep(1.05,1.2,4.6,Y1),'#a8b2b8',ME,T(EX,0,0));e.add(sweep(1.7,2.15,4.8,10.7),'#d9c79a',PL,T(EX,0,0));[[4.75,4.95],[10.65,10.85]].forEach(([a,z])=>e.add(sweep(1.2,2.15,a,z),GD,PL,T(EX,0,0)));
+ // auger: a screw that lifts as it turns
+ const a=p('auger'),fl=[],N=26,PT=1.35,H=Y1-Y0-.05,n=Math.round(H/PT*N),R0=.33,R1=.97,th=.13;for(let i=0;i<n;i++){const q=k=>{const t=k/N*2*PI,y=k/n*H;return[t,y]},[t0,y0]=q(i),[t1,y1]=q(i+1),v=(r,t,y)=>[r*sin(t),y,r*cos(t)],U=[0,1,0],D=[0,-1,0],o=t=>[sin(t),0,cos(t)];const Q=(A,B,C,E,n0,n1)=>fl.push([A,n0],[B,n1],[C,n1],[A,n0],[C,n1],[E,n0]);Q(v(R0,t0,y0+th),v(R0,t1,y1+th),v(R1,t1,y1+th),v(R1,t0,y0+th),U,U);Q(v(R0,t0,y0),v(R0,t1,y1),v(R1,t1,y1),v(R1,t0,y0),D,D);Q(v(R1,t0,y0),v(R1,t1,y1),v(R1,t1,y1+th),v(R1,t0,y0+th),o(t0),o(t1))}
+ a.add(fl,'#87929a',ME);a.add(cyl(.36,-.35,H+.2,20),'#6f7b83',ME);
+ // extruding head: ice is forced up through the slots
+ const x=p('extruder');for(let k=0;k<6;k++){const s=PI/2+k*PI/5.6;x.add(sweep(.45,1.3,Y1,12.15,s,s+.33,5),'#8d979e',ME,T(EX,0,0))}x.add(sweep(1.2,1.5,Y1-.05,12.3),'#737e86',ME,T(EX,0,0));x.add(sweep(1.2,1.9,Y1-.05,Y1+.2),'#737e86',ME,T(EX,0,0));
+ const br=p('breaker');br.add(lathe([[0,12.1],[.42,12.1],[.42,12.3],[.95,12.75],[.95,12.85],[.3,13],[0,13]],24),'#8a959c',ME);br.add(box(.3,.25,.3,.05),BK,ME,T(.6,12.62,.45));
+ // water side
+ const rv=g('reservoir');[[5.05,1.9],[6.95,1.9]].forEach(([X])=>rv.add(box(.07,2.7,2.8,.02,.01),'#cfe3ee',PL,T(X,9.75,.6)));[-.8,2].forEach(z=>rv.add(box(1.9,2.7,.07,.02,.01),'#cfe3ee',PL,T(6,9.75,z)));rv.add(box(1.9,.07,2.8,.02,.01),'#cfe3ee',PL,T(6,8.4,.6));
+ p('resbase').add(box(2.1,.16,3,.05),GD,PL,T(6,8.32,.6)).add(tube(bend([[6,8.3,.6],[6,5.5,.6],[6,5.15,.6],[4.2,5.15,.3]],.35),.17),'#8e999f').add(box(2.1,.12,.5,.04),GD,PL,T(6,11.14,1.75));
+ const fv=p('floatvalve');fv.add(tube(bend([[8.4,12.2,-.3],[6.5,12.2,-.3],[6.5,11.2,-.3]],.35),.16),'#4a8fd8');fv.add(cyl(.27,10.6,11.4,18),'#b98a3e',ME,T(6.5,0,-.3));fv.add(tube([[6.5,10.7,-.3],[5.75,10.35,.15]],.06),'#c9cfd4',ME);fv.add(cyl(.42,10,10.35,22,.1),'#f0f0ea',PL,T(5.65,0,.2));
+ const fs=p('floatswitch');fs.add(cyl(.09,9.3,11.6,12),'#c9cfd4',ME,T(6.3,0,1.35));fs.add(cyl(.34,9.85,10.2,22,.08),'#e08a2e',PL,T(6.3,0,1.35));fs.add(cyl(.2,11.1,11.6,14),BK,PL,T(6.3,0,1.35));fs.add(tube(curve([[6.3,11.6,1.35],[6.3,12.3,1.35],[6,13,1.2]]),.05),'#e5483c');
+ const du=p('dump');du.add(tube(bend([[6,5.15,.6],[6,3.4,.6],[6,1.2,.6],[6,1.2,-5.6]],.4),.2),'#8e999f');du.add(box(.9,.9,.9,.15),BK,PL,T(6,3.4,.6));du.add(cyl(.38,.4,1.3,22),'#c9843c',PL,M(T(6,3.4,.6),face));
+ // chute, damper, bin
+ const ch=g('chute');const cp=bend([[EX,12.6,0],[EX,14.6,0],[.2,14.6,0],[-1.2,13.9,0]],1.1);pipe(cp,.98,18).forEach(([q,nn])=>ch.v.push(...q,...nn,...hex('#d5dde2'),0));p('chutering').add(cyl(1.55,12.25,12.5,30),GD,PL,T(EX,0,0));
+ p('damper').add(box(.1,2,1.7,.04,.03),'#e9b93a',PL,T(0,-.95,0)).add(cyl(.12,-1.05,1.05,12),'#c9cfd4',ME,face);p('hes').add(box(.4,.4,.35,.05),BK,PL,T(-1.65,15.05,1.15)).add(box(.4,.4,.35,.05),BK,PL,T(-1.65,15.55,1.15)).add(tube(curve([[-1.65,15.7,1.15],[-1,16.4,1.1],[2,16.5,1],[4.6,15.8,.9]]),.05),'#4a8fd8');
+ const bi=g('bin');[-3.3,3.3].forEach(z=>bi.add(box(6.6,6.2,.08,.02,.01),'#cfe3ee',PL,T(-3.6,11.4,z)));[-6.9,-.3].forEach(X=>bi.add(box(.08,X<-1?6.2:4.6,6.6,.02,.01),'#cfe3ee',PL,T(X,X<-1?11.4:10.6,0)));p('binbase').add(box(6.9,.2,6.9,.1),GD,PL,T(-3.6,8.2,0));
+ const w=p('wheel');for(let k=0;k<8;k++)w.add(box(2.5,.6,.12,.03),'#c5ced3',PL,M(RY(k*PI/4),T(1.45,.35,0)));w.add(cyl(.45,0,.9,20),'#c5ced3');w.add(cyl(2.8,0,.08,36),'#9aa5ac');
+ p('agitator').add(tube(bend([[-3.6,9.3,0],[-3.6,10.3,0],[-5.6,10.5,0],[-5.9,11.8,0]],.4),.11),'#e2e7e9',ME).add(tube(bend([[-3.6,10.3,0],[-1.7,10.5,0],[-1.4,11.6,0]],.4),.11),'#e2e7e9',ME);
+ p('outlet').add(box(1.9,1.7,.12,.04),'#9aa5ac',PL,T(-3.6,7.4,4.6)).add(box(.12,1.7,1.4,.04),'#9aa5ac',PL,T(-4.5,7.4,3.9)).add(box(.12,1.7,1.4,.04),'#9aa5ac',PL,T(-2.7,7.4,3.9));
+ // refrigeration
+ const k=p('compressor');k.add(lathe([[0,.3],[1.5,.3],[1.6,.5],[1.6,2.7],[1.4,3.2],[.8,3.55],[0,3.6]],34),'#20272c',PL,T(-1.2,0,-1.2));k.add(cyl(1.67,1.6,1.75,34),'#3f4a51',PL,T(-1.2,0,-1.2));k.add(box(3.9,.16,3.2,.1),'#3f4a51',PL,T(-1.2,.28,-1.2));k.add(box(1,.9,.4,.08),'#2c353b',PL,T(-1.2,2,.45));
+ const co=p('condenser');for(let i=0;i<=24;i++)co.add(box(.9,5.6,.05,.02,.01),'#6f7d85',ME,T(-6.1,4,-3+i*.25));[-3.25,3.25].forEach(z=>co.add(box(1,6,.12,.04),GD,PL,T(-6.1,4,z)));
+ const fb=p('fan');for(let i=0;i<5;i++)fb.add(box(.7,1.75,.07,.12,.02),'#cdd5d9',PL,M(RZ(i*PI*.4),T(0,1.05,0),RY(.5)));fb.add(cyl(.35,-.15,.2,18),GD,PL,face);const fm=p('fanmotor');fm.add(cyl(.6,.2,1.3,24,.08),'#39454d',PL,M(T(-5,4,0),RZ(-PI/2)));[0,1,2].forEach(i=>fm.add(tube([[-4.4,4,0],[-5.3,4+2.6*sin(i*2.1+.5),2.6*cos(i*2.1+.5)]],.05),'#aab4ba',ME));
+ p('drier').add(lathe([[0,-1],[.2,-1],[.45,-.7],[.45,.7],[.2,1],[0,1]],22),CU,ME,M(T(-2.7,.95,-3.6),RZ(PI/2)));
+ p('txv').add(cyl(.32,4.75,5.65,18),'#b98a3e',ME,T(1,0,-1.9)).add(cyl(.55,5.65,5.9,24),'#c9cfd4',ME,T(1,0,-1.9)).add(tube(curve([[1,5.9,-1.9],[1,7.2,-2],[.6,9,-2.8],[.5,9.4,-2.9]]),.05),CU,ME).add(cyl(.14,8.6,9.5,12),CU,ME,T(.55,0,-3));
+ p('controls').add(cyl(.42,0,.55,22),'#c9cfd4',ME,M(T(-3.4,6.6,-2.6),face)).add(cyl(.42,0,.55,22),'#c9cfd4',ME,M(T(-2.2,6.6,-2.6),face)).add(cyl(.34,.5,.7,20),'#e5483c',PL,M(T(-3.4,6.6,-2.6),face)).add(cyl(.34,.5,.7,20),'#3f7fe0',PL,M(T(-2.2,6.6,-2.6),face)).add(tube([[-3.4,6.6,-2.7],[-3.4,7.1,-3]],.06),CU,ME).add(tube(bend([[-2.2,6.6,-2.7],[.2,6.6,-2.9],[.2,6.6,-3.1]],.2),.06),CU,ME);
+ const bo=p('board');bo.add(box(3.3,2.5,.1,.05),GD,PL,T(5.3,14.9,.8));bo.add(box(3,2.2,.08,.04),'#2f7d55',PL,T(5.3,14.9,.92));[[4.3,15.4],[5,15.4],[5.7,15.4]].forEach(([X,Y])=>bo.add(box(.55,.6,.4,.04),BK,PL,T(X,Y,1.15)));bo.add(box(2.3,.28,.3,.04),'#d8dcde',PL,T(5.3,14.05,1.1));bo.add(box(.4,.5,.2,.03),'#d9b23a',PL,T(6.4,15.5,1.05));p('led').add(cyl(.1,0,.14,12),'#58e07a',GL,M(T(6.4,14.7,.96),face));
+ // see-through bits
+ g('water').add(sweep(0,1.04,0,1),'#3f9bff',PL,I());g('reswater').add(box(1.8,1,2.7,.03,.001),'#3f9bff',PL,T(0,.5,0));
+ const rp=g('pipe');pipe(pts.map(q=>q.p),pts.map(q=>q.r),10).forEach(([q,nn,i],j,A)=>{const t=j-j%3;if([0,1,2].some(z=>inFront(A[t+z][2])))return;rp.v.push(...q,...nn,...tone[i].map(v=>v*.75+.03),0)});
+ const flo=new Part;flo.add([[-90,90],[90,90],[90,-90],[-90,90],[90,-90],[-90,-90]].map(([X,z])=>[[X,-.12,z],[0,1,0]]),'#1d272d',WO);
+ const ball=new Part;ball.add(lathe(Array.from({length:7},(_,i)=>[sin(i/6*PI),-cos(i/6*PI)]),8),'#ffffff');return{P,G,flo,ball}}
+const AT={gearmotor:[EX+.6,1.6,1],bearing:[EX+1.1,4.45,0],evaporator:[EX+1.9,7.6,0],auger:[EX+.3,8.4,.9],extruder:[EX-1.35,11.7,0],breaker:[EX,12.65,.8],reservoir:[6.95,9.3,1.8],floatvalve:[5.65,10.2,.6],floatswitch:[6.3,10,1.7],dump:[6,3.4,1.8],chute:[1.4,15.4,.4],damper:[-1.9,13,.5],bin:[-6.6,13.6,3.3],wheel:[-2,8.9,2],agitator:[-5.7,11,0],outlet:[-3.6,7.2,4.7],compressor:[-1.2,2.2,.4],condenser:[-6.1,5.4,3.2],fan:[-4.9,5.2,.9],drier:[-2.9,.95,-3.2],txv:[1,5.3,-1.6],controls:[-2.8,6.6,-2],board:[5.3,15,1.2],cabinet:[-7.3,15.8,4.7]};
+const SAME={resbase:'reservoir',chutering:'chute',hes:'damper',binbase:'bin',fanmotor:'fan',led:'board',doors:'cabinet'};
+const VB=`#version 300 es
+layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=3)in vec4 i;layout(location=4)in vec3 k;uniform mat4 V;out vec3 N,Q;void main(){N=n;Q=k;gl_Position=V*vec4(p*i.w+i.xyz,1);}`,FB=`#version 300 es
+precision highp float;in vec3 N,Q;uniform vec3 D;out vec4 o;void main(){vec3 n=normalize(N);float d=.62+.5*max(dot(n,D),0.);vec3 c=Q*d*1.35+pow(max(dot(n,normalize(D+vec3(0,0,.6))),0.),24.)*.35;o=vec4(pow(c/(c*.2+.88),vec3(1./2.2)),1);}`;
+const gl=canvas.getContext('webgl2',{antialias:true});if(!gl)return null;
+function prog(v,f){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.linkProgram(p);return p}
+const locs=(p,n)=>Object.fromEntries([...n].map(k=>[k,gl.getUniformLocation(p,k)]));
+function mesh(part){const a=gl.createVertexArray();gl.bindVertexArray(a);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(part.v),gl.STATIC_DRAW);[[3,0],[3,12],[4,24]].forEach(([n,o],i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,40,o)});return{a,n:part.v.length/10}}
+
+
+const NR=250,NF=230,NB=330,ND=26,NW=26,SH=2048,BG=[17/255,23/255,27/255],inst=new Float32Array((NR+NF+NB+ND+NW)*7);let pr,pp,pb,U,UP,UB,G,shT,shF,ib,pkF,pkT,pkD,lost=false,glassy=[];
+function init(){pr=prog(VS,FS);pp=prog(VS,FP);pb=prog(VB,FB);U=locs(pr,'VWLEDGKXZA');UP=locs(pp,'VWQ');UB=locs(pb,'VD');const b=parts(),mm=o=>Object.fromEntries(Object.entries(o).map(([k,p])=>[k,mesh(p)]));G={P:mm(b.P),G:mm(b.G),flo:mesh(b.flo),ball:mesh(b.ball)};
+ gl.bindVertexArray(G.ball.a);ib=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,ib);gl.bufferData(gl.ARRAY_BUFFER,inst.byteLength,gl.DYNAMIC_DRAW);[[3,4,0],[4,3,16]].forEach(([l,n,o])=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,28,o);gl.vertexAttribDivisor(l,1)});
+ shT=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,shT);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,SH,SH);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+ shF=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,shF);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,shT,0);gl.drawBuffers([gl.NONE]);pkF=gl.createFramebuffer();pkT=gl.createRenderbuffer();pkD=gl.createRenderbuffer();gl.enable(gl.DEPTH_TEST)}
+
+/* ---------- ice, water and refrigerant ---------- */
+let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const flow=Array.from({length:NR},(_,i)=>({o:i/NR*LOOP,a:rnd()*6.28,r:Math.sqrt(rnd())}));
+const flakes=Array.from({length:NF},()=>({o:rnd(),a:PI*(.52+.96*rnd()),r:rnd(),s:rnd()}));
+const heap=Array.from({length:NB},()=>{const x=-6.5+rnd()*5.9,z=-2.9+rnd()*5.8,h=rnd();return{x,z,y:9+h*5.1-(hypot(x+3.6,z)*.18),h,s:.22+rnd()*.07}});
+const fallP=bend([[EX,12.6,0],[EX,14.5,0],[.2,14.5,0],[-1.2,13.8,0],[-2.2,12.8,0],[-2.8,11,0]],.9),falls=Array.from({length:ND},(_,i)=>({o:i/ND,a:rnd()*6.28,r:rnd()}));
+const feed=bend([[8.4,12.2,-.3],[6.5,12.2,-.3],[6.5,10.2,-.3]],.35),feeds=Array.from({length:NW},(_,i)=>i/NW);
+const along=(p,t)=>{const x=t*(p.length-1),i=min(p.length-2,Math.floor(x));return mix(p[i],p[i+1],x-i)},ICE=hex('#dff3ff'),SNOW=hex('#ffffff'),WAT=hex('#4aa3ff');
+/* ---------- state ---------- */
+const VIEW={whole:[.3,.12,44,.3,8.7,0],ice:[.1,.08,36,2.9,9.4,0],cooling:[.36,.22,34,-2.4,5.4,-.5]};
+let view='whole',sel=null,hi=[],doors=false,run={},cam=[...VIEW.whole],goal=[...cam],zoom=1,zg=1,play=true,raf=0,last=0,time=0,seen=true,L={w:0,g:0,c:0,i:0,n:0,full:0,bin:.2,door:0,flap:0},aG=0,aF=0,tR=0,tI=0,tN=0,VP=I(),items=[];
+const calm=matchMedia('(prefers-reduced-motion:reduce)');const wake=()=>{if(!raf&&!lost)raf=requestAnimationFrame(frame)};
+function frame(now){raf=0;const dt=min(.05,(now-last)/1000||0);last=now;let mv=0;const ease=(a,b,r)=>{const d=b-a;if(abs(d)<.002)return b;mv=1;return calm.matches?b:a+d*(1-Math.exp(-max(dt,.004)*r))};
+ for(let i=0;i<6;i++)cam[i]=ease(cam[i],goal[i],5);zoom=ease(zoom,zg,6);L.door=ease(L.door,doors?1:0,4);for(const[k,r]of[['w',1.1],['g',2.5],['c',1.6],['i',.9],['n',1.2],['full',2]])L[k]=ease(L[k],run[k]?1:0,r);if(play||calm.matches)L.bin=ease(L.bin,run.full?1:run.n?.55:.2,run.full?1.2:.5);
+ if(play){time+=dt;aG+=dt*L.g*1.15;aF+=dt*L.c*15;tR+=dt*L.c;tI+=dt*L.g*L.i*.13;tN+=dt*L.g*L.n*.16}
+ const near=run.n&&!run.full?.2+.3*max(0,sin(time*2.2))**2*(play?1:.6):0;L.flap=run.full?ease(L.flap,.85,3):near*L.n;
+ const w=canvas.clientWidth,h=canvas.clientHeight,r=min(2,devicePixelRatio||1);if(!w||!h)return;if(canvas.width!==Math.round(w*r)||canvas.height!==Math.round(h*r)){canvas.width=Math.round(w*r);canvas.height=Math.round(h*r)}
+ const D=cam[2]*zoom*max(1,.86/(w/h)),tg=cam.slice(3),e=[tg[0]+D*sin(cam[0])*cos(cam[1]),tg[1]+D*sin(cam[1]),tg[2]+D*cos(cam[0])*cos(cam[1])];VP=mul(persp(.52,w/h,3,170),look(e,tg));
+ const ly=cam[0]-.5,LD=norm([sin(ly)*.8,.5,cos(ly)*.8]),c=[0,8.5,0],LV=mul(ortho(15,1,90),look(c.map((v,i)=>v+LD[i]*45),c));
+ items=[];for(const k in G.P){let W=I(),id=SAME[k]||k;if(k==='doors'){if(L.door<.01)continue;W=T((1-L.door)*-30,0,(1-L.door)*6)}if(k==='auger')W=M(T(EX,Y0,0),RY(-aG));if(k==='breaker')W=M(T(EX,0,0),RY(-aG));if(k==='fan')W=M(T(-5.15,4,0),RY(-PI/2),RZ(aF));if(k==='wheel')W=T(-3.6,8.35,0);if(k==='damper')W=M(T(-1.55,14.75,0),RZ(-L.flap));if(k==='led'&&!(time%1.4<.8||!play))continue;
+  items.push({m:G.P[k],w:W,id,K:hi.includes(id)||id===sel?[.8,.42,.01,.6]:0})}
+ const lvl=.12+L.w*.88,gl2=[['pipe',.42,'refrig',I()],['water',.34,'evaporator',M(T(EX,Y0,0),Sc(1,max(.01,(WL-Y0)*lvl),1))],['reswater',.4,'reservoir',M(T(6,8.42,.6),Sc(1,max(.01,(WL-8.42)*lvl),1))],['reservoir',.12,'reservoir',I()],['chute',.13,'chute',I()],['bin',.09,'bin',I()]];glassy=gl2.filter(i=>i[2]!=='refrig'&&i[0]!=='water').map(i=>({m:G.G[i[0]],w:i[3],id:i[2]}));
+ const draw=(u,m,W)=>{gl.uniformMatrix4fv(u.W,false,W);gl.bindVertexArray(m.a);gl.drawArrays(gl.TRIANGLES,0,m.n)};
+ gl.disable(gl.BLEND);gl.depthMask(true);gl.bindFramebuffer(gl.FRAMEBUFFER,shF);gl.viewport(0,0,SH,SH);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(pp);gl.uniformMatrix4fv(UP.V,false,LV);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,3);items.forEach(i=>draw(UP,i.m,i.w));gl.disable(gl.POLYGON_OFFSET_FILL);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(...BG,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(pr);gl.uniformMatrix4fv(U.V,false,VP);gl.uniformMatrix4fv(U.L,false,LV);gl.uniform3fv(U.E,e);gl.uniform3fv(U.D,LD);gl.uniform3fv(U.G,BG);gl.uniform1i(U.Z,0);gl.uniform1f(U.X,0);gl.uniform1f(U.A,1);gl.uniform4f(U.K,0,0,0,0);gl.bindTexture(gl.TEXTURE_2D,shT);
+ draw(U,G.flo,I());for(const i of items){gl.uniform4fv(U.K,i.K||[0,0,0,0]);draw(U,i.m,i.w)}gl.uniform4f(U.K,0,0,0,0);
+ let n=0;const put=(x,y,z,s,k)=>{if(s>.004){inst.set([x,y,z,s,...k],n*7);n++}};
+ if(L.c>.03)for(const f of flow){const s=atT((f.o+tR)%LOOP),i=min(K-2,Math.floor(s));if(inFront(i))continue;const A=pts[i],B=pts[i+1],q=qual[i],sz=min(A.r*.9,.15-.06*q),p=mix(A.p,B.p,s-i),d=norm(sub(B.p,A.p)),u=norm(cross(abs(d[1])>.9?[1,0,0]:[0,1,0],d)),v=cross(d,u),of=max(0,A.r-sz)*f.r,a=f.a+tR*q;put(...p.map((x,j)=>x+(u[j]*cos(a)+v[j]*sin(a))*of),sz*L.c,tone[i])}
+ if(L.i>.03)for(const f of flakes){const t=(f.o+tI)%1,y=Y0+.3+t*(12.3-Y0-.3),top=ss(.72,.9,t),R=1-.62*f.r*ss(.1,.75,t)*(1-top*.35),a=f.a,sq=y>Y1?.75:1;if(f.s>.35+.65*ss(.05,.6,t))continue;if(y>Y1&&!L.n)continue;put(EX+R*sq*sin(a),y,R*sq*cos(a),(.075+.075*t)*L.i,mix(ICE,SNOW,t))}
+ if(L.n>.03)for(const f of falls){const t=(f.o+tN)%1,p=along(fallP,t);put(p[0]+cos(f.a)*.45*f.r,p[1]-.25+sin(f.a)*.25,p[2]+sin(f.a*2)*.55*f.r,.25*L.n*ss(0,.06,t),SNOW)}
+ for(const b of heap){const v=ss(b.h-.06,b.h,L.bin);if(v>0)put(b.x,b.y,b.z,b.s*v,SNOW)}
+ if(run.w&&L.w<.97)for(const o of feeds){const p=along(feed,(o+time*.8)%1);put(...p,.11,WAT)}
+ if(n){gl.useProgram(pb);gl.uniformMatrix4fv(UB.V,false,VP);gl.uniform3fv(UB.D,LD);gl.bindVertexArray(G.ball.a);gl.bindBuffer(gl.ARRAY_BUFFER,ib);gl.bufferSubData(gl.ARRAY_BUFFER,0,inst.subarray(0,n*7));gl.drawArraysInstanced(gl.TRIANGLES,0,G.ball.n,n)}
+ gl.useProgram(pr);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
+ for(const[k,a,id,W]of gl2){gl.uniform1f(U.A,k==='pipe'?.3+.12*L.c:a);gl.uniform4fv(U.K,id===sel||hi.includes(id)?[.8,.42,.01,k==='water'||k==='reswater'?.15:.6]:k==='pipe'?[.36,.3,.26,(1-L.c)*.85]:[0,0,0,0]);draw(U,G.G[k],W)}gl.depthMask(true);
+ onFrame?.(k=>{const a=AT[k];if(!a)return null;const q=pt(VP,a);return[(q[0]/q[3]*.5+.5)*w,(.5-q[1]/q[3]*.5)*h]});
+ if((mv||play)&&seen&&!document.hidden)wake()}
+function pickAt(x,y){return pickIn(items,x,y)||pickIn(glassy,x,y)}
+function pickIn(A,x,y){const w=canvas.width,h=canvas.height,r=w/canvas.clientWidth;gl.disable(gl.BLEND);gl.bindFramebuffer(gl.FRAMEBUFFER,pkF);gl.bindRenderbuffer(gl.RENDERBUFFER,pkT);gl.renderbufferStorage(gl.RENDERBUFFER,gl.RGBA8,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,pkT);gl.bindRenderbuffer(gl.RENDERBUFFER,pkD);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,pkD);
+ gl.viewport(0,0,w,h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(pp);gl.uniformMatrix4fv(UP.V,false,VP);A.forEach((i,n)=>{gl.uniform3f(UP.Q,(n+1)/255,0,0);gl.uniformMatrix4fv(UP.W,false,i.w);gl.bindVertexArray(i.m.a);gl.drawArrays(gl.TRIANGLES,0,i.m.n)});
+ const R=Math.round(8*r),S=2*R+1,b=new Uint8Array(S*S*4);gl.readPixels(max(0,Math.round(x*r)-R),max(0,h-Math.round(y*r)-R),S,S,gl.RGBA,gl.UNSIGNED_BYTE,b);gl.bindFramebuffer(gl.FRAMEBUFFER,null);let best=null,bd=1e9;for(let j=0;j<S;j++)for(let i=0;i<S;i++){const it=A[b[(j*S+i)*4]-1];if(!it)continue;const d=hypot(i-R,j-R)+(it.id==='cabinet'?1e4:it.id==='evaporator'?500:0);if(d<bd){bd=d;best=it.id}}return best}
+/* ---------- touch and mouse ---------- */
+const F=new Map;let pinch=0,moved=0;const zc2=z=>max(.35,min(1.4,z));
+canvas.addEventListener('pointerdown',e=>{F.set(e.pointerId,[e.clientX,e.clientY]);pinch=0;moved=F.size>1?99:0;try{canvas.setPointerCapture(e.pointerId)}catch{}});
+canvas.addEventListener('pointermove',e=>{const o=F.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];F.set(e.pointerId,[e.clientX,e.clientY]);if(F.size>1){const[a,b]=[...F.values()],d=hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zg=zoom=zc2(zoom*pinch/d);pinch=d}else{moved+=hypot(dx,dy);if(moved<7)return;goal[0]=cam[0]-=dx*.009;goal[1]=cam[1]=max(-.02,min(1.2,cam[1]+dy*.005))}wake()});
+canvas.addEventListener('pointerup',e=>{if(!F.delete(e.pointerId)||moved>=7||lost)return;const r=canvas.getBoundingClientRect();onPick?.(pickAt(e.clientX-r.left,e.clientY-r.top))});canvas.addEventListener('pointercancel',e=>F.delete(e.pointerId));
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;cancelAnimationFrame(raf);raf=0});canvas.addEventListener('webglcontextrestored',()=>{lost=false;init();wake()});
+const kick=()=>{cancelAnimationFrame(raf);raf=0;seen=true;wake()},inView=()=>{const r=canvas.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight};
+// phones can drop a frame request or misreport what is on screen, so restart the motion if it stalls
+setInterval(()=>{if(play&&!lost&&!document.hidden&&inView()&&performance.now()-last>900)kick()},1000);
+const ro=new ResizeObserver(wake),io=new IntersectionObserver(e=>{seen=e.at(-1).isIntersecting;if(seen)wake()});init();ro.observe(canvas);io.observe(canvas);document.addEventListener('visibilitychange',wake);
+return{set(s){const nv=s.view!==view;view=s.view;const V=VIEW[view];if(s.sel&&s.sel!==sel||s.focus){const k=s.sel||s.focus,a=AT[k],y=['condenser','fan'].includes(k)?.75:V[0];goal=[y,V[1],k==='chute'||k==='bin'?27:min(V[2],21),a[0]*(k==='bin'?.45:.85),a[1],a[2]*.5];zg=1}else if(nv||!s.sel&&sel||s.reset){goal=[...V];zg=1}while(cam[0]-goal[0]>PI)cam[0]-=2*PI;while(cam[0]-goal[0]<-PI)cam[0]+=2*PI;sel=s.sel;hi=s.hi||[];doors=s.doors;run=s.run||{};kick()},play(p){play=p;kick()},zoom(k){zg=zc2(zg*k);wake()}}};
+</script>
+<script>
+{
+const $=i=>document.getElementById(i);
+// id: [name, what it does, what to check, views its label shows in, label side]
+const P={
+evaporator:['Evaporator','A steel tube with cold refrigerant wrapped around it. Water inside freezes in a thin layer on the wall. Unlike a cuber, there is no harvest cycle. It makes ice nonstop.','Scale is the big enemy here. A scaled wall makes the ice stick, which loads up the auger and gear motor. Clean it on schedule.','whole ice','r'],
+auger:['Auger','A big slow-turning screw. It scrapes ice off the wall and pushes it up.','Squealing, grinding or shaking usually means scale or a worn bearing. Check for scoring on the auger and the tube wall.','whole ice','r'],
+extruder:['Extruder head','Packs the loose ice together and squeezes the water out as it pushes through small openings. That makes the nugget.','Wet or mushy ice, or ice that jams here, can point to scale, low refrigeration or a worn top bearing.','ice','l'],
+breaker:['Ice breaker','Turns with the auger and snaps the packed ice into nugget lengths.','If the nuggets are long or the ice backs up, see if it is loose, worn or not turning.','ice','r'],
+bearing:['Bottom bearing and water seal','Holds the auger centered. The seal keeps water out of the gear motor.','Water dripping down onto the gear motor points to a bad seal. Fix it before it ruins the gearbox.','ice','r'],
+gearmotor:['Gear motor','Turns the auger slowly with a lot of force.','Check its amps against the nameplate. High amps usually mean the auger is binding. Free up the cause before you replace the motor.','whole ice','r'],
+reservoir:['Water reservoir','Feeds water to the evaporator by gravity. The water sits at the same level in both.','Look for slime, scale and a kinked or plugged feed tube.','whole ice','r'],
+floatvalve:['Float valve','Lets water in and holds the reservoir at a steady level.','Water too high or low? Check the float, the stop nuts that set the level, and the water supply. Pressure should be 20 to 80 psig.','ice','r'],
+floatswitch:['Float switch','Tells the board there is enough water. It has to be closed for the machine to run.','If it stays open for 30 seconds, the machine stops and the Water OK light goes off. Check the water supply and filter before the switch.','ice','r'],
+dump:['Dump valve','Drains the evaporator and reservoir. It runs for cleaning, for some restarts and after some faults.','If the reservoir never fills, see if this valve is stuck open or leaking by.','ice','r'],
+chute:['Ice chute','Guides the nuggets from the evaporator over to the bin.','Look for ice packed in it and make sure the cover is on right.','whole ice','l'],
+damper:['Ice damper and switches','A flap that nuggets push open as they drop. One switch proves ice is moving. The other shuts it off when the bin is full.','It has to open and close at least once every 90 seconds, after the first 12 minutes. A flap that sticks open looks like a full bin.','whole ice','l'],
+bin:['Ice bin','Stores the finished nuggets.','Never pour cleaning solution into the bin. It can leak into the compressor area.','whole ice','l'],
+agitator:['Agitator bar','Stirs the ice so it does not clump together in the bin.','When you put it back, the front edge goes into the paddle wheel first, then lower the back edge.','ice','l'],
+wheel:['Dispense wheel','A paddle wheel that turns to push ice out when someone wants some.','Makes ice but will not dispense? Look for clumped ice, then check the dispense motor.','ice','l'],
+outlet:['Dispense outlet','Where the ice drops into the cup.','Keep it clean. This spot touches food.','','l'],
+compressor:['Compressor','Pumps the refrigerant. It pulls in cool vapor and pushes out hot vapor.','It starts about 5 seconds after the gear motor. If the auger runs but this does not, check the pressure cutouts, the contactor and the board.','whole cooling','r'],
+condenser:['Condenser','Gives off the heat that was pulled out of the water. Hot vapor turns to liquid here.','A dirty condenser or foam filter means less ice and high head pressure. Clean these first.','whole cooling','l'],
+fan:['Condenser fan','Pulls air through the condenser.','It is allowed to cycle. The fan control turns it on around 250 psig and off around 200.','cooling','l'],
+drier:['Filter drier','Catches moisture and dirt in the liquid line.','A cold drier, or a temperature drop across it, means it is plugged. Replace it any time the system is opened.','cooling','l'],
+txv:['Expansion valve (TXV)','Drops the pressure so the refrigerant gets cold, and feeds the right amount to the evaporator.','Before you blame it, check that the bulb is tight on the suction line and insulated, and that the charge is right.','cooling','r'],
+controls:['Pressure cutouts','Shut the compressor off if pressure goes too high or too low.','High side opens around 450 psig and will not reset until it drops below 300. Low side opens around 17 and closes around 35.','cooling','r'],
+board:['Control board','Runs the delays, watches the water and ice movement, and turns the motors on and off.','Read its lights before anything else. After a power loss it waits 15 minutes, so do not mistake that for a dead machine.','whole ice','r'],
+cabinet:['Cabinet and panels','Covers the parts and keeps the air moving through the condenser.','Leave room around it for air. The unit also needs to sit level.','','l']};
+const H=[
+['Make ice','The machine is switched off with a little ice left in the bin. Start it up and step through it.',null,[],{}],
+['Waiting on the delay','You flip the switch to ICE. The board waits 15 minutes before anything starts. It also needs the damper closed.','board',['board'],{}],
+['Reservoir fills','The float valve lets water in. It runs down to the bottom of the evaporator and rises to the same level as the reservoir. The float switch closes to say there is enough water.','reservoir',['floatvalve','floatswitch'],{w:1}],
+['Gear motor starts','The gear motor starts turning the auger. It goes first so the auger is already moving when ice starts to form.','gearmotor',['gearmotor'],{w:1,g:1}],
+['Compressor and fan start','About 5 seconds later, the compressor and condenser fan come on. Cold refrigerant wraps around the evaporator.','compressor',['compressor'],{w:1,g:1,c:1}],
+['Ice forms and gets scraped off','Water freezes in a thin layer on the wall. The auger scrapes it off and carries it up while more water flows in at the bottom.','auger',['auger'],{w:1,g:1,c:1,i:1}],
+['Ice is pressed into nuggets','The ice packs into the extruder head. Water gets squeezed out, and the breaker snaps the packed ice into nuggets.','extruder',['extruder','breaker'],{w:1,g:1,c:1,i:1,n:1}],
+['Nuggets drop in the bin','Nuggets push through the chute and swing the damper open and closed. The board wants to see that at least once every 90 seconds.','chute',['damper'],{w:1,g:1,c:1,i:1,n:1}],
+['Bin is full','Ice piles up and holds the damper open, so everything shuts off. It starts again once the damper closes and the 15 minute delay is done. If it was off more than 30 minutes, it drains the old water for 45 seconds first.','bin',['damper','bin'],{w:1,full:1}]];
+let S={v:'whole',sel:null,step:0,doors:false},m=null,playing=true;const ids=Object.keys(P);
+const az=[...ids].sort((a,b)=>P[a][0].localeCompare(P[b][0]));
+function find(){const w=$('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean),name=i=>P[i][0].toLowerCase(),hit=az.filter(i=>w.every(x=>P[i].slice(0,3).join(' ').toLowerCase().includes(x)));
+ if(w.length)hit.sort((a,b)=>w.every(x=>name(b).includes(x))-w.every(x=>name(a).includes(x)));
+ $('list').innerHTML=hit.map(i=>`<li><button data-p="${i}">${P[i][0]}<span>${P[i][1]}</span></button></li>`).join('');$('list').hidden=!hit.length;$('none').hidden=!!hit.length;$('none').textContent='No parts match that. Try a shorter word.'}
+$('q').oninput=find;find();
+$('tags').innerHTML=ids.map(i=>`<button data-p="${i}" data-s="${P[i][4]}">${P[i][0]}</button>`).join('');const tg=[...$('tags').children];$('ln').innerHTML=ids.map(()=>'<g><line/><circle r="3"/></g>').join('');const ln=[...$('ln').children];
+function draw(extra={}){const h=H[S.step],on=S.step?[h[2],...h[3]]:null;
+ for(const b of $('views').children)b.setAttribute('aria-pressed',b.dataset.v===S.v&&!S.step);
+ tg.forEach((t,k)=>{const i=ids[k],v=S.doors?false:S.sel?i===S.sel:S.step?h[3].includes(i):P[i][3].split(' ').includes(S.v);t.hidden=!v;ln[k].style.display=v?'':'none';t.setAttribute('aria-pressed',i===S.sel||!!S.step&&!S.sel)});
+ $('door').setAttribute('aria-pressed',S.doors);$('door').textContent=S.doors?'Take panels off':'Put panels on';
+ $('side').innerHTML=S.sel?`<h2>${P[S.sel][0]}</h2><p>${P[S.sel][1]}</p><p><b>On a call:</b> ${P[S.sel][2]}</p><div class="go"><button data-x="back">${S.step?'Back to the startup':'Show all labels'}</button></div>`:
+  `${S.step?`<small>Startup, step ${S.step} of ${H.length-1}</small>`:''}<h2>${h[0]}</h2><p>${h[1]}</p><div class="go">${S.step?`<button data-x="prev">Back</button>${S.step<H.length-1?'<button class="main" data-x="next">Next step</button>':'<button class="main" data-x="again">Start over</button>'}<button data-x="end">End</button>`:'<button class="main" data-x="next">Start making ice</button>'}</div>`;
+ m?.set({view:S.v,sel:S.sel,hi:S.step&&!S.sel?h[3]:[],focus:S.step&&!S.sel&&h[2]&&!h[5]&&extra.move?h[2]:null,reset:extra.move&&!!h[5]||extra.reset,doors:S.doors,run:h[4]})}
+function part(i){if(!P[i])return;S.sel=S.sel===i?null:i;if(S.sel)S.doors=i==='cabinet'&&S.doors;draw()}
+function to(n){S.step=n;S.sel=null;S.doors=false;S.v='whole';draw({move:n>0,reset:!n})}
+function paint(at){const W=$('box').clientWidth,Hh=$('box').clientHeight,col={l:[],r:[]};tg.forEach((t,k)=>{if(t.hidden)return;const p=at(ids[k]);col[t.dataset.s].push({t,k,p,y:p[1]})});
+ for(const s in col){const c=col[s].sort((a,b)=>a.p[1]-b.p[1]);let y=16;for(const o of c){o.y=y=Math.max(y,o.p[1]);y+=30}let e=Hh-16;for(const o of c.slice().reverse()){o.y=Math.min(o.y,e);e=o.y-30}
+  for(const o of c){const w=o.t.offsetWidth,x=s==='l'?6:W-w-6;o.t.style.transform=`translate(${x}px,${o.y-13}px)`;const[l,d]=ln[o.k].children,px=Math.max(4,Math.min(W-4,o.p[0]));l.setAttribute('x1',s==='l'?x+w:x);l.setAttribute('y1',o.y);l.setAttribute('x2',px);l.setAttribute('y2',o.p[1]);d.setAttribute('cx',px);d.setAttribute('cy',o.p[1])}}}
+try{m=window.Nugget3D($('c'),{onFrame:paint,onPick:i=>{if(i)part(i);else if(S.sel){S.sel=null;draw()}}})}catch(e){console.error(e)}
+if(!m)$('box').hidden=$('ctl').hidden=true;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-p],[data-v],[data-x]');if(!b)return;const d=b.dataset;if(d.p){part(d.p);if(b.closest('#list')){S.sel=d.p;draw();$('main').scrollIntoView({block:'start'})}}else if(d.v){S={...S,v:d.v,sel:null,step:0,doors:false};draw({reset:1})}else if(d.x==='back'){S.sel=null;draw({move:S.step>0,reset:!S.step})}else to(d.x==='next'?S.step+1:d.x==='prev'?S.step-1:d.x==='again'?1:0)});
+const setPlay=p=>{playing=p;m?.play(p);$('play').textContent=p?'Pause':'Play'};
+$('door').onclick=()=>{S={v:'whole',sel:null,step:0,doors:!S.doors};draw({reset:1})};$('play').onclick=()=>setPlay(!playing);$('zi').onclick=()=>m?.zoom(.8);$('zo').onclick=()=>m?.zoom(1.25);
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)setPlay(false);
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({...S,q:$('q').value}));const go=d=>{if(d?.q){$('q').value=d.q;find()}if(d&&['whole','ice','cooling'].includes(d.v)&&H[d.step]&&(!d.sel||P[d.sel]))S={v:d.v,sel:d.sel,step:d.step,doors:d.doors};draw({reset:1})};hot?.ready?hot.ready(go):go(hot?.data);
+}
+</script></body></html>

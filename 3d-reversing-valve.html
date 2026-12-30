@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>3-D Reversing Valve</title>
+<meta name="claude:search" content="A 3D cutaway of a heat pump reversing valve (four-way valve) piped to a compressor and two coils. Drag the slide or tap Cooling and Heating to see the refrigerant change direction, stop it halfway to see a stuck valve, and switch the coil and compressor on and off. Dark page with red hot gas and blue cool gas.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#11171b;--card:#1b242a;--line:#34424a;--ink:#edf2f3;--dim:#a9b7bd;--hot:#ff8a70;--cold:#6cc4f5;--y:#ffd43b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p,dl,dd,ul{margin:0;padding:0}h1{font-size:34px;line-height:1.05}h2{font-size:23px;line-height:1.2}
+button{font:inherit;font-weight:600;color:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:0 14px;cursor:pointer}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}.w{max-width:1160px;margin:auto;padding:0 16px}[hidden]{display:none!important}
+header{padding:8px 16px 14px!important}.home{display:inline-flex;align-items:center;min-height:44px;margin-bottom:4px;color:var(--cold);text-decoration:none}.home:hover{text-decoration:underline}header p{color:var(--dim);margin-top:8px;max-width:64ch}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.seg button{padding:2px 6px;font-size:15px}.seg [aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#11171b}
+#box{position:relative;height:clamp(380px,108vw,560px);margin:8px -16px 0;overflow:hidden}#c{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+#tags span{position:absolute;left:0;top:0;font-size:14px;font-weight:600;line-height:1.2;padding:3px 8px;border-radius:7px;background:#0b1013d9;white-space:nowrap;pointer-events:none}#tags .h{color:var(--hot)}#tags .l{color:var(--cold)}#tags .y{background:var(--y);color:#1c1900}
+#z{position:absolute;right:16px;bottom:10px;display:flex;gap:6px}#z button{min-width:44px;background:#0b1013d9}
+#ctl{padding:12px 0 16px}#mode{display:grid;grid-template-columns:1fr 1fr;gap:6px}#mode button{min-height:50px;font-size:17px}#mode [data-m="-1"][aria-pressed=true]{background:var(--cold);border-color:var(--cold);color:#08202e}#mode [data-m="1"][aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:#2e0d05}
+#ctl label{display:block;font-size:14px;color:var(--dim);margin-top:12px}#s{width:100%;height:36px;accent-color:var(--y);margin:0;display:block}.ends{display:flex;justify-content:space-between;font-size:14px;color:var(--dim)}
+.sw{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.sw button{font-size:15px}.sw b{color:var(--y)}
+#side{background:var(--card);margin:0 -16px;padding:18px 16px 22px}#side p{margin-top:8px;max-width:62ch}.f{display:grid;gap:10px;margin-top:14px}.f dt{color:var(--dim);font-size:14px}.f dd{font-weight:600}.f .h{color:var(--hot)}.f .l{color:var(--cold)}
+@media(min-width:820px){#main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:0 32px;align-items:start}#box{margin:8px 0 0}#side{margin:0;border-radius:12px;padding:22px}}
+#more{padding-top:28px;padding-bottom:48px}#more ul{list-style:none;margin:12px 0 28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:0 32px}#more li{border-top:1px solid var(--line);padding:12px 0;color:var(--dim)}#more li b{display:block;color:var(--ink)}#more>p{color:var(--dim);max-width:68ch}
+</style></head><body>
+<header class="w"><a class="home" href="index.html">← HVAC Tools</a><h1>3-D Reversing Valve</h1><p>This valve lets a heat pump cool and heat. It swaps which coil gets the hot gas. Drag the cream-colored slide, or tap Cooling or Heating.</p></header>
+<div class="w" id="main"><div><div class="seg" id="views" role="group" aria-label="View"><button data-v="valve">Valve</button><button data-v="system">Whole system</button><button data-v="pilot">Pilot valve</button></div>
+<div id="box"><canvas id="c" role="img" aria-label="3D reversing valve, cut open"></canvas><div id="tags" aria-hidden="true"></div><div id="z"><button id="zo" aria-label="Zoom out">−</button><button id="zi" aria-label="Zoom in">+</button></div></div>
+<div id="ctl"><div id="mode" role="group" aria-label="Mode"><button data-m="-1">Cooling</button><button data-m="1">Heating</button></div>
+<label for="s">Move the slide by hand</label><input id="s" type="range" min="-100" max="100" value="-100"><div class="ends"><span>Cooling</span><span>Stuck in the middle</span><span>Heating</span></div>
+<div class="sw"><button id="comp"></button><button id="wire"></button><button id="play">Pause</button></div></div></div>
+<section id="side" aria-live="polite"></section></div>
+<section id="more" class="w"><h2>How it shifts</h2><ul>
+<li><b>The coil doesn't move the slide</b>The 24V coil only moves a tiny pilot valve. Refrigerant pressure does the heavy work.</li>
+<li><b>The pilot bleeds off one end</b>It connects one end of the valve to the suction line. That end drops to low pressure.</li>
+<li><b>High pressure pushes it over</b>Hot gas on the other end shoves the pistons and slide toward the low side.</li>
+<li><b>It needs the compressor running</b>With no pressure difference, there's nothing to push the slide.</li></ul>
+<h2>On a call</h2><ul>
+<li><b>Check for 24V at the coil</b>Most brands power it in cooling (O). Some, like Rheem and Ruud, power it in heating (B). Check the wiring diagram.</li>
+<li><b>Check the pull</b>With the coil powered, a screwdriver tip held near the stem should feel a magnetic pull. Don't power the coil while it's off the valve. It can burn up.</li>
+<li><b>Feel for a leak</b>The middle suction pipe and the pipe from the cool coil should be close to the same temperature. If the middle one is noticeably warmer, hot gas may be leaking across.</li>
+<li><b>Before you blame the valve</b>Low charge or a weak compressor may not make enough pressure to shift it. A leaking valve can also look a lot like a bad compressor.</li></ul>
+<p>Pipe layout and scale are simplified. The single pipe is always the hot gas from the compressor, and the middle of the three is always suction. The outer two go to the coils, and which is which depends on the unit.</p></section>
+<script>
+// 3D reversing valve, cut open and piped to a small heat pump. Plain WebGL2, no library.
+// Left coil is indoor, right coil is outdoor. Slide position: -1 is cooling, 1 is heating.
+window.Reversing3D=function(canvas,{onFrame,onMove}){
+const PI=Math.PI,{sin,cos,abs,min,max,hypot}=Math;
+/* ---------- matrices (column-major) ---------- */
+const I=()=>[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+const mul=(a,b)=>{const o=[];for(let c=0;c<4;c++)for(let r=0;r<4;r++)o.push(a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3]);return o};
+const T=(x,y,z)=>[1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1],Sc=(x,y=x,z=x)=>[x,0,0,0,0,y,0,0,0,0,z,0,0,0,0,1];
+const RX=a=>[1,0,0,0,0,cos(a),sin(a),0,0,-sin(a),cos(a),0,0,0,0,1],RY=a=>[cos(a),0,-sin(a),0,0,1,0,0,sin(a),0,cos(a),0,0,0,0,1],RZ=a=>[cos(a),sin(a),0,0,-sin(a),cos(a),0,0,0,0,1,0,0,0,0,1];
+const M=(...m)=>m.reduce(mul),pt=(m,[x,y,z])=>[0,1,2,3].map(r=>m[r]*x+m[4+r]*y+m[8+r]*z+m[12+r]);
+const sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],norm=a=>{const l=hypot(...a)||1;return a.map(v=>v/l)},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const look=(e,c,u=[0,1,0])=>{const z=norm(sub(e,c)),x=norm(cross(u,z)),y=cross(z,x);return[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1]};
+const persp=(f,a,n,r)=>{const t=1/Math.tan(f/2);return[t/a,0,0,0,0,t,0,0,0,0,(r+n)/(n-r),-1,0,0,2*r*n/(n-r),0]},ortho=(s,n,f)=>[1/s,0,0,0,0,1/s,0,0,0,0,2/(n-f),0,0,0,(f+n)/(n-f),1];
+/* ---------- shapes: each returns [[pos,normal],...] triangles ---------- */
+const rrect=(w,h,r,cx=0,cy=0,rb=r,n=7)=>{const o=[];[[1,1,0,r],[-1,1,1,r],[-1,-1,2,rb],[1,-1,3,rb]].forEach(([sx,sy,q,R])=>{for(let i=0;i<=n;i++){const a=(q+i/n)*PI/2;o.push([cx+sx*(w/2-R)+R*cos(a),cy+sy*(h/2-R)+R*sin(a)])}});return o};
+const circ=(r,n=28,cx=0,cy=0)=>Array.from({length:n},(_,i)=>[cx+r*cos(i/n*2*PI),cy+r*sin(i/n*2*PI)]);
+const vn=p=>p.map((c,i)=>{let a=p[(i+p.length-1)%p.length],b=p[(i+1)%p.length];const f=(u,v)=>norm([v[1]-u[1],u[0]-v[0]]),A=f(a,c),B=f(c,b);return norm([A[0]+B[0],A[1]+B[1]])});
+function prism(p,z0,z1,b=.06,hole){const o=[],n=vn(p),N=p.length,q=(a,c,d,e,na,nc,nd,ne)=>o.push([a,na],[c,nc],[d,nd],[a,na],[d,nd],[e,ne]);
+ const wall=(P,Nn,s,b)=>{const R=[[b,z0,-.7],[0,z0+b,0],[0,z1-b,0],[b,z1,.7]];for(let k=0;k<3;k++)for(let i=0;i<N;i++){const j=(i+1)%N,g=(i,r)=>[P[i][0]-Nn[i][0]*s*r[0],P[i][1]-Nn[i][1]*s*r[0],r[1]],m=(i,r)=>norm([Nn[i][0]*s,Nn[i][1]*s,k===1?0:k?.8:-.8]),A=R[k],B=R[k+1];s>0?q(g(i,A),g(j,A),g(j,B),g(i,B),m(i),m(j),m(j),m(i)):q(g(j,A),g(i,A),g(i,B),g(j,B),m(j),m(i),m(i),m(j))}};
+ wall(p,n,1,b);const ins=(P,Nn,s)=>P.map((c,i)=>[c[0]-Nn[i][0]*b*s,c[1]-Nn[i][1]*b*s]),O=ins(p,n,1),U=[0,0,1],D=[0,0,-1];
+ if(hole){const hn=vn(hole);wall(hole,hn,-1,b);const H=ins(hole,hn,-1);for(let i=0;i<N;i++){const j=(i+1)%N;q([...O[i],z1],[...O[j],z1],[...H[j],z1],[...H[i],z1],U,U,U,U);q([...O[j],z0],[...O[i],z0],[...H[i],z0],[...H[j],z0],D,D,D,D)}}
+ else{const c=O.reduce((s,v)=>[s[0]+v[0]/N,s[1]+v[1]/N],[0,0]);for(let i=0;i<N;i++){const j=(i+1)%N;o.push([[...c,z1],U],[[...O[i],z1],U],[[...O[j],z1],U],[[...c,z0],D],[[...O[j],z0],D],[[...O[i],z0],D])}}
+ return o}
+const box=(w,h,d,r=.12,b=.06)=>prism(rrect(w,h,r,0,0,r,3),-d/2,d/2,b);
+function lathe(P,n=20){const o=[];for(let k=0;k<P.length-1;k++){const[r0,y0]=P[k],[r1,y1]=P[k+1],l=hypot(r1-r0,y1-y0)||1,nr=abs(y1-y0)/l,ny=(r0-r1)/l*Math.sign(y1-y0||1);const s=y1>=y0?1:-1,fy=y1===y0?(r0>r1?1:-1):ny*s;for(let i=0;i<n;i++){const a=i/n*2*PI,b=(i+1)/n*2*PI,g=(r,y,t)=>[r*sin(t),y,r*cos(t)],m=t=>norm([nr*sin(t),fy,nr*cos(t)]);const q=[[g(r0,y0,a),m(a)],[g(r0,y0,b),m(b)],[g(r1,y1,b),m(b)],[g(r1,y1,a),m(a)]];o.push(q[0],q[1],q[2],q[0],q[2],q[3])}}return o}
+const cyl=(r,y0,y1,n=16,b=min(.05,r/3))=>lathe([[0,y0],[r-b,y0],[r,y0+b],[r,y1-b],[r-b,y1],[0,y1]],n);
+function tube(p,rad,n=10){const R=i=>Array.isArray(rad)?rad[i]:rad,o=[];let ring=[];p.forEach((c,i)=>{const d=norm(sub(p[min(i+1,p.length-1)],p[max(i-1,0)])),u=norm(cross(abs(d[2])>.9?[0,1,0]:[0,0,1],d)),v=cross(d,u),r=[];for(let k=0;k<n;k++){const a=k/n*2*PI,m=u.map((x,q)=>x*cos(a)+v[q]*sin(a));r.push([c.map((x,q)=>x+m[q]*R(i)),m])}ring.push(r)});
+ for(let i=0;i<p.length-1;i++)for(let k=0;k<n;k++){const j=(k+1)%n,a=ring[i][k],b=ring[i][j],c=ring[i+1][j],d=ring[i+1][k];o.push(a,b,c,a,c,d)}
+ [[0,-1],[p.length-1,1]].forEach(([i,s])=>{const d=norm(sub(p[min(i+1,p.length-1)],p[max(i-1,0)])).map(x=>x*s),t=p[i].map((x,q)=>x+d[q]*R(i)*.5);for(let k=0;k<n;k++){const a=ring[i][k],b=ring[i][(k+1)%n];o.push([t,d],a,b)}});return o}
+const arc=(R,a0,a1,n=20,cx=0,cy=0)=>Array.from({length:n+1},(_,i)=>{const a=a0+(a1-a0)*i/n;return[cx+R*cos(a),cy+R*sin(a),0]});
+const curve=(p,n=5)=>{const o=[];for(let i=0;i<p.length-1;i++)for(let k=0;k<n;k++){const t=k/n,g=j=>p[max(0,min(p.length-1,j))],a=g(i-1),b=g(i),c=g(i+1),d=g(i+2);o.push(b.map((_,q)=>.5*(2*b[q]+(c[q]-a[q])*t+(2*a[q]-5*b[q]+4*c[q]-d[q])*t*t+(3*b[q]-a[q]-3*c[q]+d[q])*t**3)))}o.push(p.at(-1));return o};
+/* ---------- part builder ---------- */
+const hex=h=>[1,3,5].map(i=>(parseInt(h.slice(i,i+2),16)/255)**2.2);
+const PL=0,FA=1,ME=2,WO=3,GL=4; // plastic, fabric, metal, wood floor, glowing
+class Part{constructor(){this.v=[]}add(g,c,k=PL,m=I()){const C=hex(c);for(const[p,n]of g){const P=pt(m,p),N=norm([0,1,2].map(r=>m[r]*n[0]+m[4+r]*n[1]+m[8+r]*n[2]));this.v.push(P[0],P[1],P[2],N[0],N[1],N[2],C[0],C[1],C[2],k)}return this}}
+const VS=`#version 300 es
+layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec4 c;uniform mat4 V,W,L;out vec3 P,N,O;out vec4 C,H;void main(){vec4 w=W*vec4(p,1);P=w.xyz;O=p;N=mat3(W)*n;C=c;H=L*w;gl_Position=V*w;}`;
+const FS=`#version 300 es
+precision highp float;precision highp sampler2DShadow;in vec3 P,N,O;in vec4 C,H;uniform vec3 E,D,G;uniform vec4 K;uniform float X,A;uniform sampler2DShadow Z;out vec4 o;
+float h(vec2 v){return fract(sin(dot(v,vec2(12.98,78.23)))*43758.5);}
+float nz(vec2 v){vec2 i=floor(v),f=fract(v);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+void main(){if(X>.5){vec2 g=floor(gl_FragCoord.xy/3.);if(mod(g.x+g.y,2.)<1.)discard;}
+vec3 n=normalize(N),v=normalize(E-P);if(dot(n,v)<0.)n=-n;vec3 a=C.rgb;float m=C.a,sp=.35,gl=40.;
+if(m>.5&&m<1.5){vec3 q=abs(n);vec2 u=q.z>.6?O.xy:q.x>.6?O.zy:O.xz;u*=9.;float fw=fwidth(u.x)+fwidth(u.y);float w=sin(u.x*6.28)*sin(u.y*6.28);a*=1.+.28*w*clamp(1.-fw*1.2,0.,1.);a*=.9+.2*nz(u*.13);sp=.06;gl=8.;}
+if(m>1.5&&m<2.5){sp=1.1;gl=60.;}
+if(m>2.5&&m<3.5)sp=.03;
+float d=max(dot(n,D),0.),s=0.;vec3 q=H.xyz/H.w*.5+.5;q.z-=.0022;for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)s+=texture(Z,vec3(q.xy+vec2(i,j)*.0011,q.z));s/=9.;if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)s=1.;
+vec3 hl=normalize(D+v);float f=pow(1.-max(dot(n,v),0.),3.);
+vec3 c=a*(vec3(1.,.95,.88)*d*s*2.1+mix(vec3(.38,.27,.2),vec3(.72,.76,.82),n.y*.5+.5)*.8);c+=sp*pow(max(dot(n,hl),0.),gl)*s*vec3(1.,.96,.9);
+if(m>1.5&&m<2.5){vec3 r=reflect(-v,n);c+=a*(.25+.6*smoothstep(-.2,.9,r.y));}else c+=f*.05;
+if(m>3.5)c=a*1.6;
+c=mix(c,K.rgb*(.55+.6*d*s+.3),K.a);
+c=pow(c/(c*.25+.86),vec3(1./2.2));if(m>2.5&&m<3.5)c=mix(c,G,smoothstep(12.,34.,length(P.xz)));o=vec4(c,A>.99?1.:clamp(A+f*.55,0.,.9));}`;
+const FP=`#version 300 es
+precision highp float;uniform vec3 Q;out vec4 o;void main(){o=vec4(Q,1);}`;
+
+const face=RX(PI/2),IR='#59636b',IR2='#79848c',DK='#1b2024',ST='#c9cfd4',BR='#b98a3e',HOT=hex('#ff5236'),WARM=hex('#ff9a4a'),COLD=hex('#2f8dff'),COOL=hex('#7fd0ff');
+function sweep(r0,r1,y0,y1,a=PI/2,b=PI*1.5,n=26){const o=[],g=(r,y,t)=>[r*sin(t),y,r*cos(t)],q=(A,B,C,D,na,nb,nc,nd)=>o.push([A,na],[B,nb],[C,nc],[A,na],[C,nc],[D,nd]);
+ for(let i=0;i<n;i++){const s=a+(b-a)*i/n,t=a+(b-a)*(i+1)/n,u=[sin(s),0,cos(s)],v=[sin(t),0,cos(t)],m=x=>x.map(k=>-k),U=[0,1,0],D=[0,-1,0];q(g(r1,y0,s),g(r1,y0,t),g(r1,y1,t),g(r1,y1,s),u,v,v,u);if(r0>0)q(g(r0,y0,t),g(r0,y0,s),g(r0,y1,s),g(r0,y1,t),m(v),m(u),m(u),m(v));q(g(r1,y1,s),g(r1,y1,t),g(r0,y1,t),g(r0,y1,s),U,U,U,U);q(g(r0,y0,s),g(r0,y0,t),g(r1,y0,t),g(r1,y0,s),D,D,D,D)}
+ [[a,-1],[b,1]].forEach(([t,s])=>{const N=[cos(t)*s,0,-sin(t)*s];q(g(r0,y0,t),g(r1,y0,t),g(r1,y1,t),g(r0,y1,t),N,N,N,N)});return o}
+
+const BZ='#80602f',BR2='#5f4722',CREAM='#efe3c4',GY='#6a757d',Z=-.55,VY=8,SX=1.3;
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t),ss=(a,b,x)=>{x=max(0,min(1,(x-a)/(b-a)));return x*x*(3-2*x)};
+const bend=(p,r=.6)=>{const o=[];let c=p[0];const n=(u,v)=>{const k=max(1,Math.ceil(hypot(...sub(v,u))/.22));for(let j=0;j<k;j++)o.push(mix(u,v,j/k))};for(let i=1;i<p.length;i++){const a=p[i],b=p[i+1];if(!b){n(c,a);o.push(a);break}const lu=hypot(...sub(a,c)),lv=hypot(...sub(b,a)),R=min(r,lu*.5,lv*.5),A=mix(a,c,R/lu),B=mix(a,b,R/lv);n(c,A);for(let k=0;k<6;k++){const t=k/6,s=1-t;o.push(a.map((x,q)=>s*s*A[q]+2*s*t*x+t*t*B[q]))}c=B}return o};
+// round pipe that does not twist when it turns toward or away from the viewer
+function pipe(p,R,n=12){const o=[],rings=[];let u=null;p.forEach((c,i)=>{const d=norm(sub(p[min(i+1,p.length-1)],p[max(i-1,0)]));if(!u)u=norm(cross(abs(d[2])>.9?[0,1,0]:[0,0,1],d));u=norm(u.map((x,q)=>x-dot(u,d)*d[q]));const v=cross(d,u),r=typeof R==='number'?R:R[i];rings.push(Array.from({length:n},(_,k)=>{const a=k/n*2*PI,m=u.map((x,q)=>x*cos(a)+v[q]*sin(a));return[c.map((x,q)=>x+m[q]*r),m]}))});for(let i=0;i<p.length-1;i++)for(let k=0;k<n;k++){const j=(k+1)%n;o.push([...rings[i][k],i],[...rings[i][j],i],[...rings[i+1][j],i],[...rings[i][k],i],[...rings[i+1][j],i],[...rings[i+1][k],i])}return o}
+/* ---------- refrigerant paths, drawn for cooling. Heating is the middle part mirrored left to right ---------- */
+const dis=bend([[0,3.1,Z],[0,6.75,Z]]);
+const gasOut=bend([[2.6,9.35,Z],[2.6,11.3,Z],[7.7,11.3,Z],[7.7,18,Z],[6.6,18,Z],[1.3,18,Z],[1.3,16.75,Z],[6.6,16.75,Z],[6.6,15.5,Z],[1.3,15.5,Z],[1.3,14.25,Z],[6.6,14.25,Z],[6.6,13,Z],[1.1,13,Z]]);
+const mir=p=>p.map(([x,y,z])=>[-x,y,z]),meter=bend([[1.1,13,Z],[-1.1,13,Z]]),gasIn=mir(gasOut).reverse();
+const suc=bend([[0,9.35,Z],[0,10.7,Z],[0,10.7,-2.9],[4.5,10.7,-2.9],[4.5,1.4,-2.9],[4.5,1.4,Z],[1.4,1.4,Z]]);
+const inBody=bend([[0,6.75,Z],[.5,7.35,Z],[2.4,7.5,Z],[2.6,9.35,Z]],.5),inCup=bend([[-2.6,9.35,Z],[-2.6,8.85,Z],[0,8.85,Z],[0,9.35,Z]],.4);
+const parts=[[dis,'d',.36],[inBody,'m',.75],[gasOut,'m',.34],[meter,'m',.3],[gasIn,'m',.34],[inCup,'m',.38],[suc,'s',.46]];
+const path=[],mark=[];parts.forEach(([p,k,r],n)=>{mark.push(path.length);p.forEach(q=>path.push({p:q,k,r}))});const K=path.length,[,,cA,mt,cB,cu]=mark;
+path.forEach((q,i)=>{if(i>=mt&&i<cB)q.r=.09+.22*ss(.25,.9,abs(q.p[0]))});
+const mm=(mt+cB)/2,cS=cA+(gasOut.length)*.24,cE=cB+gasIn.length*.76;
+const qual=path.map((_,i)=>i<cS?1:i<mm?1-ss(cS,cS+(mt-cS)*.85,i):.25+.75*ss(cB,cB+(cE-cB)*.92,i)),tone=path.map((_,i)=>i<mm?mix(HOT,WARM,ss(cS,mt,i)):mix(COLD,COOL,ss(cB,cE,i)));
+const timeOf=(p,v)=>{const t=[0];for(let i=1;i<p.length;i++)t.push(t[i-1]+hypot(...sub(p[i],p[i-1]))/v(i)+1e-6);return t},at=(tm,t)=>{let a=0,b=tm.length-1;while(b-a>1){const m=a+b>>1;tm[m]>t?b=m:a=m}return a+(t-tm[a])/(tm[b]-tm[a])};
+const tm=timeOf(path.map(q=>q.p),i=>1.6+4.4*qual[i]),LOOP=tm[K-1];
+// stuck in the middle: hot gas slips past the slide's edges and straight back to the compressor
+const leak=[-1,1].map(s=>[...dis,...bend([[0,6.75,Z],[s*1.2,7.4,Z],[s*2.95,7.7,Z],[s*2.95,9.4,Z],[s*2.35,9.4,Z],[s*1.7,8.85,Z],[0,8.9,Z],[0,9.35,Z]],.35),...suc]),lt=leak.map(p=>timeOf(p,()=>5.6));
+let seed=5;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,rp=()=>({a:rnd()*2*PI,r:Math.sqrt(rnd())}),NP=360,NL=110,NE=44;
+const flow=Array.from({length:NP},(_,i)=>({o:i/NP*LOOP,...rp()})),lk=Array.from({length:NL},(_,i)=>({o:i/NL,s:i%2,...rp()})),ends=Array.from({length:NE},(_,i)=>({s:i%2?1:-1,u:rnd(),p:rnd()*6.3,a:PI*(.55+.9*rnd()),r:Math.sqrt(rnd())*1.15}));
+const capL=bend([[-6.35,VY,-.3],[-7,VY,-.3],[-7,4.7,.4],[-5.2,4.7,.4]],.5),capR=bend([[6.35,VY,-.3],[7,VY,-.3],[7,5.5,.9],[-2.6,5.5,.9],[-2.6,4.9,.5]],.5),capS=bend([[-3.5,4.1,.5],[-3.5,3.5,.9],[4.5,3.5,.9],[4.5,3.5,-2.5]],.5);
+/* ---------- shapes ---------- */
+function build3(){const s=new Part,X=RZ(-PI/2),V=T(0,VY,0),wall=(x0,x1,a=PI/2,b=PI*1.5)=>s.add(sweep(1.5,1.72,x0,x1,a,b),BZ,ME,M(V,X));
+ // valve body, cut open at the front, with gaps where the pipes join
+ const g=.36;[[-6.1,-3.1],[-2.1,-.5],[.5,2.1],[3.1,6.1]].forEach(([a,b])=>wall(a,b));[-2.6,2.6].forEach(x=>wall(x-.5,x+.5,PI/2,PI*1.5-g));wall(-.5,.5,PI/2+g,PI*1.5-g);
+ [-1,1].forEach(k=>{s.add(sweep(0,1.72,-.12,.12),BZ,ME,M(V,T(k*6.2,0,0),X));s.add(sweep(1.72,1.86,-.2,.2),BR2,ME,M(V,T(k*5.7,0,0),X))});
+ [[-5,-3.12],[-2.08,-.52],[.52,2.08],[3.12,5]].forEach(([a,b])=>s.add(box(b-a,.3,1.05,.03,.02),'#9c7b40',ME,T((a+b)/2,VY+1.32,-.53)));
+ // stubs
+ [-2.6,0,2.6].forEach(x=>s.add(sweep(.5,.64,VY+1.6,VY+2.1),BR2,ME,T(x,0,Z)));s.add(sweep(.42,.56,VY-2.1,VY-1.6),BR2,ME,T(0,0,Z));
+ // coils
+ const coil=c=>{for(let i=0;i<=13;i++)s.add(box(.07,6,.8,.02,.01),'#5d6a72',ME,T(c-2.55+i*.392,15.5,-1.55));[-1,1].forEach(k=>{s.add(box(.3,6.6,1.2,.06),'#39444b',PL,T(c+k*2.75,15.5,-1.5));s.add(box(5.8,.22,1.2,.06),'#39444b',PL,T(c,15.5+k*3.2,-1.5))})};coil(-3.95);coil(3.95);
+ [-1,1].forEach(k=>s.add(box(1.3,.35,.5,.1),BZ,ME,T(0,13+k*.5,Z)));s.add(box(1.3,1.3,.3,.1),BZ,ME,T(0,13,Z-.5));
+ // compressor can
+ s.add(lathe([[0,-.7],[1.5,-.7],[1.65,-.45],[1.65,2.2],[1.45,2.75],[.9,3.1],[0,3.2]],36),'#2b3238',PL,T(0,0,Z));s.add(cyl(1.72,.9,1.05,36),'#4a545b',PL,T(0,0,Z));s.add(box(4,.2,3,.1),'#4a545b',PL,T(0,-.68,Z));
+ // pilot valve and its coil
+ s.add(cyl(.42,-1.05,1.05,22),BZ,ME,M(T(-3.9,4.5,.5),X));s.add(box(.35,.5,.5,.06),BR2,ME,T(-5,4.5,.5));
+ const co=new Part;co.add(box(1.25,1.45,1.3,.2),'#14181b',PL,T(-2.3,4.5,.5)).add(box(.8,.5,.06,.05),'#d8dcde',PL,T(-2.3,4.6,1.16));[-.25,.25].forEach((d,i)=>co.add(tube(curve([[-1.7,4.5+d,.6],[-1.2,4.5+d,.8],[-1,3.9,1],[-1.2,2.9+d*.4,1.1]]),.07),i?'#e08a2e':'#3b7dd8'));
+ const fl=new Part;fl.add([[-90,90],[90,90],[90,-90],[-90,90],[90,-90],[-90,-90]].map(([x,z])=>[[x,-.8,z],[0,1,0]]),'#1d272d',WO);
+ // sliding part: two pistons, a frame and the cup-shaped slide
+ const sl=new Part;const c=(w,h,d,x,y,z,k=CREAM)=>sl.add(box(w,h,d,.06,.03),k,PL,T(x,y,z));c(4.8,.18,1.15,0,.34,-.58);c(4.8,.8,.16,0,.72,-1.1);[-1,1].forEach(k=>c(.16,.8,1.15,k*2.32,.75,-.58));
+ [-1,1].forEach(k=>{sl.add(sweep(0,1.46,-.16,.16),'#aeb6bc',ME,M(T(k*4.15,0,0),X));sl.add(sweep(1.4,1.5,-.07,.07),'#1b2024',PL,M(T(k*4.15,0,0),X));sl.add(box(1.75,.2,.5,.04),'#8c969d',ME,T(k*3.25,.3,-.5));sl.add(cyl(.13,-.17,.17,14),'#14181b',PL,M(T(k*4.15,-.75,-.02),X))});
+ const mk=(p,r,col)=>{const q=new Part;pipe(p,r).forEach(([P,n,i])=>q.v.push(...P,...n,...col(i).map(v=>v*.75+.03),0));return q},sec=(a,b)=>mk(path.slice(a,b).map(q=>q.p),path.slice(a,b).map(q=>q.r+.07),i=>tone[a+i]);
+ const cap=p=>mk(p,.1,()=>[1,1,1]);const ball=new Part;ball.add(lathe(Array.from({length:7},(_,i)=>[sin(i/6*PI),-cos(i/6*PI)]),8),'#ffffff');
+ return{s,co,fl,sl,dis:mk(dis,.43,()=>HOT),suc:mk(suc,.53,()=>COOL),loop:(()=>{const q=sec(cA,cu);return q})(),cL:cap(capL),cR:cap(capR),cS:cap(capS),ball}}
+const VB=`#version 300 es
+layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=3)in vec4 i;layout(location=4)in vec3 k;uniform mat4 V;out vec3 N,Q;void main(){N=n;Q=k;gl_Position=V*vec4(p*i.w+i.xyz,1);}`,FB=`#version 300 es
+precision highp float;in vec3 N,Q;uniform vec3 D;out vec4 o;void main(){vec3 n=normalize(N);float d=.62+.5*max(dot(n,D),0.);vec3 c=Q*d*1.35+pow(max(dot(n,normalize(D+vec3(0,0,.6))),0.),24.)*.35;o=vec4(pow(c/(c*.2+.88),vec3(1./2.2)),1);}`;
+const gl=canvas.getContext('webgl2',{antialias:true});if(!gl)return null;
+function prog(v,f){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.linkProgram(p);return p}
+const locs=(p,n)=>Object.fromEntries([...n].map(k=>[k,gl.getUniformLocation(p,k)]));
+function mesh(part){const a=gl.createVertexArray();gl.bindVertexArray(a);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(part.v),gl.STATIC_DRAW);[[3,0],[3,12],[4,24]].forEach(([n,o],i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,40,o)});return{a,n:part.v.length/10}}
+
+const SH=2048,BG=[17/255,23/255,27/255],inst=new Float32Array((NP+NL+NE)*7);let pr,pp,pb,U,UP,UB,G,shT,shF,ib,lost=false;
+function init(){pr=prog(VS,FS);pp=prog(VS,FP);pb=prog(VB,FB);U=locs(pr,'VWLEDGKXZA');UP=locs(pp,'VWQ');UB=locs(pb,'VD');G=Object.fromEntries(Object.entries(build3()).map(([k,p])=>[k,mesh(p)]));
+ gl.bindVertexArray(G.ball.a);ib=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,ib);gl.bufferData(gl.ARRAY_BUFFER,inst.byteLength,gl.DYNAMIC_DRAW);[[3,4,0],[4,3,16]].forEach(([l,n,o])=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,28,o);gl.vertexAttribDivisor(l,1)});
+ shT=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,shT);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,SH,SH);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+ shF=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,shF);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,shT,0);gl.drawBuffers([gl.NONE]);gl.enable(gl.DEPTH_TEST)}
+/* ---------- state ---------- */
+const VIEW={valve:[.1,.08,28,0,8],system:[.1,.05,43,0,9],pilot:[-.12,.08,20,-2.6,6.1]};
+let view='valve',cam=[...VIEW.valve],goal=[...cam],zoom=1,zg=1,sp=-1,to=-1,hold=0,side=-1,volts=true,run=true,play=true,raf=0,last=0,time=0,on=1,seen=true,VP=I(),drag=null;
+const calm=matchMedia('(prefers-reduced-motion:reduce)'),wake=()=>{if(!raf&&!lost)raf=requestAnimationFrame(frame)};
+function frame(now){raf=0;const dt=min(.05,(now-last)/1000||0);last=now;let mv=0;const ease=(a,b,r)=>{const d=b-a;if(abs(d)<.002)return b;mv=1;return calm.matches?b:a+d*(1-Math.exp(-max(dt,.004)*r))};
+ for(let i=0;i<5;i++)cam[i]=ease(cam[i],goal[i],6);zoom=ease(zoom,zg,6);on=ease(on,run?1:0,3);
+ if(!drag&&sp!==to){mv=1;if(calm.matches)sp=to;else if(hold>0)hold-=dt;else{const d=to-sp,k=dt*1.15;sp=abs(d)<=k?to:sp+Math.sign(d)*k}onMove?.(sp)}
+ if(play)time+=dt*on;
+ const w=canvas.clientWidth,h=canvas.clientHeight,r=min(2,devicePixelRatio||1);if(!w||!h)return;if(canvas.width!==Math.round(w*r)||canvas.height!==Math.round(h*r)){canvas.width=Math.round(w*r);canvas.height=Math.round(h*r)}
+ const D=cam[2]*zoom*max(1,.92/(w/h)),tg=[cam[3],cam[4],-.6],e=[tg[0]+D*sin(cam[0])*cos(cam[1]),tg[1]+D*sin(cam[1]),tg[2]+D*cos(cam[0])*cos(cam[1])];VP=mul(persp(.52,w/h,4,160),look(e,tg));
+ const LD=norm([-.45,.55,.95]),c=[0,9,0],LV=mul(ortho(14,1,90),look(c.map((v,i)=>v+LD[i]*45),c)),SW=T(sp*SX,VY,0);
+ const wC=ss(.55,.92,-sp),wH=ss(.55,.92,sp),wB=1-max(wC,wH),items=[[G.s,I()],[G.co,I(),volts?[.9,.5,.02,.35]:0],[G.sl,SW]];
+ const draw=(m,W,u=U)=>{gl.uniformMatrix4fv(u.W,false,W);gl.bindVertexArray(m.a);gl.drawArrays(gl.TRIANGLES,0,m.n)},tint=k=>gl.uniform4fv(U.K,k||[0,0,0,0]);
+ gl.disable(gl.BLEND);gl.depthMask(true);gl.bindFramebuffer(gl.FRAMEBUFFER,shF);gl.viewport(0,0,SH,SH);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(pp);gl.uniformMatrix4fv(UP.V,false,LV);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,3);items.forEach(i=>draw(i[0],i[1],UP));gl.disable(gl.POLYGON_OFFSET_FILL);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(...BG,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(pr);gl.uniformMatrix4fv(U.V,false,VP);gl.uniformMatrix4fv(U.L,false,LV);gl.uniform3fv(U.E,e);gl.uniform3fv(U.D,LD);gl.uniform3fv(U.G,BG);gl.uniform1i(U.Z,0);gl.uniform1f(U.X,0);gl.uniform1f(U.A,1);tint();gl.bindTexture(gl.TEXTURE_2D,shT);
+ draw(G.fl,I());for(const i of items){tint(i[2]);draw(i[0],i[1])}
+ // the thin pilot tubes: red is high pressure, blue is bled off to suction, grey when the unit is off
+ const hi=[...mix([.3,.33,.36],HOT,on),.95],lo=[...mix([.3,.33,.36],COLD,on),.95];tint(side<0?lo:hi);draw(G.cL,I());tint(side<0?hi:lo);draw(G.cR,I());tint(lo);draw(G.cS,I());tint();
+ let n=0;const put=(x,y,z,s,c)=>{if(s>.004){inst.set([x,y,z,s,...c],n*7);n++}},vis=.25+.75*on;
+ const wob=(p,q,R,sz,a,rr)=>{const d=norm(sub(q,p)),u=norm(cross(abs(d[2])>.9?[0,1,0]:[0,0,1],d)),v=cross(d,u),of=max(0,R-sz)*rr;return p.map((x,i)=>x+(u[i]*cos(a)+v[i]*sin(a))*of)};
+ if(wC+wH>.02)for(const f of flow){const s=at(tm,(f.o+time)%LOOP),i=min(K-2,Math.floor(s)),A=path[i],B=path[i+1],q=qual[i],sz=min(A.r*1.1,.2-.085*q),p=wob(mix(A.p,B.p,s-i),mix(A.p,B.p,s-i+1),A.r,sz,f.a+time*q,f.r),m=A.k==='m'&&wH>wC?-1:1;put(p[0]*m,p[1],p[2],sz*max(wC,wH)*vis,tone[i])}
+ if(wB>.02)for(const f of lk){const P=leak[f.s],t=lt[f.s],s=at(t,((f.o*t.at(-1)+time)%t.at(-1))),i=min(P.length-2,Math.floor(s)),p=wob(mix(P[i],P[i+1],s-i),mix(P[i],P[i+1],s-i+1),.3,.115,f.a+time,f.r);put(...p,.115*wB*vis,HOT)}
+ for(const g of ends){const high=side!==g.s,a=g.s*4.35+sp*SX,b=g.s*6,x=a+(b-a)*(.08+.84*g.u);if(!high&&g.p>2.4)continue;put(x+sin(time*3+g.p)*.04,VY-g.r*sin(g.a)*(g.p>3.1?1:-1),g.r*cos(g.a),.11*vis,high?HOT:COOL)}
+ gl.useProgram(pb);gl.uniformMatrix4fv(UB.V,false,VP);gl.uniform3fv(UB.D,LD);gl.bindVertexArray(G.ball.a);gl.bindBuffer(gl.ARRAY_BUFFER,ib);gl.bufferSubData(gl.ARRAY_BUFFER,0,inst.subarray(0,n*7));gl.drawArraysInstanced(gl.TRIANGLES,0,G.ball.n,n);
+ gl.useProgram(pr);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);const off=[.3,.33,.36,(1-on)*.9];gl.uniform1f(U.A,.2);tint(off);draw(G.dis,I());tint(on>.5&&wB>.02?[...HOT.map(v=>v*.6),wB*.8]:off);draw(G.suc,I());
+ tint(wB>.02&&on>.5?[.3,.33,.36,wB*.85]:off);draw(G.loop,wH>wC||wC===wH&&sp>0?Sc(-1,1,1):I());gl.depthMask(true);
+ onFrame?.({at:(x,y,z=0)=>{const q=pt(VP,[x,y,z]);return[(q[0]/q[3]*.5+.5)*w,(.5-q[1]/q[3]*.5)*h]},x:sp*SX,sp});
+ if((mv||play&&on>.01)&&seen&&!document.hidden)wake()}
+/* ---------- touch and mouse: grab the slide to move it, drag anywhere else to turn the model ---------- */
+const F=new Map;let pinch=0;const zc=z=>max(.35,min(1.4,z)),scr=(x,y)=>{const q=pt(VP,[x,y,0]);return[(q[0]/q[3]*.5+.5)*canvas.clientWidth,(.5-q[1]/q[3]*.5)*canvas.clientHeight]};
+const onSlide=e=>{const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,a=scr(sp*SX-4.4,VY),b=scr(sp*SX+4.4,VY),t=scr(sp*SX,VY+1.4),u=scr(sp*SX,VY-1.4);return x>min(a[0],b[0])&&x<max(a[0],b[0])&&y>min(t[1],a[1],b[1])-6&&y<max(u[1],a[1],b[1])+6};
+canvas.addEventListener('pointerdown',e=>{F.set(e.pointerId,[e.clientX,e.clientY]);pinch=0;drag=F.size===1&&onSlide(e)?{x:e.clientX,s:sp,k:(scr(1,VY)[0]-scr(0,VY)[0])*SX||1,m:0}:null;try{canvas.setPointerCapture(e.pointerId)}catch{}});
+canvas.addEventListener('pointermove',e=>{const o=F.get(e.pointerId);if(!o){canvas.style.cursor=onSlide(e)?'ew-resize':'grab';return}F.set(e.pointerId,[e.clientX,e.clientY]);if(drag){sp=to=max(-1,min(1,drag.s+(e.clientX-drag.x)/drag.k));drag.m=1;onMove?.(sp,'drag')}else if(F.size>1){const[a,b]=[...F.values()],d=hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zg=zoom=zc(zoom*pinch/d);pinch=d}else{goal[0]=cam[0]=max(-1.2,min(1.2,cam[0]-(e.clientX-o[0])*.008));goal[1]=cam[1]=max(-.02,min(1,cam[1]+(e.clientY-o[1])*.005))}wake()});
+for(const k of['pointerup','pointercancel'])canvas.addEventListener(k,e=>{F.delete(e.pointerId);if(drag){const m=drag.m;drag=null;if(m)onMove?.(sp,'drop')}wake()});
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;cancelAnimationFrame(raf);raf=0});canvas.addEventListener('webglcontextrestored',()=>{lost=false;init();wake()});
+const kick=()=>{cancelAnimationFrame(raf);raf=0;seen=true;wake()},inView=()=>{const r=canvas.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight};
+// phones can drop a frame request or misreport what is on screen, so restart the motion if it stalls
+setInterval(()=>{if(play&&!lost&&!document.hidden&&inView()&&performance.now()-last>900)kick()},1000);
+const ro=new ResizeObserver(wake),io=new IntersectionObserver(e=>{seen=e.at(-1).isIntersecting;if(seen)wake()});init();ro.observe(canvas);io.observe(canvas);document.addEventListener('visibilitychange',wake);
+return{view(v){view=v;goal=[...VIEW[v]];zg=1;wake()},set(s){if(s.slide!==undefined)sp=to=s.slide;if(s.to!==undefined&&s.to!==to){to=s.to;hold=.6}side=s.side;volts=s.volts;run=s.run;wake()},play(p){play=p;kick()},zoom(k){zg=zc(zg*k);wake()}}};
+</script>
+<script>
+{
+const $=i=>document.getElementById(i);let S={v:'valve',cmd:-1,wire:'O',run:true,manual:false},sp=-1,m=null,playing=true,key='';
+// label: [text or function, x, y, z, style or function, views, 1 = moves with the slide]
+const st=()=>sp<-.6?-1:sp>.6?1:0,coil=k=>st()===0?['No real flow','']:st()===k?['From','l']:['To','h'];
+const L=[[()=>{const c=coil(-1);return c[0]==='No real flow'?'Indoor coil':c[0]+' indoor coil'},-4.6,10.45,0,()=>coil(-1)[1],['valve']],[()=>{const c=coil(1);return c[0]==='No real flow'?'Outdoor coil':c[0]+' outdoor coil'},4.6,10.45,0,()=>coil(1)[1],['valve']],
+['Suction, back to compressor',0,12.1,0,()=>st()?'l':'h',['valve']],['Hot gas from compressor',2.4,4.6,0,'h',['valve']],['Slide',0,7.75,.2,'y',['valve'],1],['Piston',-4.15,6.9,.2,'',['valve'],1],['Piston',4.15,6.9,.2,'',['valve'],1],
+[()=>st()<0?'Indoor: evaporator':st()>0?'Indoor: condenser':'Indoor coil',-4.1,19.6,0,()=>coil(-1)[1],['system']],[()=>st()<0?'Outdoor: condenser':st()>0?'Outdoor: evaporator':'Outdoor coil',4.1,19.6,0,()=>coil(1)[1],['system']],['Metering',0,11.9,0,'',['system']],['Compressor',0,-1.3,1,'',['system']],['Reversing valve',-1,6.1,1,'y',['system']],
+['Pilot valve',-4.4,3.6,.6,'y',['pilot']],['24V coil',-2.3,3.4,1.2,'',['pilot']],[()=>'Left end: '+(!S.run?'equal':S.cmd<0?'low':'high'),-4.7,9.95,0,()=>!S.run?'':S.cmd<0?'l':'h',['pilot']],[()=>'Right end: '+(!S.run?'equal':S.cmd<0?'high':'low'),1.6,6,.9,()=>!S.run?'':S.cmd<0?'h':'l',['pilot']],['To suction',.6,3,.9,'l',['pilot']]];
+$('tags').innerHTML=L.map(()=>'<span></span>').join('');const tg=[...$('tags').children],val=f=>typeof f==='function'?f():f;
+const volts=()=>(S.cmd<0)===(S.wire==='O');
+function draw(){const k=st(),w=(S.cmd<0)!==(sp<0)||Math.abs(sp)<.95;
+ for(const b of $('views').children)b.setAttribute('aria-pressed',b.dataset.v===S.v);for(const b of $('mode').children)b.setAttribute('aria-pressed',+b.dataset.m===S.cmd);
+ $('comp').innerHTML='Compressor: <b>'+(S.run?'on':'off')+'</b>';$('wire').innerHTML='Coil powered in: <b>'+(S.wire==='O'?'cooling (O)':'heating (B)')+'</b>';
+ tg.forEach((t,i)=>{t.hidden=!L[i][5].includes(S.v);t.textContent=val(L[i][0]);t.className=val(L[i][4])});
+ const V=volts()?'24V on the coil':'No 24V on the coil';let h,p,f;
+ if(!S.run&&!S.manual&&w){h='It won\'t shift with the compressor off';p='The pilot valve moved, but the pressure is the same on both ends. Nothing pushes the slide. Turn the compressor on and it will go.';f=[['Coil',V]]}
+ else if(!S.run){h='Compressor is off';p='No refrigerant is moving. The slide stays wherever it was last.';f=[['Slide is set for',k<0?'Cooling':k>0?'Heating':'Neither, it\'s in the middle'],['Coil',V]]}
+ else if(!k){h=S.manual?'Stuck in the middle':'Shifting';p='The slide isn\'t covering the ports fully. Hot gas slips around its edges and goes straight back to the compressor. The coils get very little, so the unit barely heats or cools.';f=[['What you may see','High suction pressure, low head pressure, hot suction line'],['Coil',V]]}
+ else{const c=k<0;h=c?'Cooling':'Heating';p=c?'Hot gas goes to the outdoor coil and dumps its heat outside. The indoor coil gets cold. The slide joins the indoor coil to the suction pipe.':'Hot gas goes to the indoor coil and heats the building. The outdoor coil gets cold and soaks up heat from outside air. The slide joins the outdoor coil to the suction pipe.';f=[['Hot gas goes to',(c?'Outdoor':'Indoor')+' coil (condenser)','h'],['Cool gas comes from',(c?'Indoor':'Outdoor')+' coil (evaporator)','l'],['Coil',V]]}
+ $('side').innerHTML=`<h2>${h}</h2><p>${p}</p><dl class="f">${f.map(([a,b,c])=>`<div><dt>${a}</dt><dd class="${c||''}">${b}</dd></div>`).join('')}</dl>`}
+const push=x=>m?.set({side:S.cmd,volts:volts(),run:S.run,...x}),upd=()=>{const k=[st(),Math.abs(sp)>=.95,S.manual].join();if(k!==key){key=k;draw()}};
+function moved(p,how){sp=p;if(how!=='slider')$('s').value=Math.round(p*100);if(how)S.manual=true;if(how&&Math.abs(p)>.92){const c=p<0?-1:1;S.manual=false;if(c!==S.cmd){S.cmd=c;key=''}push({slide:how==='drop'||how==='slider'?c:p});if(how==='drop')sp=c}upd()}
+function go(c){setPlay(true);S.cmd=c;S.manual=false;push(S.run?{to:c}:{});draw()}
+function paint(f){const W=$('box').clientWidth,H=$('box').clientHeight;tg.forEach((t,i)=>{if(t.hidden)return;const l=L[i],p=f.at(l[1]+(l[6]?f.x:0),l[2],l[3]),h=t.offsetWidth/2+4;t.style.transform=`translate(${Math.max(h,Math.min(W-h,p[0]))}px,${Math.max(14,Math.min(H-14,p[1]))}px) translate(-50%,-50%)`})}
+try{m=window.Reversing3D($('c'),{onFrame:paint,onMove:moved})}catch(e){console.error(e)}
+if(!m)$('box').hidden=true;
+$('views').onclick=e=>{const v=e.target.dataset.v;if(v){S.v=v;m?.view(v);draw()}};$('mode').onclick=e=>{const c=+e.target.dataset.m;if(c)go(c)};
+$('s').oninput=e=>{const p=e.target.value/100;push({slide:p});moved(p,'slider')};
+$('comp').onclick=()=>{S.run=!S.run;if(S.run)setPlay(true);push(S.run&&!S.manual?{to:S.cmd}:{});draw()};
+$('wire').onclick=()=>{S.wire=S.wire==='O'?'B':'O';push();draw()};
+const setPlay=p=>{playing=p;m?.play(p);$('play').textContent=p?'Pause':'Play'};$('play').onclick=()=>{if(!playing&&!S.run)$('comp').click();else setPlay(!playing)};$('zi').onclick=()=>m?.zoom(.8);$('zo').onclick=()=>m?.zoom(1.25);
+if(matchMedia('(prefers-reduced-motion:reduce)').matches)setPlay(false);
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,sp}));const boot=d=>{if(d?.S&&['valve','system','pilot'].includes(d.S.v)){S=d.S;sp=d.sp;$('s').value=sp*100;m?.view(S.v)}push({slide:sp});draw()};hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>
