@@ -45,7 +45,6 @@ dt{color:var(--dim);font-size:13px;line-height:1.3}
 dd{margin:0;overflow-wrap:anywhere}
 dl.four{grid-template-columns:1fr 1fr;gap:8px 14px}
 .lo{color:var(--cold);font-weight:600}.hi{color:var(--hot);font-weight:600}
-details{margin-top:6px}summary{cursor:pointer;color:var(--cold);padding:8px 0}
 .note{margin-top:10px;background:var(--note-bg);border:1px solid #6d5d17;border-radius:6px;padding:9px 11px;color:var(--note)}
 .note p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .meta{display:flex;align-items:center;gap:4px;font-size:13px;color:#d9bf56;margin-top:2px;flex-wrap:wrap}
@@ -172,15 +171,6 @@ const S = [
   ['Charging blends',[['',"Charge as liquid, throttled into the suction side so liquid doesn't slug the compressor."]],''],
   ['Evacuation',[['','Pull to 500 microns or lower, isolate the pump and watch that it holds.']],'vacuum decay']
  ]}]},
-{id:'quiz', nav:'Quiz', title:'Answer these without looking', lead:'', quiz:true, groups:[
- {t:'', items:[
-  ['What state and pressure is the refrigerant in at each of the four lines?',[['','Discharge: high-pressure vapor. Liquid: high-pressure liquid. Evaporator inlet: low-pressure liquid and flash gas. Suction: low-pressure vapor.']],''],
-  ['Which two components divide the high side from the low side?',[['','The compressor and the metering device.']],''],
-  ['Where does the refrigerant boil, and where does it condense?',[['','It boils in the evaporator and condenses in the condenser.']],''],
-  ['Why must only vapor reach the compressor?',[['',"Liquid doesn't compress. It can break valves and wash oil off the bearings."]],''],
-  ['Why does refrigerant get cold when it passes the metering device?',[['','Its pressure drops, so its boiling point drops. Some of it flashes to vapor and cools the rest.']],''],
-  ['What do superheat and subcooling each prove?',[['','Superheat: the refrigerant is fully vapor there. Subcooling: it is fully liquid there.']],'']
- ]}]},
 {id:'book', nav:'Book notes', title:'Book notes', lead:'Refrigeration & Air Conditioning Technology, 9th edition. For anything that doesn\'t fit an item above.', groups:[
  {t:'', items:[
   ['Basic system components',[['','Starts at page 47']],'chapter'],
@@ -223,7 +213,7 @@ function piece(sec, it) {
     const d = el('div'), c = sec.four ? (/^low/i.test(v) ? 'lo' : /^(reads )?high/i.test(v) ? 'hi' : '') : '';
     d.append(el('dt', '', k), el('dd', c, v)); dl.append(d);
   }
-  if (sec.quiz) { const d = el('details'); d.append(el('summary', '', 'Show answer'), dl); a.append(d); } else a.append(dl);
+  a.append(dl);
   const ns = el('div', 'notes'), fs = el('div'); a.append(ns, fs);
   pieces[id] = {a, ns, fs, base: [sec.title, name, rows.flat().join(' '), extra].join(' ')};
   return a;
@@ -282,7 +272,7 @@ const norm = s => s.toLowerCase().replace(/[−–]/g, '-');
 function starts(text, w) { for (let i = text.indexOf(w); i >= 0; i = text.indexOf(w, i + 1)) if (!i || !/[a-z0-9]/.test(text[i - 1])) return true; return false; }
 function unmark() { document.querySelectorAll('#app mark').forEach(m => { const p = m.parentNode; m.replaceWith(m.textContent); p.normalize(); }); }
 function paint(root, words) {
-  const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode: t => t.parentNode.closest('button,form,summary') ? 2 : 1}), list = [];
+  const tw = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {acceptNode: t => t.parentNode.closest('button,form') ? 2 : 1}), list = [];
   while (tw.nextNode()) list.push(tw.currentNode);
   const re = new RegExp('(?<![a-z0-9])(' + words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/-/g, '[-−–]')).join('|') + ')', 'gi');
   for (const t of list) {
@@ -299,8 +289,6 @@ function search() {
     const text = norm(p.base + ' ' + my.map(n => n.text + ' page ' + n.page).join(' '));
     const ok = words.every(w => starts(text, w)) && (!mine || my.length);
     p.a.hidden = !ok; if (ok) hits++;
-    const d = p.a.querySelector('details'); if (d && words.length) d.open = ok; else if (d && d.dataset.s) d.open = false;
-    if (d) d.dataset.s = words.length ? '1' : '';
     if (ok && words.length) paint(p.a, words);
   }
   document.querySelectorAll('.group').forEach(g => g.hidden = !g.querySelector('.piece:not([hidden])'));
