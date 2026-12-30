@@ -27,7 +27,8 @@ header{padding:8px 16px 14px!important}.home{display:inline-flex;align-items:cen
 <div id="ctl"><button id="door" aria-pressed="false">Put doors on</button><button id="play">Pause</button><button class="z" id="zo" aria-label="Zoom out">−</button><button class="z" id="zi" aria-label="Zoom in">+</button></div></div>
 <section id="side" aria-live="polite"></section></div>
 <section id="more" class="w"><h2>All the parts</h2><input id="q" type="search" placeholder="Search parts, like igniter or airflow" aria-label="Search parts" autocomplete="off"><p id="none" role="status" hidden></p><ul id="list"></ul>
-<p>This is a common 80% furnace with a hot surface igniter. High-efficiency (90%+) furnaces add a second heat exchanger, a condensate drain and plastic vent pipe.</p></section>
+<p>This is a common 80% furnace with a hot surface igniter.</p>
+<p>High-efficiency (90%+) furnaces add a second heat exchanger, a condensate drain and plastic vent pipe.</p></section>
 <script>
 // 3D gas furnace with labeled parts. Plain WebGL2, no library. Front is +z, viewer's right is +x.
 window.Furnace3D=function(canvas,{onFrame,onPick}){
