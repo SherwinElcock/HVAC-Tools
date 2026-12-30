@@ -36,6 +36,7 @@ section{padding:28px 0 8px}
 h2{font-size:22px;line-height:1.2;margin:0 0 6px}
 h3.sub{font-size:16px;margin:24px 0 8px;color:var(--dim);font-weight:600}
 .lead{margin:0 0 14px;max-width:66ch;color:#d1dadd}
+.added{color:var(--note)}
 .grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));align-items:start}
 .piece{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;min-width:0}
 .piece h4{margin:0;font-size:17px;line-height:1.3}
@@ -92,7 +93,7 @@ const SRC = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
    Each item: [name, [[label, value], ...], extra search words]
    Renaming an item disconnects its notes, so keep names the same. */
 const S = [
-{id:'cycle', nav:'Cycle', title:'The cycle', lead:"Refrigeration moves heat; it doesn't make cold. The compressor and metering device split the system into a high side and a low side.", svg:true, groups:[
+{id:'cycle', nav:'Cycle', title:'The cycle', lead:"Refrigeration moves heat; it doesn't make cold. The compressor and metering device split the system into a high side [[(compressor outlet, through the condenser, to the metering device inlet)]] and a low side [[(metering device outlet, through the evaporator, to the compressor inlet)]].", svg:true, groups:[
  {t:'The four lines', items:[
   ['Discharge line',[['Between','Compressor and condenser'],['Refrigerant','Hot, high-pressure vapor']],'high side hot gas'],
   ['Liquid line',[['Between','Condenser and metering device'],['Refrigerant','Warm, high-pressure liquid']],'high side'],
@@ -231,7 +232,8 @@ const cycle = `<svg viewBox="0 0 400 420" role="group" aria-label="Cycle: compre
 <g fill="#a5b3b9" font-size="12"><text x="60" y="55">warm liquid</text><text x="340" y="55">hot vapor</text><text x="60" y="409">liquid + flash gas</text><text x="340" y="409">cool vapor</text><text x="200" y="200" font-weight="600">HIGH SIDE</text><text x="200" y="229" font-weight="600">LOW SIDE</text></g></svg>`;
 for (const sec of S) {
   const s = el('section'); s.id = sec.id; s.append(el('h2', '', sec.title));
-  if (sec.lead) s.append(el('p', 'lead', sec.lead));
+  // [[Text in double brackets]] is an added note, shown in yellow.
+  if (sec.lead) { const p = el('p', 'lead'); sec.lead.split(/\[\[|\]\]/).forEach((t, i) => p.append(i % 2 ? el('span', 'added', t) : t)); s.append(p); }
   if (sec.svg) { const d = el('div', 'pic'); d.innerHTML = cycle; s.append(d); }
   for (const g of sec.groups) {
     const w = el('div', 'group'); if (g.t) w.append(el('h3', 'sub', g.t));
