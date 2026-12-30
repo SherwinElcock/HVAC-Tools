@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>3-D Tool Bag</title>
+<meta name="claude:search" content="A 3D model of a black technician's tool bag that spins, opens and shows the tools standing in its pockets. Tap a pocket or tool, search for a tool to lift it out of its pocket, copy directions to it, and run a check that shows what is missing. Also called a tool inventory, tool locator or tool checklist. Dark page with the bag standing on a wood floor.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#17120f;--card:#241d18;--line:#4a3d33;--ink:#f6efe8;--dim:#c0b1a4;--wood:#7d4f2e;--sel:#8fd0ff;--miss:#ff7d6b;--ok:#8fe0a4}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:34px;line-height:1.05}h2{font-size:23px;line-height:1.2}h3{font-size:15px;color:var(--dim);font-weight:600}
+button,input,select{font:inherit;color:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:0 14px}
+input,select{width:100%;font-size:16px}button{cursor:pointer;font-weight:600}button.main{background:var(--sel);border-color:var(--sel);color:#0d1b26}
+:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.w{max-width:1160px;margin:auto;padding:0 16px}
+</style></head><body>
+<style>
+header{padding-top:8px;padding-bottom:16px}.home{display:inline-flex;align-items:center;min-height:44px;margin-bottom:4px;color:var(--sel);text-decoration:none}.home:hover{text-decoration:underline}header p{color:var(--dim);margin:6px 0 14px}#hits{display:grid;gap:6px;margin-top:8px}#hits button{text-align:left;padding:8px 14px}#hits small{display:block;color:var(--dim);font-weight:400;font-size:14px}
+</style>
+<header class="w"><a class="home" href="index.html">← HVAC Tools</a><h1>3-D Tool Bag</h1><p id="sum">Loading your tools…</p>
+<input id="q" type="search" placeholder="Find a tool, like flashlight" aria-label="Find a tool" autocomplete="off"><div id="hits" aria-live="polite"></div></header>
+<style>
+#stage{background:var(--wood)}#stage .w{display:grid;gap:0 32px}
+#tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;padding:12px 0 0}#tabs button{padding:4px;font-size:15px;line-height:1.15;background:#3a2414;border-color:#3a2414}#tabs button[aria-pressed=true]{background:var(--ink);color:#2a1a0e}
+#box{position:relative;height:clamp(380px,112vw,540px);margin:8px -16px 0;overflow:hidden}#map{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+#tags button{position:absolute;left:0;top:0;min-height:32px;padding:3px 10px;font-size:14px;line-height:1.2;border-radius:16px;background:#17120fd9;border-color:#ffffff30;white-space:nowrap}#tags button[aria-pressed=true]{background:var(--sel);color:#0d1b26}#tags .m{color:var(--miss)}#tags [aria-pressed=true] .m{color:#8d1409}#tag{position:absolute;left:0;top:0;pointer-events:none;background:var(--ink);color:#17120f;font-weight:700;font-size:15px;padding:3px 10px;border-radius:8px;max-width:70%}
+#ctl{position:absolute;right:16px;bottom:14px;display:flex;gap:6px}#ctl button{background:#17120fd9;min-width:44px}#open{position:absolute;left:16px;bottom:14px}
+#hint{text-align:center;font-size:14px;padding:8px 0;margin:0 -16px;background:#5f3a20;color:#f6e6d8}
+#panel{background:var(--card);margin:0 -16px;padding:18px 16px 22px}#panel>p{color:var(--dim);margin:4px 0 10px}
+@media(min-width:800px){#stage .w{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#box{margin:8px 0 0}#hint{margin:0}#panel{margin:12px 0;border-radius:12px;padding:22px}}
+.rows{display:grid}.t{display:flex;gap:8px;align-items:center;border-top:1px solid var(--line);padding:6px 0}.t .n{flex:1;text-align:left;border:0;background:none;padding:6px 4px;font-weight:600;overflow-wrap:anywhere}.t small{display:block;font-weight:400;color:var(--dim);font-size:14px}.t .n .m{color:var(--miss);font-weight:600}.t.hit{background:#1f3a4d;border-radius:8px}.t .e{border:0;background:none;padding:0 8px;color:var(--sel)}
+.t .k{display:inline-block;width:24px;height:24px;border:2px solid var(--dim);border-radius:6px;flex:none;text-align:center;line-height:19px;margin-right:10px;vertical-align:top}.f .k{background:var(--ok);border-color:var(--ok);color:#0f2415}
+#say{margin-top:14px;padding:12px;background:#17120f;border-radius:8px}#say p{margin-bottom:10px}
+</style>
+<section id="stage"><div class="w"><div><div id="tabs" aria-label="Bag view"></div><div id="box"><canvas id="map" aria-hidden="true"></canvas><div id="tags"></div><div id="tag" hidden></div><button class="main" id="open"></button><div id="ctl"><button id="zo" aria-label="Zoom out">−</button><button id="zi" aria-label="Zoom in">+</button></div></div><p id="hint">Drag sideways to spin. Tap a tool to lift it out.</p></div>
+<div id="panel" aria-live="polite"></div></div></section>
+<style>
+#all{padding-top:26px;padding-bottom:120px}.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0 18px}#groups{display:grid;gap:20px 32px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr))}#groups h3{margin-bottom:6px}
+#check{position:fixed;left:0;right:0;bottom:0;background:#0e2a3c;border-top:2px solid var(--sel);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px))}#check .w{display:flex;gap:8px;align-items:center}#check b{flex:1}
+#toast{position:fixed;left:16px;right:16px;bottom:84px;max-width:440px;margin:auto;background:var(--ink);color:#17120f;padding:10px 14px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:600}#toast button{background:#17120f;color:var(--ink)}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;width:min(440px,calc(100vw - 32px));padding:20px}dialog::backdrop{background:#000a}dialog label{display:block;margin-top:12px;font-weight:600}dialog input,dialog select{background:var(--bg);font-weight:400}
+</style>
+<section id="all" class="w"><h2>All tools</h2><div class="bar"><button class="main" id="start">Start missing check</button><button id="add">Add tool</button></div><div id="groups"></div>
+<p style="color:var(--dim);margin-top:24px;font-size:14px">Demo version. The tools and most pockets are made up. Changes you make save only in this browser.</p></section>
+<div id="check" hidden><div class="w"><b id="prog"></b><button id="stop">Cancel</button><button class="main" id="done">Finish</button></div></div>
+<div id="toast" role="status" hidden><span id="tt"></span><button id="undo">Undo</button></div>
+<dialog id="dlg" aria-labelledby="dt"><form id="ed"><h2 id="dt"></h2><label for="fn">Tool</label><input id="fn" required maxlength="60"><label for="fp">Pocket</label><select id="fp"></select><label for="fc">Color in 3D</label><select id="fc"></select><label for="fo">Note (optional)</label><input id="fo" maxlength="120">
+<div class="bar" style="margin-bottom:0"><button class="main">Save</button><button type="button" id="no">Cancel</button><button type="button" id="del" style="color:var(--miss);margin-left:auto">Delete</button></div></form></dialog>
+<script>
+// Saves changes in this browser only. Starts with made-up sample tools.
+{const KEY="hvac-tool-bag",SEED={"phillips": {"name": "#2 Phillips screwdriver", "pocket": "f1", "color": "red", "note": ""}, "flat": {"name": "1/4 in flat screwdriver", "pocket": "f1", "color": "yellow", "note": ""}, "nd14": {"name": "1/4 in nut driver", "pocket": "f2", "color": "red", "note": ""}, "nd516": {"name": "5/16 in nut driver", "pocket": "f2", "color": "yellow", "note": ""}, "nd38": {"name": "3/8 in nut driver", "pocket": "f2", "color": "blue", "note": ""}, "sj6": {"name": "6 in straight jaw pliers", "pocket": "f3", "color": "red", "note": ""}, "sj10": {"name": "10 in straight jaw pliers", "pocket": "f3", "color": "red", "note": ""}, "lineman": {"name": "Lineman pliers", "pocket": "f3", "color": "blue", "note": ""}, "strip": {"name": "Wire strippers", "pocket": "f4", "color": "yellow", "note": ""}, "dikes": {"name": "Side cutters", "pocket": "f4", "color": "blue", "note": ""}, "clamp": {"name": "Clamp meter", "pocket": "b1", "color": "orange", "note": "Leads are wrapped around it"}, "leads": {"name": "Spare meter leads", "pocket": "b2", "color": "red", "note": ""}, "probes": {"name": "Pipe clamp thermometers", "pocket": "b3", "color": "orange", "note": "Two in a clear case"}, "gauge": {"name": "Pocket thermometer", "pocket": "b3", "color": "black", "note": ""}, "adj4": {"name": "4 in adjustable wrench", "pocket": "b4", "color": "silver", "note": ""}, "svc": {"name": "Refrigeration service wrench", "pocket": "b4", "color": "silver", "note": ""}, "hex": {"name": "Hex key set", "pocket": "b4", "color": "black", "note": ""}, "core": {"name": "Valve core tool", "pocket": "fzip", "color": "silver", "note": ""}, "caps": {"name": "Spare Schrader caps", "pocket": "fzip", "color": "black", "note": "In a small zip bag"}, "tape": {"name": "Electrical tape", "pocket": "fflap", "color": "black", "note": ""}, "nuts": {"name": "Wire nuts", "pocket": "fflap", "color": "yellow", "note": ""}, "gloves": {"name": "Work gloves", "pocket": "rings", "color": "black", "note": ""}, "sixin1": {"name": "6-in-1 screwdriver", "pocket": "l1", "color": "red", "note": ""}, "mirror": {"name": "Inspection mirror", "pocket": "l2", "color": "silver", "note": ""}, "light": {"name": "Flashlight", "pocket": "r1", "color": "black", "note": ""}, "cutter": {"name": "Tubing cutter", "pocket": "r2", "color": "silver", "note": ""}, "deburr": {"name": "Deburring tool", "pocket": "r2", "color": "blue", "note": ""}};
+let D=null;try{D=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!D||typeof D!=="object"){D={"check/bag":{on:false,found:[],missing:["mirror"],at:1798594800000}};for(const k in SEED)D["tools/"+k]=SEED[k]}
+const subs=[],fire=()=>{try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){}subs.forEach(f=>f())};
+const all=()=>({metadata:{},docs:Object.keys(D).filter(k=>k.startsWith("tools/")).map(k=>({id:k.slice(6),data:()=>D[k]}))});
+const store={collection:()=>({onSnapshot(f){const g=()=>f(all());subs.push(g);g()}}),doc:p=>({async set(v){D[p]=v;fire()},async delete(){delete D[p];fire()},onSnapshot(f){const g=()=>f({exists:!!D[p],data:()=>D[p]});subs.push(g);g()}})};
+window.claude={use:async()=>store}}
+</script>
+<script>
+// A small WebGL2 scene of the bag. No library, so it opens fast on a weak signal.
+// Units are roughly inches. The bag's front faces +z, and the viewer's right is +x.
+window.Bag3D=function(canvas,{onPick,onFrame}){
+const PI=Math.PI,{sin,cos,abs,min,max,hypot}=Math;
+/* ---------- matrices (column-major) ---------- */
+const I=()=>[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+const mul=(a,b)=>{const o=[];for(let c=0;c<4;c++)for(let r=0;r<4;r++)o.push(a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3]);return o};
+const T=(x,y,z)=>[1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1],Sc=(x,y=x,z=x)=>[x,0,0,0,0,y,0,0,0,0,z,0,0,0,0,1];
+const RX=a=>[1,0,0,0,0,cos(a),sin(a),0,0,-sin(a),cos(a),0,0,0,0,1],RY=a=>[cos(a),0,-sin(a),0,0,1,0,0,sin(a),0,cos(a),0,0,0,0,1],RZ=a=>[cos(a),sin(a),0,0,-sin(a),cos(a),0,0,0,0,1,0,0,0,0,1];
+const M=(...m)=>m.reduce(mul),pt=(m,[x,y,z])=>[0,1,2,3].map(r=>m[r]*x+m[4+r]*y+m[8+r]*z+m[12+r]);
+const sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],norm=a=>{const l=hypot(...a)||1;return a.map(v=>v/l)},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const look=(e,c,u=[0,1,0])=>{const z=norm(sub(e,c)),x=norm(cross(u,z)),y=cross(z,x);return[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1]};
+const persp=(f,a,n,r)=>{const t=1/Math.tan(f/2);return[t/a,0,0,0,0,t,0,0,0,0,(r+n)/(n-r),-1,0,0,2*r*n/(n-r),0]},ortho=(s,n,f)=>[1/s,0,0,0,0,1/s,0,0,0,0,2/(n-f),0,0,0,(f+n)/(n-f),1];
+/* ---------- shapes: each returns [[pos,normal],...] triangles ---------- */
+const rrect=(w,h,r,cx=0,cy=0,rb=r,n=7)=>{const o=[];[[1,1,0,r],[-1,1,1,r],[-1,-1,2,rb],[1,-1,3,rb]].forEach(([sx,sy,q,R])=>{for(let i=0;i<=n;i++){const a=(q+i/n)*PI/2;o.push([cx+sx*(w/2-R)+R*cos(a),cy+sy*(h/2-R)+R*sin(a)])}});return o};
+const circ=(r,n=28,cx=0,cy=0)=>Array.from({length:n},(_,i)=>[cx+r*cos(i/n*2*PI),cy+r*sin(i/n*2*PI)]);
+const vn=p=>p.map((c,i)=>{let a=p[(i+p.length-1)%p.length],b=p[(i+1)%p.length];const f=(u,v)=>norm([v[1]-u[1],u[0]-v[0]]),A=f(a,c),B=f(c,b);return norm([A[0]+B[0],A[1]+B[1]])});
+function prism(p,z0,z1,b=.06,hole){const o=[],n=vn(p),N=p.length,q=(a,c,d,e,na,nc,nd,ne)=>o.push([a,na],[c,nc],[d,nd],[a,na],[d,nd],[e,ne]);
+ const wall=(P,Nn,s,b)=>{const R=[[b,z0,-.7],[0,z0+b,0],[0,z1-b,0],[b,z1,.7]];for(let k=0;k<3;k++)for(let i=0;i<N;i++){const j=(i+1)%N,g=(i,r)=>[P[i][0]-Nn[i][0]*s*r[0],P[i][1]-Nn[i][1]*s*r[0],r[1]],m=(i,r)=>norm([Nn[i][0]*s,Nn[i][1]*s,k===1?0:k?.8:-.8]),A=R[k],B=R[k+1];s>0?q(g(i,A),g(j,A),g(j,B),g(i,B),m(i),m(j),m(j),m(i)):q(g(j,A),g(i,A),g(i,B),g(j,B),m(j),m(i),m(i),m(j))}};
+ wall(p,n,1,b);const ins=(P,Nn,s)=>P.map((c,i)=>[c[0]-Nn[i][0]*b*s,c[1]-Nn[i][1]*b*s]),O=ins(p,n,1),U=[0,0,1],D=[0,0,-1];
+ if(hole){const hn=vn(hole);wall(hole,hn,-1,b);const H=ins(hole,hn,-1);for(let i=0;i<N;i++){const j=(i+1)%N;q([...O[i],z1],[...O[j],z1],[...H[j],z1],[...H[i],z1],U,U,U,U);q([...O[j],z0],[...O[i],z0],[...H[i],z0],[...H[j],z0],D,D,D,D)}}
+ else{const c=O.reduce((s,v)=>[s[0]+v[0]/N,s[1]+v[1]/N],[0,0]);for(let i=0;i<N;i++){const j=(i+1)%N;o.push([[...c,z1],U],[[...O[i],z1],U],[[...O[j],z1],U],[[...c,z0],D],[[...O[j],z0],D],[[...O[i],z0],D])}}
+ return o}
+const box=(w,h,d,r=.12,b=.06)=>prism(rrect(w,h,r,0,0,r,3),-d/2,d/2,b);
+function lathe(P,n=20){const o=[];for(let k=0;k<P.length-1;k++){const[r0,y0]=P[k],[r1,y1]=P[k+1],l=hypot(r1-r0,y1-y0)||1,nr=abs(y1-y0)/l,ny=(r0-r1)/l*Math.sign(y1-y0||1);const s=y1>=y0?1:-1,fy=y1===y0?(r0>r1?1:-1):ny*s;for(let i=0;i<n;i++){const a=i/n*2*PI,b=(i+1)/n*2*PI,g=(r,y,t)=>[r*sin(t),y,r*cos(t)],m=t=>norm([nr*sin(t),fy,nr*cos(t)]);const q=[[g(r0,y0,a),m(a)],[g(r0,y0,b),m(b)],[g(r1,y1,b),m(b)],[g(r1,y1,a),m(a)]];o.push(q[0],q[1],q[2],q[0],q[2],q[3])}}return o}
+const cyl=(r,y0,y1,n=16,b=min(.05,r/3))=>lathe([[0,y0],[r-b,y0],[r,y0+b],[r,y1-b],[r-b,y1],[0,y1]],n);
+function tube(p,rad,n=10){const R=i=>Array.isArray(rad)?rad[i]:rad,o=[];let ring=[];p.forEach((c,i)=>{const d=norm(sub(p[min(i+1,p.length-1)],p[max(i-1,0)])),u=norm(cross(abs(d[2])>.9?[0,1,0]:[0,0,1],d)),v=cross(d,u),r=[];for(let k=0;k<n;k++){const a=k/n*2*PI,m=u.map((x,q)=>x*cos(a)+v[q]*sin(a));r.push([c.map((x,q)=>x+m[q]*R(i)),m])}ring.push(r)});
+ for(let i=0;i<p.length-1;i++)for(let k=0;k<n;k++){const j=(k+1)%n,a=ring[i][k],b=ring[i][j],c=ring[i+1][j],d=ring[i+1][k];o.push(a,b,c,a,c,d)}
+ [[0,-1],[p.length-1,1]].forEach(([i,s])=>{const d=norm(sub(p[min(i+1,p.length-1)],p[max(i-1,0)])).map(x=>x*s),t=p[i].map((x,q)=>x+d[q]*R(i)*.5);for(let k=0;k<n;k++){const a=ring[i][k],b=ring[i][(k+1)%n];o.push([t,d],a,b)}});return o}
+const arc=(R,a0,a1,n=20,cx=0,cy=0)=>Array.from({length:n+1},(_,i)=>{const a=a0+(a1-a0)*i/n;return[cx+R*cos(a),cy+R*sin(a),0]});
+const curve=(p,n=5)=>{const o=[];for(let i=0;i<p.length-1;i++)for(let k=0;k<n;k++){const t=k/n,g=j=>p[max(0,min(p.length-1,j))],a=g(i-1),b=g(i),c=g(i+1),d=g(i+2);o.push(b.map((_,q)=>.5*(2*b[q]+(c[q]-a[q])*t+(2*a[q]-5*b[q]+4*c[q]-d[q])*t*t+(3*b[q]-a[q]-3*c[q]+d[q])*t**3)))}o.push(p.at(-1));return o};
+/* ---------- part builder ---------- */
+const hex=h=>[1,3,5].map(i=>(parseInt(h.slice(i,i+2),16)/255)**2.2);
+const PL=0,FA=1,ME=2,WO=3,GL=4; // plastic, fabric, metal, wood floor, glowing
+class Part{constructor(){this.v=[]}add(g,c,k=PL,m=I()){const C=hex(c);for(const[p,n]of g){const P=pt(m,p),N=norm([0,1,2].map(r=>m[r]*n[0]+m[4+r]*n[1]+m[8+r]*n[2]));this.v.push(P[0],P[1],P[2],N[0],N[1],N[2],C[0],C[1],C[2],k)}return this}}
+const face=RX(PI/2); // lathe axis turned to face the viewer
+const SIL='#c9cfd4',DK='#1a1d20';
+/* ---------- tools. y=0 is the pocket's top edge, so parts below it hide in the pocket ---------- */
+const KINDS=[
+[/glove/,(b,c)=>{b.add(prism(rrect(1.5,1.7,.35,0,-1.7),-.2,.2,.12),'#3a3f45',FA);[-.55,-.18,.19,.56].forEach((x,i)=>b.add(tube([[x,-2.3,0],[x*1.1,-3.2-[.1,.3,.25,0][i],0]],[.21,.18]),'#d8893c',FA));b.add(tube([[-.65,-1.6,0],[-1.05,-2.3,0]],[.24,.19]),'#d8893c',FA);b.add(prism(rrect(1.6,.5,.12,0,-.8),-.24,.24,.08),c,FA);b.add(tube(arc(.3,0,2*PI,18,0,-.3),.05),SIL,ME)},1.6],
+[/drill|impact|hammer/,(b,c)=>{b.add(lathe([[0,-1.3],[.5,-1.25],[.6,-.9],[.6,.9],[.35,1.2],[.32,1.7],[0,1.72]]),c,PL,M(T(0,1.5,0),RZ(-PI/2)));b.add(box(.75,2.2,.7,.2),DK,PL,M(T(-.35,.2,0),RZ(-.12)));b.add(box(1.5,.7,1,.15),DK,PL,T(-.2,-1.1,0));b.add(cyl(.12,1.7,2.6),SIL,ME,M(T(0,1.5,0),RZ(-PI/2)))},2.6],
+[/manifold|gauge/,(b,c)=>{b.add(box(2.4,.6,.6),'#b58a3a',ME,T(0,.3,0));[[-.7,'#3f7fe0'],[.7,'#e5483c']].forEach(([x,k])=>{b.add(cyl(.66,-.18,.18,26),k,PL,M(T(x,1.35,0),face));b.add(cyl(.54,.1,.21,26),'#f4f4ee',PL,M(T(x,1.35,0),face));b.add(tube([[x,1.35,.25],[x+.25,1.65,.25]],.03),DK);b.add(tube([[x,0,0],[x,-1.6,0]],.13),k)})},2.6],
+[/clamp meter|amp ?clamp|ammeter/,(b,c)=>{b.add(prism(rrect(1.4,2.9,.3,0,-.1),-.35,.35,.12),c);b.add(prism(rrect(1.05,.8,.1,0,-.05),.3,.42,.04),'#9fb39a');b.add(cyl(.33,.3,.5),DK,PL,M(T(0,.85,0),face));b.add(tube(arc(.68,-.9,PI+.9,26,0,1.95),.19),DK)},1.7],
+[/multimeter|\bmeter\b(?!.*lead)/,(b,c)=>{b.add(prism(rrect(1.6,3.2,.25,0,.4),-.4,.4,.12),c);b.add(prism(rrect(1.2,.8,.1,0,1.35),.35,.47,.04),'#9fb39a');b.add(cyl(.42,.35,.55),DK,PL,M(T(0,.35,0),face))},1.8],
+[/lead|wire\b(?!.*(strip|nut))|cord|hose/,(b,c)=>{[[.8,c,0],[.66,DK,.12],[.86,DK,-.14]].forEach(([r,k,z])=>b.add(tube(arc(r,0,2*PI,30,0,.75),.09),k,PL,T(0,0,z)));b.add(tube([[.5,.2,.25],[.75,1.9,.25]],[.1,.13]),c);b.add(tube([[-.5,.2,.25],[-.75,1.9,.25]],[.1,.13]),DK)},2],
+[/probe|pipe clamp/,(b,c)=>{[-.6,.6].forEach(x=>{b.add(tube(curve([[x-.32,1.9,0],[x-.12,.9,0],[x-.3,0,0]]),.13),c);b.add(tube(curve([[x+.32,1.9,0],[x+.12,.9,0],[x+.3,0,0]]),.13),c);b.add(cyl(.17,-.2,.2),SIL,ME,M(T(x,.95,0),face))});b.add(tube(arc(.7,PI,2*PI,16,0,.1),.06),DK)},2.2],
+[/thermometer/,(b,c)=>{b.add(cyl(.62,-.13,.13,28),SIL,ME,M(T(0,1.5,0),face));b.add(cyl(.52,.08,.16,28),'#f4f4ee',PL,M(T(0,1.5,0),face));b.add(tube([[0,1.5,.2],[.28,1.75,.2]],.035),'#d63b30');b.add(tube([[0,.9,0],[0,-2.4,0]],.06),SIL,ME);b.add(tube([[.18,.7,.05],[.18,-1.8,.05]],.12),c)},1.3],
+[/mirror/,(b,c)=>{b.add(tube([[0,1.2,0],[0,-2.4,0]],[.07,.11]),SIL,ME);b.add(cyl(.72,-.08,.08,30),DK,PL,M(T(0,1.95,0),RX(PI/2-.25)));b.add(cyl(.64,.05,.11,30),'#cfe6f2',ME,M(T(0,1.95,0),RX(PI/2-.25)))},1.5],
+[/flash|light|torch/,(b,c)=>{b.add(lathe([[0,-2.6],[.3,-2.55],[.32,-2.4],[.32,.8],[.5,1.3],[.52,1.9],[.46,1.95],[0,1.95]]),c);b.add(cyl(.4,1.9,1.99,22),'#fff2c4',GL);b.add(cyl(.34,.35,.5,20),'#e5483c');b.add(cyl(.1,0,.4),'#e5483c',PL,M(T(0,.1,0),face))},1.2],
+[/tub(e|ing) cut|pipe cut/,(b,c)=>{b.add(prism(rrect(1.3,.5,.12,0,1.5),-.28,.28,.08),c,ME);b.add(prism(rrect(.4,1.7,.1,-.45,.7),-.28,.28,.08),c,ME);b.add(prism(rrect(1.1,.4,.1,0,0),-.28,.28,.08),c,ME);b.add(tube([[.25,1.3,0],[.25,-1.3,0]],.1),SIL,ME);b.add(cyl(.36,-1.9,-1.2),DK,PL,T(.25,0,0));b.add(cyl(.26,-.1,.1),SIL,ME,M(T(.2,1,0),face))},1.5],
+[/adjustable|crescent/,(b,c)=>{b.add(prism(rrect(.55,3.6,.25,0,-.5),-.13,.13,.05),c,ME);b.add(prism(circ(.68,24,0,1.55),-.2,.2,.07),c,ME);b.add(prism(rrect(.36,.95,.08,-.42,2.15),-.18,.18,.05),c,ME,I());b.add(prism(rrect(.34,.8,.08,.38,2.1),-.18,.18,.05),c,ME);b.add(tube([[-.25,1.35,.2],[.25,1.35,.2]],.13),DK,ME)},1.4],
+[/wrench|ratchet|spanner|socket/,(b,c)=>{b.add(prism(rrect(.5,4,.2,0,-.3),-.12,.12,.05),c,ME);b.add(prism(circ(.5,24,0,1.7),-.22,.22,.06,circ(.22,24,0,1.7)),c,ME);b.add(cyl(.16,.1,.3),DK,PL,M(T(0,1,0),face))},1.1],
+[/hex key|allen/,(b,c)=>{b.add(box(.75,2,.7,.2),c,PL,T(0,.3,0));[-.22,0,.22].forEach((z,i)=>b.add(tube(curve([[-.2,.9,z],[-.1,1.7+i*.12,z],[.35,1.85+i*.15,z]]),.07),SIL,ME))},1.1],
+[/core tool|valve/,(b,c)=>{b.add(lathe([[0,-1.4],[.22,-1.4],[.22,-.4],[.36,-.3],[.36,.5],[.2,.6],[.2,1.3],[.4,1.4],[.4,1.8],[0,1.85]]),'#c79a45',ME);b.add(cyl(.2,.2,.95),c,ME,M(T(0,.1,0),RZ(-PI/2)));b.add(cyl(.42,1.35,1.8,12),DK)},1.4],
+[/cap/,(b,c)=>{[[-.4,.1,0],[.35,0,.1],[0,.62,.05]].forEach(([x,y,z],i)=>b.add(cyl(.27,0,.5,12),i===1?'#c79a45':c,i===1?ME:PL,M(T(x,y,z),RZ((i-1)*.35))))},1.3],
+[/wire nut|connector/,(b,c)=>{[[-.5,0,c,.15],[.45,.05,'#e5483c',-.2],[0,.75,'#f08a35',.05]].forEach(([x,y,k,a])=>b.add(lathe([[0,0],[.3,0],[.33,.15],[.17,.7],[0,.75]],12),k,PL,M(T(x,y,0),RZ(a))))},1.5],
+[/tape measure/,(b,c)=>{b.add(box(1.5,1.5,.8,.35),c,PL,T(0,.5,0));b.add(cyl(.45,-.45,.45),DK,PL,M(T(0,.5,0),face));b.add(box(.3,.2,.6),SIL,ME,T(.8,-.1,0))},1.7],
+[/tape/,(b,c)=>{b.add(prism(circ(.85,34,0,.7),-.35,.35,.06,circ(.52,34,0,.7)),c);b.add(prism(circ(.53,34,0,.7),-.3,.3,.03,circ(.45,34,0,.7)),'#d9c9a4')},1.8],
+[/spray|cleaner|oil|seal|bottle|bubble/,(b,c)=>{b.add(lathe([[0,-2],[.5,-2],[.55,-1.9],[.55,1],[.3,1.4],[0,1.4]]),c);b.add(cyl(.25,1.35,1.9),DK)},1.4],
+[/plier|strip|cutter|dike|lineman|crimp|snip/,(b,c,n)=>{[-1,1].forEach(s=>b.add(tube(curve([[s*.62,2.3,0],[s*.6,1.5,0],[s*.38,.6,0],[s*.13,-.35,0]]),Array.from({length:16},(_,i)=>i<2?.17:.2-.003*i)),c));const l=/lineman|cutter|dike/.test(n)?1:1.9;b.add(prism([[.42,-.4],[.34,-.1],[-.34,-.1],[-.42,-.4],[-.16,-.4-l],[.16,-.4-l]],-.16,.16,.05),SIL,ME);b.add(cyl(.17,-.22,.22),DK,ME,M(T(0,-.4,0),face))},1.7],
+[/deburr|pen|marker|pencil|knife/,(b,c)=>{b.add(lathe([[0,-1.8],[.07,-1.8],[.07,-.6],[.2,-.4],[.24,1.3],[.2,1.9],[0,1.95]]),c);b.add(cyl(.25,.5,.7),DK)},.9],
+[/./,(b,c,n)=>{const nut=/nut|hex/.test(n);b.add(lathe([[0,-.15],[.2,-.12],[.3,.05],[.27,.45],[.38,.8],[.4,1.6],[.36,2.15],[.22,2.35],[0,2.38]],8),c);b.add(cyl(.31,.38,.55,20),DK);b.add(cyl(.1,-(nut?2:2.7),0,12),SIL,ME);if(nut)b.add(cyl(.2,-2.7,-1.8,6),SIL,ME);else b.add(box(.22,.4,.08,.03,.02),SIL,ME,T(0,-2.7,0))},1]];
+const kindOf=n=>KINDS.find(k=>k[0].test(n.toLowerCase()));
+/* ---------- pockets: [part they ride on, turn, x, top y, back z, w, h, depth] ---------- */
+const PK={f1:['body',0,-2.3,9.4,.3,4.3,2.9,.85],f2:['body',0,2.3,9.4,.3,4.3,2.9,.85],f3:['body',0,0,6.5,.3,9,2.6,1.55],f4:['body',0,0,3.9,.3,9,2.3,2.4],
+ l1:['body',-PI/2,0,8.5,5,3.9,2.7,.85],l2:['body',-PI/2,0,4.7,5,3.9,2.9,1.65],r1:['body',PI/2,0,8.5,5,3.9,2.7,.85],r2:['body',PI/2,0,4.7,5,3.9,2.9,1.65],
+ fzip:['lidF',0,0,9.3,3.9,4.6,1.7,.22],rings:['lidF',0,0,10.4,3.9,6.6,.8,.1],fflap:['lidF',0,0,5.5,3.9,3.6,3.2,.8]};
+for(const i of'1234')PK['b'+i]=['body',PI,...PK['f'+i].slice(2)];
+const SHUT={fzip:1,fflap:1},HY=1.75,HZ=3.9;
+const VIEW={out:[.42,.2,37,7.4,0,0],left:[-1.2,.24,37,7.2,0,0],right:[1.2,.24,37,7.2,0,0],front:[.2,.36,35,7.1,1,0],back:[PI+.2,.36,35,7.1,0,1]};
+/* ---------- bag ---------- */
+function buildBag(){
+ const O=(g=0)=>rrect(10-g*2,11.5-g*2,2.7-g,0,7.45,.25),body=new Part,lid=new Part,flap=new Part,floor=new Part,B='#24282d',B2='#343a41';
+ body.add(prism(O(),-2.2,2.2,.08,O(.35)),B,FA).add(prism(O(.3),-.3,.3,.03),'#2c3137',FA);
+ body.add(prism(rrect(10.7,1.7,.45,0,.88),-4.1,4.1,.25),'#111315');[-3.6,-1.2,1.2,3.6].forEach(x=>[1,-1].forEach(s=>body.add(cyl(.14,0,.12,12),'#c9a55a',ME,M(T(x,1.35,s*4.08),RX(s*PI/2)))));
+ body.add(prism(rrect(8.4,.9,.35,0,13.25),-1.7,1.7,.2),'#1a1c1f');
+ [-3.2,3.2].forEach(x=>{[-.95,.95].forEach(z=>body.add(prism(rrect(.55,1.9,.25,0,0),-.25,.25,.08),'#1a1c1f',PL,M(T(x+z*.95,14.1,0),RY(0))));body.add(tube([[x-1,14.55,0],[x+1,14.55,0]],.24,14),SIL,ME);body.add(box(1.3,.6,1.1,.2),'#6d737a',PL,T(x,14.75,-.1))});
+ body.add(prism(rrect(5.4,1.1,.5,0,15.05),-.62,.62,.3),'#15171a');[-.2,0,.2].forEach(z=>body.add(box(5,.04,.06,.02,.01),'#2c3034',PL,T(0,15.62,z)));
+ // a lid in its own space: hinge along the bottom edge
+ const L=T(0,-HY,-HZ);lid.add(prism(O(),3.55,3.9,.12),B,FA,L).add(prism(O(),2.24,3.75,.05,O(.35)),B,FA,L);
+ [-3.1,3.1].forEach(x=>{lid.add(prism(rrect(1.15,8.6,.08,x,6.1),3.86,3.98,.03),B2,FA,L)});[[10.9,.9],[7.2,.7]].forEach(([y,h])=>lid.add(prism(rrect(5.2,h,.06,0,y),3.86,3.96,.03),B2,FA,L));
+ [-3.1,3.1].forEach(x=>lid.add(prism(rrect(1,2,.15,x,3.9),3.95,4.05,.04),'#111315',PL,L));
+ lid.add(prism(rrect(7.6,4.4,.3,0,5.4),3.38,3.56,.05),'#31373d',FA,L);
+ const o=O(-.03),pl=[];o.forEach((p,i)=>{const q=o[(i+1)%o.length],l=hypot(q[0]-p[0],q[1]-p[1]),n=max(1,Math.round(l/.24));for(let k=0;k<n;k++)pl.push([p[0]+(q[0]-p[0])*k/n,p[1]+(q[1]-p[1])*k/n])});
+ pl.filter(p=>p[1]>2.2).forEach((p,i)=>lid.add(box(.15,.15,.2,.03,.02),i%2?'#8d949a':'#555b61',ME,M(L,T(p[0],p[1],2.42))));
+ lid.add(prism(rrect(.3,1.2,.1,-5.05,8.2),2.3,2.55,.05),SIL,ME,L);
+ flap.add(prism(rrect(3.7,2.7,1,0,-1.35,1.2),0,.14,.05),'#3d444b',FA).add(prism(rrect(3.7,.35,.1,0,-.2),.1,.2,.04),'#525a62',FA);
+ floor.add([[[-90,0,90],[0,1,0]],[[90,0,90],[0,1,0]],[[90,0,-90],[0,1,0]],[[-90,0,90],[0,1,0]],[[90,0,-90],[0,1,0]],[[-90,0,-90],[0,1,0]]],'#8a5834',WO);
+ const pk={};for(const id in PK){const[,,,,,w,h,d]=PK[id],p=new Part;
+  if(id==='rings')[-3.1,3.1].forEach(x=>{p.add(box(1.1,.6,.2,.08),'#434a52',FA,T(x,.1,.05));p.add(cyl(.2,0,.16,14),SIL,ME,M(T(x,.35,.1),face));p.add(tube([...arc(.42,PI,2*PI,16,x,-.45),[x+.42,-.2,0],[x-.42,-.2,0],[x-.42,-.45,0]],.075),'#aab0b6',ME,T(0,0,.18))});
+  else if(id==='fzip'){p.add(prism(rrect(w,h,.12,0,-h/2),0,d,.05),'#394047',FA);for(let i=0;i<20;i++)p.add(box(.12,.16,.08,.02,.01),i%2?'#9aa1a7':'#5a6067',ME,T(-2+i*.21,-.35,d));p.add(box(.26,.95,.1,.1,.03),SIL,ME,T(-1.95,-.85,d+.05))}
+  else{p.add(prism(rrect(w,h,.18,0,-h/2),0,d,.1),'#3a4149',FA);p.add(prism(rrect(w+.04,.4,.08,0,-.24),.02,d+.05,.04),'#565e66',FA);p.add(prism(rrect(w-.5,.02+.05,.02,0,0),.15,d-.15,.01),'#0b0c0d');if(w>5)[-w/6,w/6].forEach(x=>p.add(box(.09,h-.5,.05,.02,.01),'#565e66',FA,T(x,-h/2-.15,d+.01)))}
+  pk[id]=p}
+ return{body,lid,flap,floor,pk}}
+/* ---------- gl ---------- */
+const gl=canvas.getContext('webgl2',{antialias:true});if(!gl)return null;
+const VS=`#version 300 es
+layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec4 c;uniform mat4 V,W,L;out vec3 P,N,O;out vec4 C,H;void main(){vec4 w=W*vec4(p,1);P=w.xyz;O=p;N=mat3(W)*n;C=c;H=L*w;gl_Position=V*w;}`;
+const FS=`#version 300 es
+precision highp float;precision highp sampler2DShadow;in vec3 P,N,O;in vec4 C,H;uniform vec3 E,D,G;uniform vec4 K;uniform float X;uniform sampler2DShadow Z;out vec4 o;
+float h(vec2 v){return fract(sin(dot(v,vec2(12.98,78.23)))*43758.5);}
+float nz(vec2 v){vec2 i=floor(v),f=fract(v);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+void main(){if(X>.5){vec2 g=floor(gl_FragCoord.xy/3.);if(mod(g.x+g.y,2.)<1.)discard;}
+vec3 n=normalize(N),v=normalize(E-P);if(dot(n,v)<0.)n=-n;vec3 a=C.rgb;float m=C.a,sp=.35,gl=40.;
+if(m>.5&&m<1.5){vec3 q=abs(n);vec2 u=q.z>.6?O.xy:q.x>.6?O.zy:O.xz;u*=9.;float fw=fwidth(u.x)+fwidth(u.y);float w=sin(u.x*6.28)*sin(u.y*6.28);a*=1.+.28*w*clamp(1.-fw*1.2,0.,1.);a*=.9+.2*nz(u*.13);sp=.06;gl=8.;}
+if(m>1.5&&m<2.5){sp=1.1;gl=60.;}
+if(m>2.5&&m<3.5){float r=floor(P.z/3.2);float x=P.x+h(vec2(r,3.))*20.;float k=floor(x/19.);float e=min(fract(P.z/3.2),1.-fract(P.z/3.2))*3.2;a*=.8+.35*h(vec2(r,k));a*=.86+.28*nz(vec2(x*.35+k*9.,P.z*3.5));a*=mix(.55,1.,smoothstep(.0,.07,e));sp=.12;gl=20.;}
+float d=max(dot(n,D),0.),s=0.;vec3 q=H.xyz/H.w*.5+.5;q.z-=.0022;for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)s+=texture(Z,vec3(q.xy+vec2(i,j)*.0011,q.z));s/=9.;if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)s=1.;
+vec3 hl=normalize(D+v);float f=pow(1.-max(dot(n,v),0.),3.);
+vec3 c=a*(vec3(1.,.95,.88)*d*s*2.1+mix(vec3(.38,.27,.2),vec3(.72,.76,.82),n.y*.5+.5)*.8);c+=sp*pow(max(dot(n,hl),0.),gl)*s*vec3(1.,.96,.9);
+if(m>1.5&&m<2.5){vec3 r=reflect(-v,n);c+=a*(.25+.6*smoothstep(-.2,.9,r.y));}else c+=f*.05;
+if(m>3.5)c=a*1.6;
+c=mix(c,K.rgb*(.55+.6*d*s+.3),K.a);
+c=pow(c/(c*.25+.86),vec3(1./2.2));if(m>2.5&&m<3.5)c=mix(c,G,smoothstep(12.,34.,length(P.xz)));o=vec4(c,1);}`;
+const FP=`#version 300 es
+precision highp float;uniform vec3 Q;out vec4 o;void main(){o=vec4(Q,1);}`;
+let pr,pp,U,UP,bagM,toolM={},shTex,shF,pkF,pkT,pkD,lost=false;
+function prog(v,f){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.linkProgram(p);return p}
+const locs=(p,n)=>Object.fromEntries([...n].map(k=>[k,gl.getUniformLocation(p,k)]));
+function mesh(part){const a=gl.createVertexArray();gl.bindVertexArray(a);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(part.v),gl.STATIC_DRAW);[[3,0],[3,12],[4,24]].forEach(([n,o],i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,40,o)});return{a,n:part.v.length/10}}
+const SH=2048;
+function init(){pr=prog(VS,FS);pp=prog(VS,FP);U=locs(pr,'VWLEDGKXZ');UP=locs(pp,'VWQ');toolM={};
+ const b=buildBag();bagM={body:mesh(b.body),lid:mesh(b.lid),flap:mesh(b.flap),floor:mesh(b.floor),pk:Object.fromEntries(Object.entries(b.pk).map(([k,p])=>[k,mesh(p)]))};
+ shTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,shTex);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,SH,SH);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+ shF=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,shF);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,shTex,0);gl.drawBuffers([gl.NONE]);
+ pkF=gl.createFramebuffer();pkT=gl.createRenderbuffer();pkD=gl.createRenderbuffer();gl.enable(gl.DEPTH_TEST)}
+/* ---------- state ---------- */
+let view='front',sel=null,pocket=null,tools=[],cam=[...VIEW.front.slice(0,4)],goal=[...cam],lf=1,lb=0,zoom=1,zg=1,tgt=[0,cam[3],0],lift={},pop={},raf=0,items=[],VP=I();
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const wake=()=>{if(!raf&&!lost)raf=requestAnimationFrame(frame)};
+const lidM=(o,back)=>{const s=o*o*(3-2*o);return M(back?RY(PI):I(),T(0,HY,HZ),RX(s*1.62))};
+const partM=id=>PK[id][0]==='lidF'?mul(lidM(lf),T(0,-HY,-HZ)):I();
+const pocketM=id=>{const[,a,x,y,z]=PK[id];return M(partM(id),RY(a),T(x,y,z))};
+function layout(){const by={};tools.forEach(t=>(by[t.pocket]??=[]).push(t));for(const id in by){if(!PK[id])continue;const L=by[id],w=PK[id][5],ws=L.map(t=>kindOf(t.name)[2]+.12),tot=ws.reduce((a,b)=>a+b,0),fit=SHUT[id]?6.4:w-.2,k=min(1,fit/tot),gap=max(0,(fit-tot*k)/(L.length+1));let x=-fit/2+gap;L.forEach((t,i)=>{t.x=id==='rings'?[-3.1,3.1,-2.2,2.2,0][i%5]:x+ws[i]*k/2;t.k=k<1?max(.45,k):1;x+=ws[i]*k+gap})}}
+function toolPose(t){const d=PK[t.pocket][7],u=lift[t.id]||0,p=pop[t.pocket]||0;let y=0,z={3:1.2,4:1.95}[/^[fb][34]$/.test(t.pocket)&&t.pocket[1]]||(/^[lr]2$/.test(t.pocket)?1.2:d*.55),s=t.k;
+ if(SHUT[t.pocket]){y=-1+p*(1+u*.6);z=.2+p*(1.9+u);s*=max(.001,p)}else if(t.pocket==='rings'){y=-.55;z=.4+u*1}else{y=u*2.9;z+=u*(2.6-d*.3)}
+ return M(pocketM(t.pocket),T(t.x,y,z),RY(sin(u*PI)*.6),Sc(s*(1+u*.12)))}
+function build(){items=[{m:bagM.floor,w:I(),floor:1},{m:bagM.body,w:I()},{m:bagM.lid,w:lidM(lf),id:'lid:front'},{m:bagM.lid,w:lidM(lb,1),id:'lid:back'}];
+ for(const id in PK)items.push({m:bagM.pk[id],w:pocketM(id),id:'p:'+id,k:id===pocket?[.12,.42,.72,.42]:0});
+ items.push({m:bagM.flap,w:M(pocketM('fflap'),T(0,.05,.84),RX(-(pop.fflap||0)*2.1)),id:'p:fflap',k:pocket==='fflap'?[.12,.42,.72,.42]:0});
+ for(const t of tools){if(!PK[t.pocket]||SHUT[t.pocket]&&!(pop[t.pocket]>.02))continue;const c=t.missing?'#ff6a58':t.hex,key=kindOf(t.name)[0]+c+/nut|hex|lineman|cutter|dike/.test(t.name.toLowerCase());if(!toolM[key]){const b=new Part;kindOf(t.name)[1](b,c,t.name.toLowerCase());toolM[key]=mesh(b)}
+  items.push({m:toolM[key],w:toolPose(t),id:'t:'+t.id,x:t.missing,k:t.missing?[1,.2,.13,.8]:t.found?[.2,.75,.35,.6]:t.id===sel?[.45,.75,1,.12]:0})}}
+let LD=[0,1,0];
+function pass(p,u,fn){for(const i of items){if(fn&&fn(i)===false)continue;gl.uniformMatrix4fv(u.W,false,i.w);gl.bindVertexArray(i.m.a);gl.drawArrays(gl.TRIANGLES,0,i.m.n)}}
+function eye(){const[y,p,d]=cam,D=d*zoom*max(1,.94/(canvas.width/canvas.height||1));return[tgt[0]+D*sin(y)*cos(p),tgt[1]+D*sin(p),tgt[2]+D*cos(y)*cos(p)]}
+function frame(){raf=0;const quick=calm.matches?1:.13,V=VIEW[view];let mv=0;const go=(a,b,k=quick)=>{const d=b-a;if(abs(d)<.002)return b;mv=1;return a+d*k};
+ for(let i=0;i<4;i++)cam[i]=go(cam[i],goal[i]);zoom=go(zoom,zg);lf=go(lf,V[4],calm.matches?1:.09);lb=go(lb,V[5],calm.matches?1:.09);
+ for(const id in SHUT)pop[id]=go(pop[id]||0,pocket===id&&view==='out'?1:0);for(const t of tools)lift[t.id]=go(lift[t.id]||0,t.id===sel?1:0);
+ const z=(lf-lb)*2.2;tgt=[0,cam[3],z];
+ const w=canvas.clientWidth,h=canvas.clientHeight,r=min(2,devicePixelRatio||1);if(!w||!h)return;if(canvas.width!==Math.round(w*r)||canvas.height!==Math.round(h*r)){canvas.width=Math.round(w*r);canvas.height=Math.round(h*r)}
+ build();const e=eye(),ly=cam[0]-.75;LD=norm([sin(ly)*.75,.78,cos(ly)*.75]);VP=mul(persp(.52,w/h,4,140),look(e,tgt));const c=[0,5,z],LV=mul(ortho(17,1,80),look(c.map((v,i)=>v+LD[i]*40),c));
+ gl.bindFramebuffer(gl.FRAMEBUFFER,shF);gl.viewport(0,0,SH,SH);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(pp);gl.uniformMatrix4fv(UP.V,false,LV);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,3);pass(pp,UP,i=>!i.floor&&!i.x);gl.disable(gl.POLYGON_OFFSET_FILL);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(125/255,79/255,46/255,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(pr);gl.uniformMatrix4fv(U.V,false,VP);gl.uniformMatrix4fv(U.L,false,LV);gl.uniform3fv(U.E,e);gl.uniform3fv(U.D,LD);gl.uniform3f(U.G,125/255,79/255,46/255);gl.uniform1i(U.Z,0);gl.bindTexture(gl.TEXTURE_2D,shTex);
+ pass(pr,U,i=>{gl.uniform4fv(U.K,i.k||[0,0,0,0]);gl.uniform1f(U.X,i.x?1:0)});
+ onFrame?.(where);if(mv)wake()}
+/* screen position of a pocket or tool label, or null when it faces away or is behind a closed lid */
+function where(id,tool){const w=canvas.clientWidth,h=canvas.clientHeight;let p;if(tool){const t=tools.find(t=>t.id===id);if(!t||!PK[t.pocket])return null;p=pt(toolPose(t),[0,t.pocket==='rings'?-3.8:2.9,0]);id=t.pocket}
+ else{const[,,,,,,H,d]=PK[id];p=pt(pocketM(id),[0,id==='rings'?.05:id==='fflap'?-1.6:id==='fzip'?-2.1:/[lr]/.test(id)?-H*.5:-.38,d+.15])}
+ const m=pocketM(id),n=norm([m[8],m[9],m[10]]),e=norm(sub(eye(),p.slice(0,3)));if(dot(n,e)<.3)return null;if(/^f\d/.test(id)&&lf<.7||/^b\d/.test(id)&&lb<.7||PK[id][0]==='lidF'&&lf>.15)return null;
+ const q=pt(VP,p);return[(q[0]/q[3]*.5+.5)*w,(.5-q[1]/q[3]*.5)*h]}
+function pickAt(x,y){build();const w=canvas.width,h=canvas.height,r=w/canvas.clientWidth;gl.bindFramebuffer(gl.FRAMEBUFFER,pkF);gl.bindRenderbuffer(gl.RENDERBUFFER,pkT);gl.renderbufferStorage(gl.RENDERBUFFER,gl.RGBA8,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,pkT);gl.bindRenderbuffer(gl.RENDERBUFFER,pkD);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,pkD);
+ gl.viewport(0,0,w,h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(pp);gl.uniformMatrix4fv(UP.V,false,VP);let n=0;pass(pp,UP,i=>{n++;gl.uniform3f(UP.Q,(n&255)/255,(n>>8)/255,0)});
+ const R=Math.round(9*r),X=max(0,Math.round(x*r)-R),Y=max(0,h-Math.round(y*r)-R),S=2*R+1,b=new Uint8Array(S*S*4);gl.readPixels(X,Y,S,S,gl.RGBA,gl.UNSIGNED_BYTE,b);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
+ let best=null,bd=1e9,mid=null;for(let j=0;j<S;j++)for(let i=0;i<S;i++){const o=(j*S+i)*4,it=items[b[o]+b[o+1]*256-1],d=hypot(i-R,j-R);if(!it)continue;if(i===R&&j===R)mid=it.id;if(it.id?.startsWith('t:')&&d<bd){bd=d;best=it.id}}return best||mid||null}
+/* ---------- touch and mouse ---------- */
+const P=new Map;let moved=0,pinch=0;
+canvas.addEventListener('pointerdown',e=>{P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size===1)moved=0;else{moved=99;const[a,b]=[...P.values()];pinch=hypot(a[0]-b[0],a[1]-b[1])}try{canvas.setPointerCapture(e.pointerId)}catch{}});
+canvas.addEventListener('pointermove',e=>{const o=P.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];P.set(e.pointerId,[e.clientX,e.clientY]);if(P.size>1){const[a,b]=[...P.values()],d=hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zg=zoom=max(.35,min(1.3,zoom*pinch/d));pinch=d;wake();return}moved+=hypot(dx,dy);if(moved<7)return;goal[0]=cam[0]-=dx*.009;goal[1]=cam[1]=max(.02,min(1.3,cam[1]+dy*.006));wake()});
+canvas.addEventListener('pointerup',e=>{if(!P.delete(e.pointerId))return;if(moved<7&&!lost){const r=canvas.getBoundingClientRect(),id=pickAt(e.clientX-r.left,e.clientY-r.top);if(id)onPick(...id.split(/:(.*)/s))}});
+canvas.addEventListener('pointercancel',e=>P.delete(e.pointerId));
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;cancelAnimationFrame(raf);raf=0});canvas.addEventListener('webglcontextrestored',()=>{lost=false;init();wake()});
+const ro=new ResizeObserver(wake);ro.observe(canvas);init();
+return{set(s){if(s.view!==view){view=s.view;const V=VIEW[view];goal=V.slice(0,4);while(goal[0]-cam[0]>PI)goal[0]-=2*PI;while(goal[0]-cam[0]<-PI)goal[0]+=2*PI;zg=1}sel=s.tool;pocket=s.pocket;tools=s.tools;layout();wake()},zoom(k){zg=max(.35,min(1.3,zg*k));wake()},spin(a){goal[0]+=a;wake()},reset(){const g=VIEW[view];goal=g.slice(0,4);while(goal[0]-cam[0]>PI)goal[0]-=2*PI;while(goal[0]-cam[0]<-PI)goal[0]+=2*PI;zg=1;wake()},where}};
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+// To change the layout, edit VIEWS and POCKETS. Keep pocket ids the same so saved tools stay in place.
+const VIEWS={out:'Outside',left:'Left side',right:'Right side',front:'Inside front',back:'Inside back'};
+// id: [view, short label, full name, how to get there]. Their shapes are PK in bag3d.js.
+const POCKETS={
+ fzip:['out','Front zip','Front zip pocket','on the outside front, in the small zip pocket near the top'],
+ rings:['out','D-rings','Front D-rings','clipped to the D-rings on the outside front'],
+ fflap:['out','Front flap','Front flap pocket','on the outside front, under the flap at the bottom center'],
+ l1:['left','Left upper','Left side, upper pocket','on the left side, in the upper pocket'],
+ l2:['left','Left lower','Left side, lower pocket','on the left side, in the lower pocket'],
+ r1:['right','Right upper','Right side, upper pocket','on the right side, in the upper pocket'],
+ r2:['right','Right lower','Right side, lower pocket','on the right side, in the lower pocket'],
+ f1:['front','Top left','Inside front, top left','inside the front zipper, top row, left pocket'],
+ f2:['front','Top right','Inside front, top right','inside the front zipper, top row, right pocket'],
+ f3:['front','Middle','Inside front, middle','inside the front zipper, in the wide middle pocket'],
+ f4:['front','Bottom','Inside front, bottom','inside the front zipper, in the deep bottom pocket'],
+ b1:['back','Top left','Inside back, top left','inside the back zipper, top row, left pocket'],
+ b2:['back','Top right','Inside back, top right','inside the back zipper, top row, right pocket'],
+ b3:['back','Middle','Inside back, middle','inside the back zipper, in the wide middle pocket'],
+ b4:['back','Bottom','Inside back, bottom','inside the back zipper, in the deep bottom pocket']};
+const COL={red:'#e5483c',blue:'#3f7fe0',yellow:'#f2cf3a',orange:'#f08a35',green:'#4fae62',black:'#15181b',silver:'#c3cad0'};
+let db=null,ready=false,tools={},chk={on:false,found:[],missing:[],at:0},S={v:'front',p:'f1',t:null},editId=null,undoFn=null,tm;
+const list=()=>Object.values(tools).sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true})),inP=p=>list().filter(t=>t.pocket===p),missing=t=>!chk.on&&chk.missing.includes(t.id),found=t=>chk.on&&chk.found.includes(t.id);
+const say=t=>`The ${t.name} ${missing(t)?"goes":"is"} in my tool bag, ${POCKETS[t.pocket]?.[3]||'pocket not set'}.${t.note?' '+t.note+'.':''}`;
+function toast(m,u){$('tt').textContent=m;undoFn=u||null;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,u?7000:3000)}
+let q=Promise.resolve();
+function save(path,data){if(!db)return toast("Can't save right now");q=q.then(()=>data?db.doc(path).set(data):db.doc(path).delete()).catch(()=>toast("That didn't save. Check your signal and try again."))}
+const saveChk=()=>save('check/bag',{on:chk.on,found:[...chk.found],missing:[...chk.missing],at:chk.at});
+const setTool=t=>{tools[t.id]=t;save('tools/'+t.id,{name:t.name,pocket:t.pocket,color:t.color,note:t.note});draw()};
+
+let bag=null;
+function paint(where){for(const b of $('tags').children){const p=where(b.dataset.p);b.style.visibility=p?'':'hidden';if(p)b.style.transform=`translate(${p[0]}px,${p[1]}px) translate(-50%,-50%)`}
+ const p=S.t&&where(S.t,true),g=$('tag');g.hidden=!p;if(p){const w=g.offsetWidth/2+4;g.style.transform=`translate(${Math.max(w,Math.min($('box').clientWidth-w,p[0]))}px,${Math.max(18,p[1])}px) translate(-50%,-50%)`}}
+function map(){
+ $('tags').innerHTML=Object.entries(POCKETS).filter(([,p])=>p[0]===S.v).map(([id,[,s,n]])=>{const ts=inP(id),ms=ts.filter(missing).length,fd=ts.filter(found).length;
+  return `<button data-p="${id}" data-k="p${id}" aria-label="${n}, ${ts.length} tools" aria-pressed="${S.p===id}">${s} ${chk.on?fd+'/'+ts.length:ms?`<span class="m">${ms} missing</span>`:ts.length}</button>`}).join('');
+ $('tag').textContent=tools[S.t]?.name||'';$('open').textContent=S.v==='front'||S.v==='back'?'Close bag':'Open bag';
+ bag?.set({view:S.v,pocket:S.p,tool:S.t,tools:list().map(t=>({id:t.id,name:t.name,pocket:t.pocket,hex:COL[t.color]||COL.silver,missing:missing(t),found:found(t)}))})}
+const toggle=i=>{chk={...chk,found:chk.found.includes(i)?chk.found.filter(x=>x!==i):[...chk.found,i]};saveChk()};
+const row=(t,pre)=>`<div class="t${found(t)?' f':''}${S.t===t.id&&pre==='a'?' hit':''}"><button class="n" data-t="${esc(t.id)}" data-k="${pre+esc(t.id)}" ${chk.on?`aria-pressed="${found(t)}"`:''}>${chk.on?`<span class="k">${found(t)?'✓':''}</span>`:''}${esc(t.name)}${missing(t)?' <span class="m">Missing</span>':''}${t.note?`<small>${esc(t.note)}</small>`:''}</button>${missing(t)?`<button data-f="${esc(t.id)}">Found it</button>`:''}${chk.on?'':`<button class="e" data-e="${esc(t.id)}" aria-label="Edit ${esc(t.name)}">Edit</button>`}</div>`;
+function hits(){const s=$('q').value.trim().toLowerCase().split(/\s+/).filter(Boolean),r=s.length?list().filter(t=>s.every(w=>(t.name+' '+(t.note||'')+' '+(POCKETS[t.pocket]?.[2]||'')).toLowerCase().includes(w))).slice(0,8):[];
+ $('hits').innerHTML=r.map(t=>`<button data-go="${esc(t.id)}">${esc(t.name)}<small>${esc(POCKETS[t.pocket]?.[2])}</small></button>`).join('')||(s.length?'<p>No tool by that name.</p>':'')}
+function draw(){
+ const k=document.activeElement?.dataset?.k,n=list().length,ms=list().filter(missing).length;
+ if(ready)$('sum').textContent=n?`${n} tools, ${ms?ms+' missing':chk.at?'none missing at last check':'not checked yet'}`:'No tools yet. Tap Add tool to start.';
+ $('tabs').innerHTML=Object.entries(VIEWS).map(([v,l])=>`<button data-v="${v}" data-k="v${v}" aria-pressed="${S.v===v}">${l}</button>`).join('');
+ map();
+ const p=POCKETS[S.p],ts=inP(S.p),t=tools[S.t];
+ $('panel').innerHTML=`<h2>${p[2]}</h2><p>${p[3][0].toUpperCase()+p[3].slice(1)}.</p><div class="rows">${ts.map(t=>row(t,'a')).join('')||(ready?'<p>Nothing in here.</p>':'')}</div>`+(t&&t.pocket===S.p&&!chk.on?`<div id="say"><p>${esc(say(t))}</p><button class="main" data-c="${esc(t.id)}">Copy directions</button></div>`:'');
+ $('groups').innerHTML=Object.entries(POCKETS).map(([id,p])=>{const ts=inP(id);return ts.length?`<div><h3>${p[2]}</h3><div class="rows">${ts.map(t=>row(t,'b')).join('')}</div></div>`:''}).join('');
+ $('check').hidden=!chk.on;$('start').hidden=chk.on;$('prog').textContent=`${list().filter(found).length} of ${n} found`;
+ hits();if(k)document.querySelector(`[data-k="${CSS.escape(k)}"]`)?.focus({preventScroll:true})}
+function go(id){const t=tools[id];if(!t||!POCKETS[t.pocket])return;S={v:POCKETS[t.pocket][0],p:t.pocket,t:id};$('q').value='';draw();$('stage').scrollIntoView({block:'start'})}
+function edit(id,vals){editId=id;const t=vals||tools[id]||{name:'',pocket:S.p,color:'silver',note:''};$('dt').textContent=id?'Edit tool':'Add tool';$('fn').value=t.name;$('fp').value=t.pocket;$('fc').value=t.color;$('fo').value=t.note||'';$('del').hidden=!id;$('dlg').showModal()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-v],[data-p],[data-t],[data-f],[data-e],[data-go],[data-c]');if(!b)return;const d=b.dataset;
+ if(d.v)show(d.v);
+ else if(d.p)S={...S,p:d.p,t:null},draw();
+ else if(d.go)go(d.go);
+ else if(d.e)edit(d.e);
+ else if(d.f)chk={...chk,missing:chk.missing.filter(x=>x!==d.f)},saveChk(),draw();
+ else if(d.t&&chk.on)toggle(d.t),draw();
+ else if(d.t)b.closest('#panel')?(S.t=S.t===d.t?null:d.t,draw()):go(d.t);
+ else if(d.c)navigator.clipboard.writeText(say(tools[d.c])).then(()=>toast('Copied. Paste it in a text.'),()=>toast("Couldn't copy. Press and hold the text instead."))});
+const show=v=>{S={v,p:Object.keys(POCKETS).find(p=>POCKETS[p][0]===v),t:null};draw()};
+$('open').onclick=()=>show(S.v==='front'||S.v==='back'?'out':'front');$('zi').onclick=()=>bag?.zoom(.8);$('zo').onclick=()=>bag?.zoom(1.25);
+function pick(kind,id){if(kind==='lid')return S.v===id?0:show(id);if(kind==='p'){S={v:POCKETS[id][0],p:id,t:null};return draw()}const t=tools[id];if(!t)return;S={v:POCKETS[t.pocket][0],p:t.pocket,t:chk.on?null:S.t===id?null:id};if(chk.on)toggle(id);draw()}
+$('q').addEventListener('input',hits);
+$('start').onclick=()=>{if(!list().length)return toast('Add a tool first');const old=chk;chk={on:true,found:[],missing:[...old.missing],at:old.at};S.t=null;saveChk();draw()};
+$('stop').onclick=()=>{chk={...chk,on:false,found:[]};saveChk();draw()};
+$('done').onclick=()=>{const m=list().filter(t=>!chk.found.includes(t.id)).map(t=>t.id);chk={on:false,found:[],missing:m,at:Date.now()};saveChk();draw();toast(m.length?m.length+' missing':'Everything is here');if(m.length)go(m[0])};
+$('add').onclick=()=>edit(null);$('no').onclick=()=>$('dlg').close();
+$('ed').onsubmit=e=>{e.preventDefault();const name=$('fn').value.trim();if(!name)return;const id=editId||'t'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);$('dlg').close();setTool({id,name,pocket:$('fp').value,color:$('fc').value,note:$('fo').value.trim()});go(id)};
+$('del').onclick=()=>{const t=tools[editId];$('dlg').close();if(!t)return;delete tools[t.id];save('tools/'+t.id,null);S.t=null;draw();toast('Deleted '+t.name,()=>setTool(t))};
+$('undo').onclick=()=>{$('toast').hidden=true;undoFn?.()};
+$('fp').innerHTML=Object.entries(POCKETS).map(([i,p])=>`<option value="${i}">${p[2]}</option>`).join('');
+$('fc').innerHTML=Object.keys(COL).map(c=>`<option value="${c}">${c[0].toUpperCase()+c.slice(1)}</option>`).join('');
+try{bag=window.Bag3D($('map'),{onPick:pick,onFrame:paint})}catch(e){console.error(e)}
+if(!bag){$('box').hidden=true;$('hint').textContent="This browser can't show the 3D bag. The pocket lists below still work."}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({S,q:$('q').value,ed:$('dlg').open?{id:editId,name:$('fn').value,pocket:$('fp').value,color:$('fc').value,note:$('fo').value}:null}));
+const boot=d=>{if(d?.S&&POCKETS[d.S.p]&&VIEWS[d.S.v])S=d.S;if(d?.q)$('q').value=d.q;draw();if(d?.ed)edit(d.ed.id,d.ed)};
+hot?.ready?hot.ready(boot):boot(hot?.data);
+const fail=()=>{if(!ready)$('sum').textContent="Couldn't load your saved tools. Check your signal, then reopen the page."},timer=setTimeout(fail,10000);
+(async()=>{db=await window.claude?.use?.('db')||null;if(!db)return fail();
+ db.collection('tools').onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;clearTimeout(timer);ready=true;tools={};s.docs.forEach(d=>{const x=d.data();tools[d.id]={id:d.id,name:String(x.name||''),pocket:x.pocket,color:x.color,note:x.note||''}});draw()},fail);
+ db.doc('check/bag').onSnapshot(s=>{if(s.exists){const x=s.data();chk={on:!!x.on,found:[...x.found||[]],missing:[...x.missing||[]],at:x.at||0};draw()}},()=>{});
+})().catch(fail);
+}
+</script></body></html>
