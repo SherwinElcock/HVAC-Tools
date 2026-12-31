@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>3-D Transformer</title>
+<meta name="claude:search" content="A 3D 240V to 24V step-down control transformer you can meter. Put the red and black leads on any terminal to read volts or ohms, turn the disconnect on and off, call for cooling or heating, switch the 208 and 240 taps, add load, and practice finding blown fuses, open windings and a shorted contactor coil. Dark page.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{--bg:#11171b;--card:#1b242a;--line:#34424a;--ink:#edf2f3;--dim:#a9b7bd;--y:#ffd43b;--hot:#ff8a70;--cold:#6cc4f5;--ok:#7fdc9a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}h1{font-size:34px;line-height:1.05}h2{font-size:23px;line-height:1.2}h3{font-size:18px;line-height:1.25}
+button,select{font:inherit;font-weight:600;color:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--card);padding:0 14px;cursor:pointer}[aria-pressed=true]{background:var(--y);border-color:var(--y);color:#1c1900}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--cold);outline-offset:2px}.w{max-width:1160px;margin:auto;padding:0 16px}[hidden]{display:none!important}
+header{padding:8px 16px 14px!important}.home{display:inline-flex;align-items:center;min-height:44px;margin-bottom:4px;color:var(--cold);text-decoration:none}.home:hover{text-decoration:underline}header p{color:var(--dim);margin-top:8px;max-width:64ch}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}.seg button{padding:2px 6px;font-size:15px;line-height:1.15}
+#box{position:relative;height:clamp(420px,112vw,640px);margin:8px -16px 0;overflow:hidden}#c{display:block;width:100%;height:100%;touch-action:pan-y;cursor:grab}
+#ln{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}#ln line{stroke:#edf2f3;stroke-opacity:.55;stroke-width:1.2}#ln circle{fill:var(--y)}
+#tags button{position:absolute;left:0;top:0;min-height:28px;padding:2px 8px;font-size:13px;line-height:1.2;border-radius:6px;background:#0b1013e6;border-color:#4a5a63;color:var(--ink);white-space:nowrap}#tags .r{background:#e8372c;border-color:#e8372c;color:#fff}#tags .b{background:#000;border-color:#fff}#tags [aria-pressed=true]{background:var(--y);color:#1c1900;border-color:var(--y)}
+#mini{position:absolute;right:8px;top:8px;background:#c5d2bd;color:#10150e;border-radius:8px;padding:2px 12px;font-size:26px;font-weight:700;line-height:1.3;font-variant-numeric:tabular-nums}#mini small{font-size:14px;font-weight:600}@media(min-width:820px){#mini{display:none}}@media(max-width:480px){#views button{font-size:14px;padding:2px}}
+#ctl{display:flex;flex-wrap:wrap;gap:8px;padding:10px 0 14px}#ctl .z{min-width:44px}#ctl .z:first-of-type{margin-left:auto}
+#side{display:grid;gap:22px;background:var(--card);margin:0 -16px;padding:18px 16px 24px}#side button,#side select{background:#26323a}#side [aria-pressed=true]{background:var(--y)}
+#dmm{background:#0c1114;border:2px solid var(--y);border-radius:14px;padding:14px}
+#lcd{display:flex;align-items:baseline;justify-content:space-between;gap:10px;background:#c5d2bd;color:#10150e;border-radius:8px;padding:6px 14px;font-variant-numeric:tabular-nums}#num{font-size:46px;font-weight:700;line-height:1.1;white-space:nowrap}#unit{font-weight:600}
+#dmm .seg{margin-top:10px}.lead{text-align:left;line-height:1.2!important;padding:6px 10px!important;border-width:2px}.lead span{display:block;font-size:13px;font-weight:500}.lead.next{border-color:var(--y)}#lr span{color:#ff9d94}#lb span{color:var(--dim)}
+#hint{font-size:14px;color:var(--dim);margin-top:8px}#say p{margin-top:6px}#say .ok{color:var(--ok);font-weight:600}#say .bad{color:var(--hot);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chips button{font-size:15px;padding:0 12px}
+.row{margin-top:12px}.row>span,.row>label{display:block;font-size:14px;color:var(--dim);margin-bottom:5px}#va{width:100%;height:36px;margin:0;accent-color:var(--y);display:block}select{width:100%}
+.io{display:grid;grid-template-columns:1fr 1fr;gap:4px 20px;margin-top:8px}.io dt{color:var(--dim);font-size:14px}.io dd{font-weight:600;font-size:20px;line-height:1.25;font-variant-numeric:tabular-nums}.io dd small{display:block;font-size:14px;font-weight:400;color:var(--dim)}.io .in dd{color:#ffbf52}.io .out dd{color:var(--cold)}#ionote{margin-top:10px}
+@media(min-width:820px){#main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:0 32px;align-items:start}#left{position:sticky;top:8px}#box{margin:8px 0 0;height:min(640px,calc(100vh - 150px));min-height:420px}#side{margin:0;border-radius:12px;padding:20px}}
+#more{padding-top:28px;padding-bottom:48px}#more ul{list-style:none;margin:12px 0 28px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:0 32px}#more li{border-top:1px solid var(--line);padding:11px 0;color:var(--dim)}#more li b{display:block;color:var(--ink);font-weight:600}
+#list li{padding:0!important}#list button{width:100%;color:var(--ink);text-align:left;background:none;border:0;border-radius:0;padding:10px 0;line-height:1.35}#list span{display:block;font-weight:400;color:var(--dim);font-size:15px}
+</style></head><body>
+<header class="w"><a class="home" href="index.html">← HVAC Tools</a><h1>3-D Transformer</h1><p>240V comes in, 24V goes out to run the controls. Tap any two terminals to put your meter leads on them.</p></header>
+<div class="w" id="main"><div id="left"><div class="seg" id="views" role="group" aria-label="View"><button data-v="whole">Whole circuit</button><button data-v="source">240V in</button><button data-v="xfmr">Transformer</button><button data-v="low">24V side</button></div>
+<div id="box"><canvas id="c" role="img" aria-label="3D transformer wired between a 240 volt disconnect and a 24 volt control circuit"></canvas><svg id="ln" aria-hidden="true"></svg><div id="tags"></div><div id="mini" aria-hidden="true"></div></div>
+<div id="ctl"><button data-m="meter">Meter</button><button data-m="parts">Parts</button><button id="play">Pause</button><button class="z" id="zo" aria-label="Zoom out">−</button><button class="z" id="zi" aria-label="Zoom in">+</button></div></div>
+<div id="side">
+<section id="info" aria-live="polite" hidden></section>
+<section id="meter"><div id="dmm"><div id="lcd" role="status"><span id="num"></span><span id="unit"></span></div>
+<div class="seg" role="group" aria-label="Meter setting"><button data-o="v">Volts AC</button><button data-o="o">Ohms</button></div>
+<div class="seg"><button class="lead" id="lr"></button><button class="lead" id="lb"></button></div><p id="hint"></p></div>
+<div id="say" aria-live="polite"></div><div class="chips" id="quick" role="group" aria-label="Quick checks"></div></section>
+<section><h3>Run it</h3>
+<div class="row"><span>Disconnect</span><div class="seg" role="group" aria-label="Disconnect"><button data-s="on" data-k="1">On</button><button data-s="on" data-k="">Off</button></div></div>
+<div class="row"><span>Thermostat is calling for</span><div class="seg" role="group" aria-label="Thermostat call"><button data-s="call" data-k="off">Nothing</button><button data-s="call" data-k="cool">Cooling</button><button data-s="call" data-k="heat">Heating</button></div></div>
+<div class="row"><span>Building power</span><div class="seg" role="group" aria-label="Building power"><button data-s="sup" data-k="240">240V</button><button data-s="sup" data-k="208">208V</button></div></div>
+<div class="row"><span>L1 is wired to</span><div class="seg" role="group" aria-label="Primary tap"><button data-s="tap" data-k="240">240 tap</button><button data-s="tap" data-k="208">208 tap</button></div></div>
+<div class="row"><label for="va">Other 24V stuff, like a board or economizer: <b id="vat"></b></label><input id="va" type="range" min="0" max="60" step="5"></div>
+<div class="chips"><button id="newfuse">Put in a new 24V fuse</button></div></section>
+<section><h3>In and out right now</h3><div class="io"><dl class="in"><dt>Going in</dt><dd id="iv"></dd></dl><dl class="out"><dt>Coming out</dt><dd id="ov"></dd></dl></div><p id="ionote"></p></section>
+<section><h3>Break something</h3><div id="brk"></div></section>
+</div></div>
+<section id="more" class="w"><h2>All the parts</h2><ul id="list"></ul>
+<h2>How it makes 24V</h2><ul>
+<li><b>Two coils that never touch</b>240V pushes current back and forth through the primary. That makes a magnetic field in the steel core.</li>
+<li><b>The field makes voltage in the other coil</b>The field keeps flipping, and that creates voltage in the secondary. It only works on AC.</li>
+<li><b>Turns set the voltage</b>The primary has 10 turns for every 1 on the secondary, so 240 ÷ 10 = 24.</li>
+<li><b>Volts go down, available amps go up</b>A 40 VA transformer at full load pulls 0.17A at 240V and gives 1.67A at 24V.</li>
+<li><b>Why you'll see 26 or 27</b>The 24V rating is at full load. With less load, it's normal for the output to sit a little high.</li></ul>
+<h2>On a call</h2><ul>
+<li><b>Start at the output</b>No 24V? Check the primary next. Right voltage in and nothing out means the transformer is bad.</li>
+<li><b>Find out what killed it</b>A shorted 24V wire or coil is a common cause. Ohm the loads before you power up a new one.</li>
+<li><b>Check the tap</b>On a 208V building, wire it to the 208 tap. On the 240 tap, the 24V side runs low and contactors can chatter.</li>
+<li><b>Add up the VA</b>Divide VA by 24 to get the most amps it can give. Added controls can push it over.</li></ul></section>
+<script>
+// 3D step-down transformer wired from a disconnect to a 24V control circuit. Plain WebGL2, no library.
+window.Transformer3D=function(canvas,{onFrame,onPick}){
+const PI=Math.PI,{sin,cos,abs,min,max,hypot}=Math;
+/* ---------- matrices (column-major) ---------- */
+const I=()=>[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
+const mul=(a,b)=>{const o=[];for(let c=0;c<4;c++)for(let r=0;r<4;r++)o.push(a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3]);return o};
+const T=(x,y,z)=>[1,0,0,0,0,1,0,0,0,0,1,0,x,y,z,1],Sc=(x,y=x,z=x)=>[x,0,0,0,0,y,0,0,0,0,z,0,0,0,0,1];
+const RX=a=>[1,0,0,0,0,cos(a),sin(a),0,0,-sin(a),cos(a),0,0,0,0,1],RY=a=>[cos(a),0,-sin(a),0,0,1,0,0,sin(a),0,cos(a),0,0,0,0,1],RZ=a=>[cos(a),sin(a),0,0,-sin(a),cos(a),0,0,0,0,1,0,0,0,0,1];
+const M=(...m)=>m.reduce(mul),pt=(m,[x,y,z])=>[0,1,2,3].map(r=>m[r]*x+m[4+r]*y+m[8+r]*z+m[12+r]);
+const sub=(a,b)=>a.map((v,i)=>v-b[i]),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],norm=a=>{const l=hypot(...a)||1;return a.map(v=>v/l)},cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const look=(e,c,u=[0,1,0])=>{const z=norm(sub(e,c)),x=norm(cross(u,z)),y=cross(z,x);return[x[0],y[0],z[0],0,x[1],y[1],z[1],0,x[2],y[2],z[2],0,-dot(x,e),-dot(y,e),-dot(z,e),1]};
+const persp=(f,a,n,r)=>{const t=1/Math.tan(f/2);return[t/a,0,0,0,0,t,0,0,0,0,(r+n)/(n-r),-1,0,0,2*r*n/(n-r),0]},ortho=(s,n,f)=>[1/s,0,0,0,0,1/s,0,0,0,0,2/(n-f),0,0,0,(f+n)/(n-f),1];
+/* ---------- shapes: each returns [[pos,normal],...] triangles ---------- */
+const rrect=(w,h,r,cx=0,cy=0,rb=r,n=7)=>{const o=[];[[1,1,0,r],[-1,1,1,r],[-1,-1,2,rb],[1,-1,3,rb]].forEach(([sx,sy,q,R])=>{for(let i=0;i<=n;i++){const a=(q+i/n)*PI/2;o.push([cx+sx*(w/2-R)+R*cos(a),cy+sy*(h/2-R)+R*sin(a)])}});return o};
+const circ=(r,n=28,cx=0,cy=0)=>Array.from({length:n},(_,i)=>[cx+r*cos(i/n*2*PI),cy+r*sin(i/n*2*PI)]);
+const vn=p=>p.map((c,i)=>{let a=p[(i+p.length-1)%p.length],b=p[(i+1)%p.length];const f=(u,v)=>norm([v[1]-u[1],u[0]-v[0]]),A=f(a,c),B=f(c,b);return norm([A[0]+B[0],A[1]+B[1]])});
+function prism(p,z0,z1,b=.06,hole){const o=[],n=vn(p),N=p.length,q=(a,c,d,e,na,nc,nd,ne)=>o.push([a,na],[c,nc],[d,nd],[a,na],[d,nd],[e,ne]);
+ const wall=(P,Nn,s,b)=>{const R=[[b,z0,-.7],[0,z0+b,0],[0,z1-b,0],[b,z1,.7]];for(let k=0;k<3;k++)for(let i=0;i<N;i++){const j=(i+1)%N,g=(i,r)=>[P[i][0]-Nn[i][0]*s*r[0],P[i][1]-Nn[i][1]*s*r[0],r[1]],m=(i,r)=>norm([Nn[i][0]*s,Nn[i][1]*s,k===1?0:k?.8:-.8]),A=R[k],B=R[k+1];s>0?q(g(i,A),g(j,A),g(j,B),g(i,B),m(i),m(j),m(j),m(i)):q(g(j,A),g(i,A),g(i,B),g(j,B),m(j),m(i),m(i),m(j))}};
+ wall(p,n,1,b);const ins=(P,Nn,s)=>P.map((c,i)=>[c[0]-Nn[i][0]*b*s,c[1]-Nn[i][1]*b*s]),O=ins(p,n,1),U=[0,0,1],D=[0,0,-1];
+ if(hole){const hn=vn(hole);wall(hole,hn,-1,b);const H=ins(hole,hn,-1);for(let i=0;i<N;i++){const j=(i+1)%N;q([...O[i],z1],[...O[j],z1],[...H[j],z1],[...H[i],z1],U,U,U,U);q([...O[j],z0],[...O[i],z0],[...H[i],z0],[...H[j],z0],D,D,D,D)}}
+ else{const c=O.reduce((s,v)=>[s[0]+v[0]/N,s[1]+v[1]/N],[0,0]);for(let i=0;i<N;i++){const j=(i+1)%N;o.push([[...c,z1],U],[[...O[i],z1],U],[[...O[j],z1],U],[[...c,z0],D],[[...O[j],z0],D],[[...O[i],z0],D])}}
+ return o}
+const box=(w,h,d,r=.12,b=.06)=>prism(rrect(w,h,r,0,0,r,3),-d/2,d/2,b);
+function lathe(P,n=20){const o=[];for(let k=0;k<P.length-1;k++){const[r0,y0]=P[k],[r1,y1]=P[k+1],l=hypot(r1-r0,y1-y0)||1,nr=abs(y1-y0)/l,ny=(r0-r1)/l*Math.sign(y1-y0||1);const s=y1>=y0?1:-1,fy=y1===y0?(r0>r1?1:-1):ny*s;for(let i=0;i<n;i++){const a=i/n*2*PI,b=(i+1)/n*2*PI,g=(r,y,t)=>[r*sin(t),y,r*cos(t)],m=t=>norm([nr*sin(t),fy,nr*cos(t)]);const q=[[g(r0,y0,a),m(a)],[g(r0,y0,b),m(b)],[g(r1,y1,b),m(b)],[g(r1,y1,a),m(a)]];o.push(q[0],q[1],q[2],q[0],q[2],q[3])}}return o}
+const cyl=(r,y0,y1,n=16,b=min(.05,r/3))=>lathe([[0,y0],[r-b,y0],[r,y0+b],[r,y1-b],[r-b,y1],[0,y1]],n);
+function tube(p,rad,n=10){const R=i=>Array.isArray(rad)?rad[i]:rad,o=[];let ring=[];p.forEach((c,i)=>{const d=norm(sub(p[min(i+1,p.length-1)],p[max(i-1,0)])),u=norm(cross(abs(d[2])>.9?[0,1,0]:[0,0,1],d)),v=cross(d,u),r=[];for(let k=0;k<n;k++){const a=k/n*2*PI,m=u.map((x,q)=>x*cos(a)+v[q]*sin(a));r.push([c.map((x,q)=>x+m[q]*R(i)),m])}ring.push(r)});
+ for(let i=0;i<p.length-1;i++)for(let k=0;k<n;k++){const j=(k+1)%n,a=ring[i][k],b=ring[i][j],c=ring[i+1][j],d=ring[i+1][k];o.push(a,b,c,a,c,d)}
+ [[0,-1],[p.length-1,1]].forEach(([i,s])=>{const d=norm(sub(p[min(i+1,p.length-1)],p[max(i-1,0)])).map(x=>x*s),t=p[i].map((x,q)=>x+d[q]*R(i)*.5);for(let k=0;k<n;k++){const a=ring[i][k],b=ring[i][(k+1)%n];o.push([t,d],a,b)}});return o}
+const arc=(R,a0,a1,n=20,cx=0,cy=0)=>Array.from({length:n+1},(_,i)=>{const a=a0+(a1-a0)*i/n;return[cx+R*cos(a),cy+R*sin(a),0]});
+const curve=(p,n=5)=>{const o=[];for(let i=0;i<p.length-1;i++)for(let k=0;k<n;k++){const t=k/n,g=j=>p[max(0,min(p.length-1,j))],a=g(i-1),b=g(i),c=g(i+1),d=g(i+2);o.push(b.map((_,q)=>.5*(2*b[q]+(c[q]-a[q])*t+(2*a[q]-5*b[q]+4*c[q]-d[q])*t*t+(3*b[q]-a[q]-3*c[q]+d[q])*t**3)))}o.push(p.at(-1));return o};
+/* ---------- part builder ---------- */
+const hex=h=>[1,3,5].map(i=>(parseInt(h.slice(i,i+2),16)/255)**2.2);
+const PL=0,FA=1,ME=2,WO=3,GL=4; // plastic, fabric, metal, wood floor, glowing
+class Part{constructor(){this.v=[]}add(g,c,k=PL,m=I()){const C=hex(c);for(const[p,n]of g){const P=pt(m,p),N=norm([0,1,2].map(r=>m[r]*n[0]+m[4+r]*n[1]+m[8+r]*n[2]));this.v.push(P[0],P[1],P[2],N[0],N[1],N[2],C[0],C[1],C[2],k)}return this}}
+const VS=`#version 300 es
+layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=2)in vec4 c;uniform mat4 V,W,L;out vec3 P,N,O;out vec4 C,H;void main(){vec4 w=W*vec4(p,1);P=w.xyz;O=p;N=mat3(W)*n;C=c;H=L*w;gl_Position=V*w;}`;
+const FS=`#version 300 es
+precision highp float;precision highp sampler2DShadow;in vec3 P,N,O;in vec4 C,H;uniform vec3 E,D,G;uniform vec4 K;uniform float X,A;uniform sampler2DShadow Z;out vec4 o;
+float h(vec2 v){return fract(sin(dot(v,vec2(12.98,78.23)))*43758.5);}
+float nz(vec2 v){vec2 i=floor(v),f=fract(v);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+void main(){if(X>.5){vec2 g=floor(gl_FragCoord.xy/3.);if(mod(g.x+g.y,2.)<1.)discard;}
+vec3 n=normalize(N),v=normalize(E-P);if(dot(n,v)<0.)n=-n;vec3 a=C.rgb;float m=C.a,sp=.35,gl=40.;
+if(m>.5&&m<1.5){vec3 q=abs(n);vec2 u=q.z>.6?O.xy:q.x>.6?O.zy:O.xz;u*=9.;float fw=fwidth(u.x)+fwidth(u.y);float w=sin(u.x*6.28)*sin(u.y*6.28);a*=1.+.28*w*clamp(1.-fw*1.2,0.,1.);a*=.9+.2*nz(u*.13);sp=.06;gl=8.;}
+if(m>1.5&&m<2.5){sp=1.1;gl=60.;}
+if(m>2.5&&m<3.5)sp=.03;
+float d=max(dot(n,D),0.),s=0.;vec3 q=H.xyz/H.w*.5+.5;q.z-=.0022;for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++)s+=texture(Z,vec3(q.xy+vec2(i,j)*.0011,q.z));s/=9.;if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)s=1.;
+vec3 hl=normalize(D+v);float f=pow(1.-max(dot(n,v),0.),3.);
+vec3 c=a*(vec3(1.,.95,.88)*d*s*2.1+mix(vec3(.38,.27,.2),vec3(.72,.76,.82),n.y*.5+.5)*.8);c+=sp*pow(max(dot(n,hl),0.),gl)*s*vec3(1.,.96,.9);
+if(m>1.5&&m<2.5){vec3 r=reflect(-v,n);c+=a*(.25+.6*smoothstep(-.2,.9,r.y));}else c+=f*.05;
+if(m>3.5)c=a*1.6;
+c=mix(c,K.rgb*(.55+.6*d*s+.3),K.a);
+c=pow(c/(c*.25+.86),vec3(1./2.2));if(m>2.5&&m<3.5)c=mix(c,G,smoothstep(12.,34.,length(P.xz)));o=vec4(c,A>.99?1.:clamp(A+f*.55,0.,.9));}`;
+const FP=`#version 300 es
+precision highp float;uniform vec3 Q;out vec4 o;void main(){o=vec4(Q,1);}`;
+
+const face=RX(PI/2),IR='#59636b',IR2='#79848c',DK='#1b2024',ST='#c9cfd4',BR='#b98a3e',HOT=hex('#ff5236'),WARM=hex('#ff9a4a'),COLD=hex('#2f8dff'),COOL=hex('#7fd0ff');
+
+const PLATE='#77828a',BK='#22272b',GD='#5c676f',WH='#e9ecec',CU='#c77f4a',YE='#f2c62f',RD='#ff4b3e',BL='#3f9bff',L1C='#15191c',L2C='#a8322c';
+const bend=(p,r=.45)=>{const o=[];let c=p[0];const n=(u,v)=>{const l=hypot(...sub(v,u)),k=max(1,Math.ceil(l/.5));for(let j=0;j<k;j++)o.push(u.map((x,q)=>x+(v[q]-x)*j/k))};for(let i=1;i<p.length;i++){const a=p[i],b=p[i+1];if(!b){n(c,a);o.push(a);break}const lu=hypot(...sub(a,c)),lv=hypot(...sub(b,a)),R=min(r,lu*.5,lv*.5),A=a.map((x,q)=>x+(c[q]-x)/lu*R),B=a.map((x,q)=>x+(b[q]-x)/lv*R);n(c,A);for(let k=0;k<6;k++){const t=k/6,s=1-t;o.push(a.map((x,q)=>s*s*A[q]+2*s*t*x+t*t*B[q]))}c=B}return o};
+/* ---------- where every meter point sits ---------- */
+const PT={A:[-7.4,17.1,1.9],B:[-5.2,17.1,1.9],L1:[-7.4,11.3,1.9],L2:[-5.2,11.3,1.9],G:[-8.5,13.2,1.3],P240:[-2,16.1,1.9],P208:[-2,14.6,1.9],COM:[-2,10.9,1.9],S1:[8.9,15.2,1.9],S2:[8.9,11.8,1.9],R:[9.9,5.7,1.6],Y:[1.35,3.4,1.7],C:[-2.95,3.4,1.7],W:[-5.75,5.2,2.2],T1:[-1.6,1.3,2.2],T2:[0,1.3,2.2]};
+/* ---------- wires: the same paths carry the moving dots ---------- */
+const at=(k,dz=-.35)=>[PT[k][0],PT[k][1],PT[k][2]+dz];
+const WR={
+ inA:[L1C,[[-7.4,21.5,1.5],at('A')],.17],inB:[L2C,[[-5.2,21.5,1.5],at('B')],.17],
+ p240:[L1C,[at('L1'),[-7.4,10,1.5],[-3.2,10,1.5],[-3.2,16.1,1.5],at('P240')],.13],p208:[L1C,[at('L1'),[-7.4,10,1.5],[-3.2,10,1.5],[-3.2,14.6,1.5],at('P208')],.13],pcom:[L2C,[at('L2'),[-5.2,10.7,.9],[-3,10.7,.9],[-2.6,10.9,1.4],at('COM')],.13],
+ k1:[L1C,[at('L1'),[-7.4,9,1.2],[-1.6,9,1.2],[-1.6,5.6,1.9]],.17],k2:[L2C,[at('L2'),[-5.2,8.1,.8],[0,8.1,.8],[0,5.6,1.9]],.17],
+ t1:[L1C,[at('T1'),[-1.6,-1.6,1.8]],.17],t2:[L2C,[at('T2'),[0,-1.6,1.8]],.17],
+ s1:[RD,[at('S1'),[9.9,15.2,1.5],[9.9,8.5,1.2]],.12],s2:[BL,[at('S2'),[8.3,11.4,.9],[8.3,.1,.7],[-3.5,.1,.7],[-3.5,3.4,1],at('C')],.12],
+ gc:[BL,[[-3.5,.1,.7],[-9.4,.1,.7],[-9.4,5.2,1.4],[-8.2,5.2,1.9]],.12],
+ r:[RD,[at('R'),[9.9,4.6,1.2],[7.1,4.6,1]],.12],
+ y:[YE,[[3.6,3.4,.9],[2.3,3.4,1.1],at('Y')],.12],w:['#f4f1e6',[[4.6,5,.8],[4.6,6.6,.6],[-4.6,6.6,.6],[-4.6,5.2,1.6],at('W')],.12]};
+for(const k in WR)WR[k][1]=bend(WR[k][1]);
+const LX=.5,RXX=6.3,CZ=2.4;
+const helix=(x,r,y0,y1,n,s)=>Array.from({length:n*s+1},(_,i)=>{const a=i/s*2*PI+PI*1.5;return[x+r*sin(a),y0+(y1-y0)*i/(n*s),CZ+r*cos(a)]});
+function parts(){const P={},p=n=>P[n]??=new Part,scr=(k,c='#c9a24a')=>{const[x,y,z]=PT[k];return[[cyl(.34,-.45,0,20),c,ME,M(T(x,y,z),face)],[box(.42,.08,.05,.02,.01),'#6d5620',PL,T(x,y,z+.01)]]},put=(n,k,c)=>scr(k,c).forEach(a=>p(n).add(...a));
+ p('panel').add(box(22,24,.3,.4),PLATE,PL,T(.3,9.6,-.15));
+ // disconnect: fused, cover off
+ const d=p('disconnect');d.add(prism(rrect(5.4,8.4,.3),0,1.6,.05,rrect(5,8,.2)),'#a4adb3',PL,T(-6.3,14.2,0));d.add(box(4.6,1.5,.7,.1),BK,PL,T(-6.3,17,.75));d.add(box(4.6,1.3,.7,.1),BK,PL,T(-6.3,11.4,.75));
+ ['A','B','L1','L2'].forEach(k=>put('disconnect',k,'#b9c0c5'));
+ const pu=p('pull');pu.add(box(3.6,1.5,.8,.12),'#2b3136',PL,T(-6.3,15.4,1.3)).add(box(1.9,.45,.5,.12),'#d9443a',PL,T(-6.3,15.4,1.95));
+ const lf=p('linefuses');[-7.4,-5.2].forEach(x=>{lf.add(cyl(.42,12.5,14.3,22),'#d9c79a',PL,T(x,0,1.3));lf.add(cyl(.45,12.3,12.7,22),BR,ME,T(x,0,1.3));lf.add(cyl(.45,14.1,14.5,22),BR,ME,T(x,0,1.3))});
+ put('ground','G','#3fae62');
+ // laminated core
+ const c=p('core');for(let i=0;i<12;i++)c.add(prism(rrect(7.5,9,.12,0,0,.12,2),-.055,.055,.015,rrect(4.2,5.9,.08,0,0,.08,2)),i%2?'#5a656d':'#8a959c',ME,T(3.4,13.5,CZ-.77+i*.14));
+ [[-.0,17.7],[6.8,17.7],[0,9.3],[6.8,9.3]].forEach(([x,y])=>c.add(cyl(.22,-1,1,14),'#c4cbd0',ME,M(T(x,y,CZ),face)));
+ [[1,8.75],[5.8,8.75]].forEach(([x,y])=>c.add(box(1.4,.25,CZ+1,.05),GD,PL,T(x,y,(CZ+1)/2)));
+ // bobbins and windings: 40 turns of thin wire, 4 turns of thick wire
+ [[LX,'primary'],[RXX,'secondary']].forEach(([x,n])=>{const b=p(n);b.add(cyl(1.22,10.75,16.25,30),'#e6dcc2',PL,T(x,0,CZ));[10.65,16.2].forEach(y=>b.add(cyl(1.62,y,y+.15,34),'#e6dcc2',PL,T(x,0,CZ)))});
+ const HP=helix(LX,1.29,11,16.05,40,22),HS=helix(RXX,1.42,12.1,14.9,3,40);
+ p('primary').add(tube(HP,.058,6),'#d0743a',ME);p('secondary').add(tube(HS,.2,12),'#e09a55',ME);
+ const lead=(n,a,b,col,r)=>p(n).add(tube(bend([a,[(a[0]+b[0])/2,b[1],a[2]],b],.3),r,8),col,ME);
+ lead('primary',HP[0],at('COM'),CU,.08);lead('primary',HP[Math.round(40*22*208/240)],at('P208'),CU,.08);lead('primary',HP.at(-1),at('P240'),CU,.08);
+ p('secondary').add(tube(bend([[RXX+1.3,HS[0][1],CZ],[8.3,11.8,CZ-.4],at('S2')],.3),.16,10),'#e09a55',ME).add(tube(bend([[RXX+1.3,HS.at(-1)[1],CZ],[8.3,15.2,CZ-.4],at('S1')],.3),.16,10),'#e09a55',ME);
+ p('secondary').add(tube(Array.from({length:21},(_,i)=>{const a=PI*1.5+i/20*PI;return[RXX+1.42*sin(a),HS.at(-1)[1],CZ+1.42*cos(a)]}),.2,12),'#e09a55',ME).add(tube(Array.from({length:21},(_,i)=>{const a=PI*1.5-i/20*PI;return[RXX+1.42*sin(a),HS[0][1],CZ+1.42*cos(a)]}),.2,12),'#e09a55',ME);
+ p('taps').add(box(1.1,7,1.1,.12),BK,PL,T(-2,13.5,.95));['P240','P208','COM'].forEach(k=>put('taps',k));
+ p('out').add(box(1.1,5,1.1,.12),BK,PL,T(8.9,13.5,.95));['S1','S2'].forEach(k=>put('out',k));
+ // 24V fuse
+ const f=p('fuse24');f.add(box(1.5,3.4,.9,.12),BK,PL,T(9.9,7,.45));f.add(box(.9,1.2,.7,.1),'#8d5bd0',PL,T(9.9,7.4,1.2));put('fuse24','R');p('fuseok').add(box(.5,.12,.06,.03,.01),'#eadcff',PL,T(9.9,7.4,1.58));p('fusebad').add(box(.6,.7,.06,.1,.01),'#17120e',PL,T(9.9,7.4,1.58));
+ // thermostat
+ const t=p('thermostat');t.add(box(3.7,3.4,.8,.35),WH,PL,T(5.3,3.5,.5));t.add(box(2.7,1.5,.08,.12),'#2a3338',PL,T(5.3,4,.93));[[4.4],[5.3],[6.2]].forEach(([x])=>t.add(box(.6,.4,.12,.08),'#b9c2c6',PL,T(x,2.5,.93)));
+ p('scrcool').add(box(2.4,1.2,.04,.1,.01),'#2f9bff',GL,T(5.3,4,.99));p('scrheat').add(box(2.4,1.2,.04,.1,.01),'#ff7a2e',GL,T(5.3,4,.99));
+ // contactor
+ const k=p('contactor');k.add(box(3.3,3.4,1.5,.15),BK,PL,T(-.8,3.45,.85));k.add(box(3.6,.3,.3,.05),GD,PL,T(-.8,5.35,.2));[-1.6,0].forEach(x=>{k.add(box(1.05,.8,.5,.06),'#b98a3e',ME,T(x,5.3,1.6));k.add(box(1.05,.8,.5,.06),'#b98a3e',ME,T(x,1.5,1.6))});
+ ['T1','T2'].forEach(q=>put('contactor',q,'#d7dcdf'));[-1.6,0].forEach(x=>k.add(cyl(.32,0,.4,18),'#d7dcdf',ME,M(T(x,5.4,1.8),face)));[['Y',-.4],['C',.4]].forEach(([q,o])=>{k.add(box(.9,.7,.7,.05),'#c9a24a',ME,T(PT[q][0]+o*.6,3.4,1));put('contactor',q)});
+ p('plunger').add(box(1.9,1.7,.7,.12),'#d8c08a',PL,T(-.8,3.45,1.95)).add(box(2.2,.35,.2,.05),'#c77f4a',ME,T(-.8,3.45,2.2));
+ // gas valve
+ const g=p('gasvalve');g.add(box(3,2.6,2,.2),'#9aa4aa',ME,T(-6.9,3,1.2));g.add(cyl(.55,-1.6,1.8,24),'#4a5359',ME,T(-6.9,0,1.2));g.add(tube([[-8.2,3,1.2],[-10.8,3,1.2]],.5,20),'#4a5359',ME);g.add(cyl(.6,0,.4,24),RD,PL,M(T(-6.9,3,2.2),face));g.add(box(3,.9,.8,.1),BK,PL,T(-6.9,4.7,1.5));put('gasvalve','W');g.add(cyl(.34,-.45,0,20),'#c9a24a',ME,M(T(-8.05,5.2,2.2),face));
+ // meter probes, tip at the origin and handle toward the viewer
+ for(const[n,c]of[['probeR','#e8372c'],['probeB','#14181b']]){p(n).add(lathe([[.03,0],[.09,.12],[.09,.9]],12),'#dfe5e8',ME,RX(PI/2)).add(lathe([[.1,.8],[.24,.9],[.3,1.2],[.2,1.5],[.24,3],[.12,3.2],[0,3.2]],16),c,PL,RX(PI/2));if(n==='probeB')p(n).add(cyl(.27,1.7,1.95,16),'#8b979e',PL,RX(PI/2))}
+ for(const n in WR)p('w_'+n).add(tube(WR[n][1],WR[n][2],10),WR[n][0]);
+ const flo=new Part;flo.add([[-90,90],[90,90],[90,-90],[-90,90],[90,-90],[-90,-90]].map(([x,z])=>[[x,-2.4,z],[0,1,0]]),'#1d272d',WO);
+ const ball=new Part;ball.add(lathe(Array.from({length:7},(_,i)=>[sin(i/6*PI),-cos(i/6*PI)]),8),'#ffffff');return{P,flo,ball}}
+const AT={feed:[-6.3,19.8,1.6],disconnect:[-6.3,15.4,2.2],linefuses:[-5.2,13.2,1.8],ground:PT.G,taps:[-2,12.8,1.6],primary:[LX,13.6,3.8],core:[3.4,17.3,3.3],secondary:[RXX,13.5,3.9],fuse24:[9.9,7.4,1.6],thermostat:[5.3,3.6,1.1],contactor:[-.8,3.45,2.4],gasvalve:[-6.9,2.8,2.4],compressor:[-.8,-.8,1.9],common:[4,.1,.8]};
+const SAME={pull:'disconnect',fuseok:'fuse24',fusebad:'fuse24',scrcool:'thermostat',scrheat:'thermostat',plunger:'contactor',out:'secondary',w_inA:'feed',w_inB:'feed',w_p240:'feed',w_p208:'feed',w_pcom:'feed',w_k1:'feed',w_k2:'feed',w_t1:'compressor',w_t2:'compressor',w_s1:'fuse24',w_r:'fuse24',w_s2:'common',w_gc:'common',w_y:'thermostat',w_w:'thermostat'};
+const VB=`#version 300 es
+layout(location=0)in vec3 p;layout(location=1)in vec3 n;layout(location=3)in vec4 i;layout(location=4)in vec3 k;uniform mat4 V;out vec3 N,Q;void main(){N=n;Q=k;gl_Position=V*vec4(p*i.w+i.xyz,1);}`,FB=`#version 300 es
+precision highp float;in vec3 N,Q;uniform vec3 D;out vec4 o;void main(){vec3 n=normalize(N);float d=.62+.5*max(dot(n,D),0.);vec3 c=Q*d*1.35+pow(max(dot(n,normalize(D+vec3(0,0,.6))),0.),24.)*.35;o=vec4(pow(c/(c*.2+.88),vec3(1./2.2)),1);}`;
+const gl=canvas.getContext('webgl2',{antialias:true});if(!gl)return null;
+function prog(v,f){const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.linkProgram(p);return p}
+const locs=(p,n)=>Object.fromEntries([...n].map(k=>[k,gl.getUniformLocation(p,k)]));
+function mesh(part){const a=gl.createVertexArray();gl.bindVertexArray(a);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(part.v),gl.STATIC_DRAW);[[3,0],[3,12],[4,24]].forEach(([n,o],i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,40,o)});return{a,n:part.v.length/10}}
+
+const NB=700,SH=2048,BG=[17/255,23/255,27/255],inst=new Float32Array(NB*7);let pr,pp,pb,U,UP,UB,G,shT,shF,ib,pkF,pkT,pkD,lost=false,leads;
+function init(){pr=prog(VS,FS);pp=prog(VS,FP);pb=prog(VB,FB);U=locs(pr,'VWLEDGKXZA');UP=locs(pp,'VWQ');UB=locs(pb,'VD');const b=parts();G={P:Object.fromEntries(Object.entries(b.P).map(([k,p])=>[k,mesh(p)])),flo:mesh(b.flo),ball:mesh(b.ball)};leads=null;
+ gl.bindVertexArray(G.ball.a);ib=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,ib);gl.bufferData(gl.ARRAY_BUFFER,inst.byteLength,gl.DYNAMIC_DRAW);[[3,4,0],[4,3,16]].forEach(([l,n,o])=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,gl.FLOAT,false,28,o);gl.vertexAttribDivisor(l,1)});
+ shT=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,shT);gl.texStorage2D(gl.TEXTURE_2D,1,gl.DEPTH_COMPONENT24,SH,SH);for(const[k,v]of[[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE],[gl.TEXTURE_COMPARE_MODE,gl.COMPARE_REF_TO_TEXTURE]])gl.texParameteri(gl.TEXTURE_2D,k,v);
+ shF=gl.createFramebuffer();gl.bindFramebuffer(gl.FRAMEBUFFER,shF);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.TEXTURE_2D,shT,0);gl.drawBuffers([gl.NONE]);pkF=gl.createFramebuffer();pkT=gl.createRenderbuffer();pkD=gl.createRenderbuffer();gl.enable(gl.DEPTH_TEST)}
+const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+/* ---------- moving dots: AC swings back and forth, so they do too ---------- */
+const flow=p=>{const s=[0];for(let i=1;i<p.length;i++)s.push(s[i-1]+hypot(...sub(p[i],p[i-1])));return{p,s,l:s.at(-1)}};
+const spot=(f,d)=>{let i=1;while(i<f.s.length-1&&f.s[i]<d)i++;return mix(f.p[i-1],f.p[i],(d-f.s[i-1])/((f.s[i]-f.s[i-1])||1))};
+const X=(a,b)=>[at(a),at(b)],FL={};for(const k in WR)FL[k]=flow(WR[k][1]);
+FL.dA=flow([at('A',.25),[-7.4,15.4,2.2],[-7.4,13.4,2],at('L1',.25)]);FL.dB=flow([at('B',.25),[-5.2,15.4,2.2],[-5.2,13.4,2],at('L2',.25)]);FL.f24=flow([[9.9,8.5,1.7],[9.9,7.4,1.75],at('R',.2)]);
+const q=.95;FL.flux=flow([[3.4,17.25,3.35],[LX,17.25,3.35],[LX,9.75,3.35],[RXX,9.75,3.35],[RXX,17.25,3.35],[3.4,17.25,3.35]]);
+const AMB=hex('#ffb52e'),BLU=hex('#6fe0ff'),VIO=hex('#d48bff');
+/* ---------- state ---------- */
+const VIEW={whole:[.2,.1,52,.3,9.7,0],source:[.12,.08,24,-5.3,14.3,0],xfmr:[.28,.16,29,3.4,13.4,1],low:[.1,.1,41,.4,4.6,0]};
+let view='whole',sel=null,st={},mode='meter',cam=[...VIEW.whole],goal=[...cam],zoom=1,zg=1,play=true,raf=0,last=0,time=0,seen=true,VP=I(),items=[],L={off:0,pull:0,hot:0},pos={r:[...PT.S1],b:[...PT.S2]},tgt={r:'S1',b:'S2'},LK='';
+const calm=matchMedia('(prefers-reduced-motion:reduce)');const wake=()=>{if(!raf&&!lost)raf=requestAnimationFrame(frame)};
+const PW={r:p=>M(T(...p),RX(.5),RY(.16)),b:p=>M(T(...p),RX(.62),RY(-.16))};
+function leadMesh(){const k=JSON.stringify(pos);if(k===LK&&leads)return;LK=k;if(leads)for(const i in leads){gl.deleteBuffer(leads[i].b);gl.deleteVertexArray(leads[i].a)}leads={};
+ for(const[i,c,x]of[['r','#e8372c',.5],['b','#14181b',-.5]]){const W=PW[i](pos[i]),e=pt(W,[0,0,3.1]).slice(0,3),f=pt(W,[0,0,4.6]).slice(0,3),Pp=new Part;Pp.add(tube(curve([e,f,[f[0]*.93+x,f[1]*.45-1.5,6.4],[f[0]*.88+x*2,-2.1,11],[f[0]*.85+x*2,-2.1,20],[f[0]*.85+x*2,-2.1,34]],6),.13,8),c);gl.bindVertexArray(null);const b0=mesh(Pp);b0.b=gl.getParameter(gl.ARRAY_BUFFER_BINDING);leads[i]=b0}}
+function frame(now){raf=0;const dt=min(.05,(now-last)/1000||0);last=now;let mv=0;const ease=(a,b,r)=>{const d=b-a;if(abs(d)<.002)return b;mv=1;return calm.matches?b:a+d*(1-Math.exp(-max(dt,.004)*r))};
+ for(let i=0;i<6;i++)cam[i]=ease(cam[i],goal[i],5);zoom=ease(zoom,zg,6);L.off=ease(L.off,st.on?0:1,7);L.pull=ease(L.pull,st.pulled?1:0,16);L.hot=ease(L.hot,st.over?1:0,.8);for(const k of['r','b'])for(let i=0;i<3;i++)pos[k][i]=ease(pos[k][i],PT[tgt[k]][i],9);if(play)time+=dt;
+ const w=canvas.clientWidth,h=canvas.clientHeight,r=min(2,devicePixelRatio||1);if(!w||!h)return;if(canvas.width!==Math.round(w*r)||canvas.height!==Math.round(h*r)){canvas.width=Math.round(w*r);canvas.height=Math.round(h*r)}
+ const D=cam[2]*zoom*max(1,.92/(w/h)),tg=cam.slice(3),e=[tg[0]+D*sin(cam[0])*cos(cam[1]),tg[1]+D*sin(cam[1]),tg[2]+D*cos(cam[0])*cos(cam[1])];VP=mul(persp(.52,w/h,2,190),look(e,tg));
+ const LD=norm([-.42,.62,.85]),c=[.3,9.5,0],LV=mul(ortho(17,1,90),look(c.map((v,i)=>v+LD[i]*45),c));
+ items=[];const live=st.live||{};for(const k in G.P){let W=I(),id=SAME[k]||k,K=0;if(k==='w_p240'&&st.tap!==240||k==='w_p208'&&st.tap!==208||k==='scrcool'&&st.call!=='cool'||k==='scrheat'&&st.call!=='heat'||k==='fusebad'&&!st.showBlown||k==='fuseok'&&st.showBlown)continue;
+  if(k==='pull')W=T(0,0,L.off*2.2);if(k==='plunger')W=T(0,0,-.45*L.pull);if(k==='probeR'||k==='probeB'){if(mode!=='meter')continue;W=PW[k==='probeR'?'r':'b'](pos[k==='probeR'?'r':'b']);id='probe'}
+  if(k.startsWith('w_')&&live[k.slice(2)]){const h=hex(WR[k.slice(2)][0]);K=[...h.map(v=>v*1.5+.03),.6]}
+  if((k==='primary'||k==='secondary')&&L.hot>.02)K=[1.1,.16,.05,.55*L.hot];if(id===sel)K=[.8,.42,.01,.6];items.push({m:G.P[k],w:W,id,K})}
+ if(mode==='meter'){leadMesh();for(const i in leads)items.push({m:leads[i],w:I(),id:'probe',K:0})}
+ const draw=(u,m,W)=>{gl.uniformMatrix4fv(u.W,false,W);gl.bindVertexArray(m.a);gl.drawArrays(gl.TRIANGLES,0,m.n)};
+ gl.disable(gl.BLEND);gl.depthMask(true);gl.bindFramebuffer(gl.FRAMEBUFFER,shF);gl.viewport(0,0,SH,SH);gl.clear(gl.DEPTH_BUFFER_BIT);gl.useProgram(pp);gl.uniformMatrix4fv(UP.V,false,LV);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1.5,3);items.forEach(i=>i.id!=='probe'&&draw(UP,i.m,i.w));gl.disable(gl.POLYGON_OFFSET_FILL);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(...BG,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(pr);gl.uniformMatrix4fv(U.V,false,VP);gl.uniformMatrix4fv(U.L,false,LV);gl.uniform3fv(U.E,e);gl.uniform3fv(U.D,LD);gl.uniform3fv(U.G,BG);gl.uniform1i(U.Z,0);gl.uniform1f(U.X,0);gl.uniform1f(U.A,1);gl.uniform4f(U.K,0,0,0,0);gl.bindTexture(gl.TEXTURE_2D,shT);
+ draw(U,G.flo,I());for(const i of items){gl.uniform4fv(U.K,i.K||[0,0,0,0]);draw(U,i.m,i.w)}
+ let n=0;const swing=sin(time*2.6)*1.1,dots=(k,c,s,dir=1)=>{const f=FL[k];for(let d=.45;d<f.l;d+=q){const x=((d+swing*dir)%f.l+f.l)%f.l,a=min(1,x*3,(f.l-x)*3);if(n<NB){inst.set([...spot(f,x),s*a,...c],n*7);n++}}};
+ for(const[k,c,dir]of st.flow||[])dots(k,c==='hi'?AMB:c==='flux'?VIO:BLU,c==='flux'?.17:.2,dir);
+ if(n){gl.useProgram(pb);gl.uniformMatrix4fv(UB.V,false,VP);gl.uniform3fv(UB.D,LD);gl.bindVertexArray(G.ball.a);gl.bindBuffer(gl.ARRAY_BUFFER,ib);gl.bufferSubData(gl.ARRAY_BUFFER,0,inst.subarray(0,n*7));gl.drawArraysInstanced(gl.TRIANGLES,0,G.ball.n,n)}
+ onFrame?.(scr);
+ if((mv||play&&n)&&seen&&!document.hidden)wake()}
+const scr=k=>{const a=mode==='meter'?PT[k]:AT[k];if(!a)return null;const g=pt(VP,a);return[(g[0]/g[3]*.5+.5)*canvas.clientWidth,(.5-g[1]/g[3]*.5)*canvas.clientHeight]};
+function near(x,y){let b=null,bd=36;for(const k in PT){const s=scr(k),d=hypot(s[0]-x,s[1]-y);if(d<bd){bd=d;b=k}}return b}
+function pickAt(x,y){const w=canvas.width,h=canvas.height,r=w/canvas.clientWidth;gl.disable(gl.BLEND);gl.bindFramebuffer(gl.FRAMEBUFFER,pkF);gl.bindRenderbuffer(gl.RENDERBUFFER,pkT);gl.renderbufferStorage(gl.RENDERBUFFER,gl.RGBA8,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,pkT);gl.bindRenderbuffer(gl.RENDERBUFFER,pkD);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,w,h);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,pkD);
+ gl.viewport(0,0,w,h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(pp);gl.uniformMatrix4fv(UP.V,false,VP);const A=items;A.forEach((i,n)=>{gl.uniform3f(UP.Q,(n+1)/255,0,0);gl.uniformMatrix4fv(UP.W,false,i.w);gl.bindVertexArray(i.m.a);gl.drawArrays(gl.TRIANGLES,0,i.m.n)});
+ const R=Math.round(8*r),S=2*R+1,b=new Uint8Array(S*S*4);gl.readPixels(max(0,Math.round(x*r)-R),max(0,h-Math.round(y*r)-R),S,S,gl.RGBA,gl.UNSIGNED_BYTE,b);gl.bindFramebuffer(gl.FRAMEBUFFER,null);let best=null,bd=1e9;for(let j=0;j<S;j++)for(let i=0;i<S;i++){const it=A[b[(j*S+i)*4]-1];if(!it)continue;const d=hypot(i-R,j-R)+(it.id==='panel'?1e4:0);if(d<bd){bd=d;best=it.id}}return best}
+/* ---------- touch and mouse ---------- */
+const F=new Map;let pinch=0,moved=0;const zc=z=>max(.35,min(1.4,z));
+canvas.addEventListener('pointerdown',e=>{F.set(e.pointerId,[e.clientX,e.clientY]);pinch=0;moved=F.size>1?99:0;try{canvas.setPointerCapture(e.pointerId)}catch{}});
+canvas.addEventListener('pointermove',e=>{const o=F.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];F.set(e.pointerId,[e.clientX,e.clientY]);if(F.size>1){const[a,b]=[...F.values()],d=hypot(a[0]-b[0],a[1]-b[1]);if(pinch)zg=zoom=zc(zoom*pinch/d);pinch=d}else{moved+=hypot(dx,dy);if(moved<7)return;goal[0]=cam[0]-=dx*.009;goal[1]=cam[1]=max(-.02,min(1.2,cam[1]+dy*.005))}wake()});
+canvas.addEventListener('pointerup',e=>{if(!F.delete(e.pointerId)||moved>=7||lost)return;const r=canvas.getBoundingClientRect();const x=e.clientX-r.left,y=e.clientY-r.top;onPick?.(mode==='meter'?near(x,y):pickAt(x,y))});canvas.addEventListener('pointercancel',e=>F.delete(e.pointerId));
+canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();lost=true;cancelAnimationFrame(raf);raf=0});canvas.addEventListener('webglcontextrestored',()=>{lost=false;init();wake()});
+const kick=()=>{cancelAnimationFrame(raf);raf=0;seen=true;wake()},inView=()=>{const r=canvas.getBoundingClientRect();return r.bottom>0&&r.top<innerHeight};
+// phones can drop a frame request or misreport what is on screen, so restart the motion if it stalls
+setInterval(()=>{if(play&&!lost&&!document.hidden&&inView()&&performance.now()-last>900)kick()},1000);
+const ro=new ResizeObserver(wake),io=new IntersectionObserver(e=>{seen=e.at(-1).isIntersecting;if(seen)wake()});init();ro.observe(canvas);io.observe(canvas);document.addEventListener('visibilitychange',wake);
+return{set(s){const nv=s.view!==view||s.reset;view=s.view;mode=s.mode;st=s.st;tgt={r:s.r,b:s.b};const V=VIEW[view];if(s.sel&&s.sel!==sel){const a=AT[s.sel];goal=[V[0],V[1],min(V[2],26),a[0]*.85,a[1]*.9+1,a[2]*.5];zg=1}else if(nv||!s.sel&&sel){goal=[...V];zg=1}sel=s.sel;wake()},play(p){play=p;kick()},zoom(k){zg=zc(zg*k);wake()}}};
+</script>
+<script>
+{
+const $=i=>document.getElementById(i),{abs,hypot,sqrt}=Math;
+// meter points: [label, longer name, views its label shows in, label side]
+const N={A:['L1 in','L1 coming in','source','l'],B:['L2 in','L2 coming in','source','r'],L1:['L1','L1 leaving the disconnect','whole source','l'],L2:['L2','L2 leaving the disconnect','whole source','l'],G:['Ground','Ground','source','l'],P240:['240 tap','Primary 240 tap','whole xfmr source','l'],P208:['208 tap','Primary 208 tap','xfmr source','l'],COM:['Primary COM','Primary common','whole xfmr source','l'],S1:['24V out','Secondary 24V','whole xfmr','r'],S2:['24V COM','Secondary common','whole xfmr','r'],R:['R','R, after the fuse','whole low','r'],Y:['Y','Y at the contactor coil','whole low','r'],C:['C','C at the contactor coil','whole low','l'],W:['W','W at the gas valve','whole low','l'],T1:['T1','T1, contactor out','low','l'],T2:['T2','T2, contactor out','low','r']};
+// parts: [name, what it does, what to check, label side]
+const P={feed:['240V feed','L1 and L2 come from the breaker panel. Each one is 120V to ground, and together they make 240V.','L1 to L2 should be close to the nameplate voltage. Check it before anything else.','l'],
+disconnect:['Disconnect','The switch by the unit that cuts the power. Pull it out and everything after it goes dead.','The top lugs stay live when it is off. Check for 0V at the bottom lugs before you touch anything.','l'],
+linefuses:['Line fuses','Protect the 240V side. Each hot leg has its own fuse.','Lose one and you still read 120V to ground on both legs, because power feeds back through the transformer. Always check L1 to L2.','l'],
+ground:['Ground','Bonds the metal box to earth so a fault trips the breaker.','Good for checking each hot leg. On this one the 24V side is not grounded, so use C for 24V checks.','l'],
+taps:['Primary taps','Where the 240V lands. Use COM plus the tap that matches the building.','Wire colors change by brand, so read the label. Cap any tap you do not use. It is still live.','l'],
+primary:['Primary winding','The input side. Lots of turns of thin wire.','With the power off and the wires pulled, it should read some ohms. OL means it burned open.','l'],
+core:['Steel core','Thin steel sheets that carry the magnetic field from one winding to the other.','A light hum is normal. Most real ones stack both windings on a center leg. They are split apart here so you can see them.','r'],
+secondary:['Secondary winding','The output side. One tenth of the turns, in thicker wire, since it carries more amps.','Read 24V out to 24V COM. With the power off it should be a low number, often around an ohm.','r'],
+fuse24:['24V fuse','A 3A fuse that protects the transformer if something on the 24V side shorts out.','Meter across it with the power on. 0V is good. 24V across it means it is blown.','r'],
+thermostat:['Thermostat','Just a set of switches. It connects R to Y for cooling, or R to W for heating.','R to C proves it has power. Y to C proves it is calling.','r'],
+contactor:['Contactor','24V on the coil pulls it in. That closes the 240V contacts and starts the compressor.','24V at the coil and it does not pull in? The coil or the contactor is bad.','l'],
+gasvalve:['Gas valve','Opens when it gets 24V on a call for heat. On a real unit the board and safeties sit between W and the valve.','Got 24V at the valve and no gas? Check the gas pressure in, then the valve.','l'],
+compressor:['To the compressor','240V leaves the contactor here and runs the compressor and outdoor fan.','T1 to T2 should match L1 to L2 when the contactor is pulled in.','r'],
+common:['C wire','The return path. Every 24V load connects back to the transformer through C.','Put your black lead here for almost every 24V check.','r']};
+const FA={none:'Nothing, it all works',leg:'Blown line fuse on L2',pri:'Primary winding burned open',sec:'Secondary winding open',fuse:'24V fuse blown',short:'Shorted contactor coil'};
+const WHY={leg:'240V coming in, but not between L1 and L2 leaving the disconnect. Each leg still shows 120V to ground because it feeds back through the primary.',pri:'Right voltage on the primary and nothing out. With the power off, the primary reads OL.',sec:'Right voltage on the primary and nothing out. The primary ohms are fine, but the secondary reads way too high. You are only seeing the other 24V loads.',fuse:'24V at the transformer, nothing at R, and 24V across the fuse. A new fuse holds, even on a call.',short:'The fuse is blown, and a new one pops as soon as it calls for cooling. With the power off, Y to C is close to 0 ohms.'};
+const Q=[['240V in','L1','L2'],['At the primary','tap','COM'],['24V out','S1','S2'],['Across the fuse','S1','R'],['R to C','R','C'],['Y to C','Y','C'],['W to C','W','C'],['Compressor','T1','T2'],['L1 to ground','L1','G'],['L2 to ground','L2','G']];
+let S={v:'whole',mode:'meter',sel:null,r:'S1',b:'S2',next:'r',o:'v',on:1,call:'off',sup:240,tap:240,va:5,f:'none',blown:false,mys:null},m=null,playing=true;
+/* ---------- the circuit ---------- */
+const COIL=57.6,VALVE=57.6,SRC=1.44; // 10 VA coil, 10 VA valve, 24V at 40 VA full load
+function solve(s){const priOK=s.f!=='pri',secOK=s.f!=='sec',V={},A=[120,0],B=s.sup===240?[-120,0]:[-60,-60*sqrt(3)],z=null;
+ V.A=A;V.B=B;V.G=[0,0];V.L1=s.on?A:z;V.L2=!s.on?z:s.f==='leg'?(priOK?A:z):B;V.COM=V.L2;
+ const d=V.L1&&V.L2?[V.L1[0]-V.L2[0],V.L1[1]-V.L2[1]]:[0,0],vp=hypot(...d),k=t=>V.COM&&priOK?V.COM.map((c,i)=>c+d[i]*t/s.tap):z;
+ V['P'+s.tap]=V.L1;const o=s.tap===240?208:240;V['P'+o]=priOK?k(o):z;
+ const E=priOK&&secOK?26.4*vp/s.tap:0;let g=s.va/576;if(s.call==='cool')g+=s.f==='short'?20:1/COIL;if(s.call==='heat')g+=1/VALVE;if(s.blown)g=0;
+ const I=E*g/(1+SRC*g),Vo=E-I*SRC,pops=!s.blown&&I>3&&E>0,x={S1:Vo,S2:0,C:0,R:s.blown?0:Vo};x.Y=s.call==='cool'?x.R:0;x.W=s.call==='heat'?x.R:0;
+ const pulled=x.Y>17&&s.f!=='short';V.T1=pulled?V.L1:z;V.T2=pulled?V.L2:z;return{V,x,E,I,Vo,vp,pops,pulled,va:Vo*I}}
+function volts(s,a,b){const c=solve(s),la=a in c.x,lb=b in c.x;if(a===b)return 0;if(la&&lb)return abs(c.x[a]-c.x[b]);
+ if(la!==lb){const hi=c.V[la?b:a];return c.E>0||hi&&hypot(...hi)>1?'ghost':0}const p=c.V[a],q=c.V[b];return p&&q?hypot(p[0]-q[0],p[1]-q[1]):0}
+function ohms(s,a,b){if(s.on||'AB'.includes(a)||'AB'.includes(b))return'live';if(a===b)return 0;
+ const e=[['L1','P'+s.tap,.1],['L2','COM',.1],['S2','C',.1],['T1','T2',1.4]],add=(...x)=>e.push(x);if(s.f!=='pri')add('COM','P208',42),add('P208','P240',7);if(s.f!=='sec')add('S1','S2',.9);if(!s.blown)add('S1','R',.1);if(s.call==='cool')add('R','Y',.1);if(s.call==='heat')add('R','W',.1);add('Y','C',s.f==='short'?.1:12);add('W','C',40);if(s.va)add('R','C',576/s.va);
+ const seen=new Set([a]);for(let g=1;g;){g=0;for(const[x,y]of e)if(seen.has(x)!==seen.has(y)){seen.add(x);seen.add(y);g=1}}if(!seen.has(b))return Infinity;
+ const n=[...seen].filter(x=>x!==b),ix=Object.fromEntries(n.map((x,i)=>[x,i])),M=n.map((x,i)=>[...n.map(()=>0),x===a?1:0]);for(const[x,y,r]of e){if(!seen.has(x))continue;const i=ix[x],j=ix[y];if(i!=null)M[i][i]+=1/r;if(j!=null)M[j][j]+=1/r;if(i!=null&&j!=null){M[i][j]-=1/r;M[j][i]-=1/r}}
+ for(let i=0;i<n.length;i++){let p=i;for(let k=i;k<n.length;k++)if(abs(M[k][i])>abs(M[p][i]))p=k;[M[i],M[p]]=[M[p],M[i]];for(let k=0;k<n.length;k++)if(k!==i){const f=M[k][i]/M[i][i];for(let c=i;c<=n.length;c++)M[k][c]-=f*M[i][c]}}const i=ix[a];return M[i][n.length]/M[i][i]}
+const LOW=['S1','S2','R','Y','W','C'],good=s=>({...s,f:'none',blown:false,tap:LOW.includes(s.r)&&LOW.includes(s.b)?s.sup:s.tap}),fv=v=>v<100?v.toFixed(1):v.toFixed(0),fo=v=>v===Infinity?'OL':v<100?v.toFixed(1):v.toFixed(0);
+/* ---------- what a reading means ---------- */
+function explain(){const s=S,k=x=>x==='S2'?'C':x,pr=[k(s.r),k(s.b)],is=(a,b)=>pr.includes(a)&&pr.includes(b)&&a!==b,used='P'+s.tap,other=s.tap===240?'P208':'P240';let t='',st='',cl='';
+ if(s.o==='o'){const v=ohms(s,s.r,s.b),e=ohms(good(s),s.r,s.b);if(v==='live')return{t:s.on?'The power is on. Never ohm a live circuit. Turn the disconnect off first.':'These top lugs are still live with the disconnect off. Never ohm a live circuit.',cl:'bad',st:'Stop'};
+  if(s.r===s.b)return{t:'Both leads are on the same spot. Close to 0 means your meter and leads are good.'};
+  const same=v===e||abs(v-e)<Math.max(.3,e*.15);st=e===Infinity?'Should read OL (no connection)':`Should read about ${fo(e)} ohms here`;cl=same?'ok':'bad';
+  t=is(used,'COM')||is('L1','L2')?'This is the primary winding. OL means it burned open.':is('S1','C')?'This is the secondary winding. A good one is close to 1 ohm. If it is open, you only read the other 24V loads.':is('S1','R')?'Across the fuse. A good one is close to 0. A blown one can still show some ohms through the other loads, so pull the fuse to be sure.':is('Y','C')?(s.call==='cool'?'With the thermostat calling, you also read back through the secondary. Set it to Nothing to check the coil alone.':'This is the contactor coil. Close to 0 means it is shorted.'):is('W','C')?(s.call==='heat'?'With the thermostat calling, you also read back through the secondary. Set it to Nothing to check the valve alone.':'This is the gas valve coil.'):is('T1','T2')?'These are the compressor windings.':pr.includes('G')?'To ground should always be OL. Any reading means something is shorted to ground.':(['S1','R','Y','W','C'].includes(pr[0])!==['S1','R','Y','W','C'].includes(pr[1]))?'The 240V side and the 24V side never touch, so this should be OL.':'';
+  return{t,st,cl}}
+ const v=volts(s,s.r,s.b),e=volts(good(s),s.r,s.b);if(s.r===s.b)return{t:'Both leads are on the same spot, so there is no difference to read.'};
+ if(v==='ghost')return{st:'No solid reading',cl:'bad',t:'You are across the two sides of the transformer, or from the 24V side to ground. They are not connected here, so the number just floats. Use C for 24V checks.'};
+ const same=abs(v-e)<Math.max(1.5,e*.03);st=`Should read about ${fv(e)}V`;cl=same?'ok':'bad';const lo=v<1;
+ if(is('A','B'))t='Power coming in from the breaker panel. It stays live even with the disconnect off.';
+ else if(is('L1','L2'))t='Power leaving the disconnect. It feeds the transformer and the contactor.';
+ else if(is(used,'COM'))t='This is what the transformer is being fed.'+(s.sup!==s.tap&&s.on?` The building is ${s.sup}V but it is on the ${s.tap} tap, so the output will be ${s.sup<s.tap?'low':'high'}.`:'');
+ else if(is(other,'COM'))t='Nothing is wired to this tap, but it is still live. The winding makes voltage here too, so keep it capped.';
+ else if(is('S1','C'))t=lo?'Nothing coming out. Check the primary next.':s.sup>s.tap?'Too high. It is fed 240V on the 208 tap, and that can burn up coils and boards.':s.sup<s.tap?'Low. It is fed 208V on the 240 tap. Move L1 to the 208 tap.':'This is the 24V the transformer makes. Anywhere from 24 to 28 is normal.';
+ else if(is('S1','R'))t=lo?(s.on?'0V across a fuse is good, as long as there is 24V to C on both sides.':'The power is off, so this tells you nothing yet.'):'Voltage across a fuse means it is blown. One side has 24V and the other side does not.';
+ else if(is('R','C'))t=lo?'R is dead. Check 24V at the transformer, then across the fuse.':'24V made it through the fuse. The thermostat has power.';
+ else if(is('Y','C'))t=lo?(s.call==='cool'?'It is calling, but there is no 24V at the coil. Work back toward R.':'No call for cooling, so 0V is right.'):'The thermostat sent 24V to the contactor coil and it pulled in.';
+ else if(is('W','C'))t=lo?(s.call==='heat'?'It is calling, but there is no 24V at the valve. Work back toward R.':'No call for heat, so 0V is right.'):'24V is at the gas valve, so it should be open.';
+ else if(is('R','Y')||is('R','W'))t=lo?'0V across a closed switch, or no power at all. Check R to C to tell which.':'24V across the thermostat means that switch is open.';
+ else if(is('T1','T2'))t=lo?'The contactor is open, so the compressor gets nothing.':'The contactor is pulled in and the compressor has power.';
+ else if(pr.includes('G'))t=s.f==='leg'&&!s.mys?'120V to ground here fools people. L2 is dead, and this is L1 feeding back through the primary. Check L1 to L2.':'One hot leg to ground is 120V. This alone does not prove you have 240V. Check L1 to L2.';
+ else t=lo?'0V. Both spots are at the same voltage, or one of them is dead.':'These two spots are at different voltages.';
+ return{t,st,cl}}
+/* ---------- drawing the page ---------- */
+$('tags').innerHTML=[...Object.keys(N).map(i=>`<button data-n="${i}" data-s="${N[i][3]}">${N[i][0]}</button>`),...Object.keys(P).map(i=>`<button data-p="${i}" data-s="${P[i][3]}">${P[i][0]}</button>`)].join('');
+const tg=[...$('tags').children];$('ln').innerHTML=tg.map(()=>'<g><line/><circle r="3"/></g>').join('');const ln=[...$('ln').children];
+$('list').innerHTML=Object.keys(P).map(i=>`<li><button data-p="${i}">${P[i][0]}<span>${P[i][1]}</span></button></li>`).join('');
+$('quick').innerHTML=Q.map((q,i)=>`<button data-q="${i}">${q[0]}</button>`).join('');
+const PV={whole:Object.keys(P),source:['feed','disconnect','linefuses','ground','taps'],xfmr:['taps','primary','core','secondary'],low:['fuse24','thermostat','contactor','gasvalve','compressor','common']};
+function draw(reset){let c=solve(S);if(c.pops){S.blown=true;S.popped=true;c=solve(S)}const s=S,met=s.mode==='meter';
+ document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===s.v));document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===s.mode));document.querySelectorAll('[data-o]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===s.o));document.querySelectorAll('[data-s][data-k]').forEach(b=>b.setAttribute('aria-pressed',String(s[b.dataset.s]||'')===b.dataset.k));
+ tg.forEach((t,k)=>{const n=t.dataset.n,p=t.dataset.p,v=n?met&&(N[n][2].split(' ').includes(s.v)||n===s.r||n===s.b):!met&&(s.sel?p===s.sel:PV[s.v].includes(p));t.hidden=!v;ln[k].style.display=v?'':'none';if(n)t.className=n===s.r?'r':n===s.b?'b':'';else t.setAttribute('aria-pressed',p===s.sel)});
+ // meter
+ $('meter').hidden=!met;$('info').hidden=met;const v=s.o==='v'?volts(s,s.r,s.b):ohms(s,s.r,s.b);$('num').textContent=v==='ghost'?'- - -':v==='live'?'STOP':s.o==='v'?fv(v):fo(v);$('unit').textContent=s.o==='v'?'V AC':'ohms';
+ $('mini').hidden=!met;$('mini').innerHTML=`${$('num').textContent} <small>${s.o==='v'?'V':'ohms'}</small>`;$('lr').innerHTML=`<span>Red lead</span>${N[s.r][1]}`;$('lb').innerHTML=`<span>Black lead</span>${N[s.b][1]}`;$('lr').classList.toggle('next',s.next==='r');$('lb').classList.toggle('next',s.next==='b');$('hint').textContent=`Tap a terminal to move the ${s.next==='r'?'red':'black'} lead.`;
+ const x=explain();$('say').innerHTML=(x.st?`<p class="${x.cl}">${x.st}</p>`:'')+(x.t?`<p>${x.t}</p>`:'');
+ document.querySelectorAll('[data-q]').forEach(b=>{const q=Q[b.dataset.q];b.setAttribute('aria-pressed',(q[1]==='tap'?'P'+s.tap:q[1])===s.r&&q[2]===s.b)});
+ if(!met)$('info').innerHTML=s.sel?`<h2>${P[s.sel][0]}</h2><p style="margin-top:8px">${P[s.sel][1]}</p><p style="margin-top:8px"><b style="color:var(--y)">On a call:</b> ${P[s.sel][2]}</p><div class="chips"><button data-x="all">Show all labels</button></div>`:'<h2>Follow the power</h2><p style="margin-top:8px">Breaker panel, disconnect, transformer, fuse, thermostat, then the contactor or gas valve. C brings it back. Tap any part to read about it.</p>';
+ // controls
+ $('va').value=s.va;$('vat').textContent=s.va+' VA';const nf=$('newfuse');nf.disabled=!s.blown||!!s.on;nf.textContent=!s.blown?'24V fuse is in':s.on?'Turn power off to change the 24V fuse':'Put in a new 24V fuse';if(s.mys&&!s.blown)nf.textContent='24V fuse is in';if(s.mys&&s.blown&&!s.popped){nf.disabled=!!s.on;nf.textContent=s.on?'Turn power off to change the 24V fuse':'Put in a new 24V fuse'}
+ // in and out
+ const ip=c.vp?c.va/c.vp:0;$('iv').innerHTML=`${fv(c.vp)}V<small>${ip.toFixed(2)}A from L1 and L2</small>`;$('ov').innerHTML=`${fv(c.Vo)}V<small>${c.I.toFixed(2)}A to the controls</small>`;
+ const over=c.va>40,to=[s.va&&'the board and extras',s.call==='cool'&&(s.f!=='short')&&'the contactor coil',s.call==='heat'&&'the gas valve'].filter(Boolean).join(' and ');
+ $('ionote').textContent=s.popped&&s.blown&&!s.mys?'The 24V fuse just popped. Something on the 24V side is shorted.':s.popped&&s.blown?'The 24V fuse just popped.':!s.on?'The disconnect is off, so nothing is going in or out.':c.Vo<1?'Power is off or something is broken. Nothing is coming out.':over?`It is making ${c.va.toFixed(0)} VA but it is only rated for 40. It overheats and burns up, and the 3A fuse will not save it. A 3A fuse holds up to 72 VA.`:s.blown?(s.mys?'It is making voltage, but no current is flowing.':'It is making 24V, but the blown fuse stops it from getting anywhere.'):`Using ${c.va.toFixed(0)} of 40 VA${to?', feeding '+to:''}.`;
+ // faults
+ const M=s.mys;$('brk').innerHTML=M?`<p style="margin-top:8px">${M.done?`<b style="color:var(--ok)">You got it. ${FA[s.f]}.</b> ${WHY[s.f]}`:M.miss?`<b style="color:var(--hot)">Not that one.</b> ${s.f==='leg'?'Check the voltage at the disconnect.':s.f==='pri'||s.f==='sec'?'Turn the power off and ohm both windings.':'Find the voltage across the fuse, then find out if a new one holds.'}`:'Something is broken and it will not run. Meter it, then pick what is wrong.'}</p><div class="chips">${M.done?'<button data-x="mys">Another one</button><button data-x="fix">Fix it</button>':Object.keys(FA).slice(1).map(f=>`<button data-g="${f}">${FA[f]}</button>`).join('')+'<button data-x="fix">Quit</button>'}</div>`:
+  `<div class="row"><label for="fs">What's broken</label><select id="fs">${Object.keys(FA).map(f=>`<option value="${f}"${f===s.f?' selected':''}>${FA[f]}</option>`).join('')}</select></div>${s.f!=='none'?`<p style="margin-top:10px">${WHY[s.f]}</p>`:''}<div class="chips"><button data-x="mys">Give me a mystery problem</button></div>`;
+ // what the model shows
+ const fl=[],lv={},hi=k=>c.V[k]&&hypot(...c.V[k])>1;lv.inA=lv.inB=1;if(hi('L1'))lv['p'+s.tap]=lv.k1=1;if(hi('L2'))lv.pcom=lv.k2=1;if(c.x.S1>1)lv.s1=1;if(c.x.R>1)lv.r=1;if(c.x.Y>1)lv.y=1;if(c.x.W>1)lv.w=1;if(c.pulled)lv.t1=lv.t2=1;
+ if(c.vp>1&&s.f!=='pri'){fl.push(['inA','hi',1],['dA','hi',1],['p'+s.tap,'hi',1],['pcom','hi',-1],['dB','hi',-1],['inB','hi',-1],['flux','flux',1])}if(c.pulled)fl.push(['k1','hi',1],['t1','hi',1],['k2','hi',-1],['t2','hi',-1]);
+ if(c.I>.01){fl.push(['s1','lo',1],['f24','lo',1]);if(s.call!=='off')fl.push(['r','lo',1]);if(s.call==='cool')fl.push(['y','lo',1],['s2','lo',-1]);else if(s.call==='heat')fl.push(['w','lo',1],['gc','lo',-1])}
+ m?.set({view:s.v,mode:s.mode,sel:s.sel,r:s.r,b:s.b,reset,st:{on:s.on,call:s.call,tap:s.tap,live:lv,flow:fl,pulled:c.pulled,over,showBlown:s.blown&&!s.mys}})}
+function touch(n){if(S.mode!=='meter')return;S[S.next]=n;S.next=S.next==='r'?'b':'r';draw()}
+function pick(p){S.mode='parts';S.sel=S.sel===p?null:p;draw()}
+function paint(at){const W=$('box').clientWidth,Hh=$('box').clientHeight,col={l:[],r:[]};tg.forEach((t,k)=>{if(t.hidden)return;const p=at(t.dataset.n||t.dataset.p);if(!p)return;col[t.dataset.s].push({t,k,p,y:p[1]})});
+ for(const s in col){const c=col[s].sort((a,b)=>a.p[1]-b.p[1]);let y=17;for(const o of c){o.y=y=Math.max(y,o.p[1]);y+=32}let e=Hh-17;for(const o of c.slice().reverse()){o.y=Math.min(o.y,e);e=o.y-32}
+  for(const o of c){const w=o.t.offsetWidth,x=s==='l'?6:W-w-6;o.t.style.transform=`translate(${x}px,${o.y-14}px)`;const[l,d]=ln[o.k].children,px=Math.max(4,Math.min(W-4,o.p[0]));l.setAttribute('x1',s==='l'?x+w:x);l.setAttribute('y1',o.y);l.setAttribute('x2',px);l.setAttribute('y2',o.p[1]);d.setAttribute('cx',px);d.setAttribute('cy',o.p[1])}}}
+try{m=window.Transformer3D($('c'),{onFrame:paint,onPick:i=>{if(S.mode==='meter'){if(i)touch(i)}else if(P[i])pick(i);else if(S.sel){S.sel=null;draw()}}})}catch(e){console.error(e)}
+if(!m)$('box').hidden=true;
+function fault(f,mys){S.f=f;S.blown=f==='fuse'||!!mys&&f==='short';S.popped=false;S.mys=mys||null}
+let lastF='';
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.n)touch(d.n);else if(d.p){const far=b.closest('#list');if(far)S.sel=null;pick(d.p);if(far)$('main').scrollIntoView({block:'start'})}
+ else if(d.v){S.v=d.v;S.sel=null;draw(1)}else if(d.m){S.mode=d.m;S.sel=null;draw()}else if(d.o){S.o=d.o;draw()}
+ else if(d.k!=null&&d.s){S[d.s]=d.s==='call'?d.k:+d.k;S.popped=false;draw()}
+ else if(d.q){const q=Q[d.q];S.r=q[1]==='tap'?'P'+S.tap:q[1];S.b=q[2];S.next='r';draw()}
+ else if(d.g){if(d.g===S.f)S.mys.done=1;else S.mys.miss=1;draw()}
+ else if(d.x==='all'){S.sel=null;draw()}else if(d.x==='fix'){fault('none');draw()}
+ else if(d.x==='mys'){const k=Object.keys(FA).slice(1).filter(f=>f!==lastF);lastF=k[Math.floor(Math.random()*k.length)];Object.assign(S,{on:1,call:'off',sup:240,tap:240,va:5,mode:'meter',sel:null});fault(lastF,{});draw()}});
+document.addEventListener('change',e=>{if(e.target.id==='fs'){fault(e.target.value);draw();$('fs').focus()}});
+$('va').oninput=e=>{S.va=+e.target.value;S.popped=false;draw()};$('lr').onclick=()=>{S.next='r';draw()};$('lb').onclick=()=>{S.next='b';draw()};
+$('newfuse').onclick=()=>{S.blown=false;S.popped=false;if(S.f==='fuse'&&!S.mys)S.f='none';draw()};
+const setPlay=p=>{playing=p;m?.play(p);$('play').textContent=p?'Pause':'Play'};$('play').onclick=()=>setPlay(!playing);$('zi').onclick=()=>m?.zoom(.8);$('zo').onclick=()=>m?.zoom(1.25);
+draw(1);if(matchMedia('(prefers-reduced-motion:reduce)').matches)setPlay(false);
+}
+</script></body></html>
